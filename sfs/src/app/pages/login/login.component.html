@@ -1,65 +1,30 @@
-<p>login works!</p>
-<div class="min-h-screen flex justify-center items-center bg-blue-200">
-    <div class="bg-blue-300 p-8 rounded shadow-lg w-96">
-      <div class="text-center text-xl font-bold text-yellow-50 mb-4">Welcome to Witty</div>
-      <div class="flex justify-center mb-6">
-        <img src="https://img.icons8.com/color/48/000000/keys.png" alt="Keys" />
-      </div>
-  
+<div style="display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #e0e7ff;">
+    <div style="background-color: #d4d4d8; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); width: 300px;">
+      <h2 style="text-align: center; color: #1e3a8a;">Welcome to Witty</h2>
       <form>
         <!-- Organisation -->
-        <div class="mb-4">
-          <label for="organisation" class="block text-sm font-medium text-blue-900">Organisation</label>
-          <input
-            type="text"
-            id="organisation"
-            class="w-full border border-gray-300 rounded py-1 px-2"
-            placeholder="Enter organisation"
-          />
+        <div style="margin-bottom: 15px;">
+          <label for="organisation" style="display: block; margin-bottom: 5px;">Organisation</label>
+          <input type="text" id="organisation" style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 5px;" placeholder="Enter organisation">
         </div>
   
         <!-- Username -->
-        <div class="mb-4">
-          <label for="username" class="block text-sm font-medium text-blue-900">User Name</label>
-          <input
-            type="text"
-            id="username"
-            class="w-full border border-gray-300 rounded py-1 px-2 bg-green-100"
-            placeholder="Enter username"
-          />
+        <div style="margin-bottom: 15px;">
+          <label for="username" style="display: block; margin-bottom: 5px;">User Name</label>
+          <input type="text" id="username" style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 5px;" placeholder="Enter username">
         </div>
   
         <!-- Password -->
-        <div class="mb-4">
-          <label for="password" class="block text-sm font-medium text-blue-900">Password</label>
-          <input
-            type="password"
-            id="password"
-            class="w-full border border-gray-300 rounded py-1 px-2"
-            placeholder="Enter password"
-          />
+        <div style="margin-bottom: 15px;">
+          <label for="password" style="display: block; margin-bottom: 5px;">Password</label>
+          <input type="password" id="password" style="width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 5px;" placeholder="Enter password">
         </div>
   
         <!-- Buttons -->
-        <div class="flex justify-between mt-6">
-          <button
-            type="button"
-            class="bg-blue-500 text-white px-4 py-1 rounded hover:bg-blue-600"
-          >
-            Login
-          </button>
-          <button
-            type="button"
-            class="bg-gray-500 text-white px-4 py-1 rounded hover:bg-gray-600"
-          >
-            New
-          </button>
-          <button
-            type="button"
-            class="bg-red-500 text-white px-4 py-1 rounded hover:bg-red-600"
-          >
-            Cancel
-          </button>
+        <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+          <button type="button" style="padding: 8px 15px; background-color: #2563eb; color: white; border: none; border-radius: 5px; cursor: pointer;">Login</button>
+          
+          <button type="button" style="padding: 8px 15px; background-color: #ef4444; color: white; border: none; border-radius: 5px; cursor: pointer;">Cancel</button>
         </div>
       </form>
     </div>
