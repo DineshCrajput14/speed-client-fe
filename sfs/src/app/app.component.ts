@@ -4,7 +4,7 @@ import { LoginComponent } from './pages/login/login.component';
 
 @Component({
     selector: 'app-root',
-    imports: [RouterOutlet, LoginComponent],
+    imports: [RouterOutlet, LoginComponent ],
     templateUrl: './app.component.html',
     styleUrl: './app.component.css'
 })

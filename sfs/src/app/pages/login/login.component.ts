@@ -1,16 +1,35 @@
-import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { LoginService } from './login.service';
+import { CommonModule } from '@angular/common';
+
+interface Company {
+  CompanyID: number;
+  CompanyName: string;
+  PrintName: string;
+  Address1: string;
+  Address2: string;
+  Address3: string;
+  City: string;
+  State: string;
+  StartDate: string; 
+}
+
+interface ApiResponse {
+  msg: string;
+  data: Company[];
+}
 
 @Component({
   selector: 'app-login',
-  imports: [CommonModule],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.css',
+  styleUrls: ['./login.component.css'],
+  imports: [CommonModule],
+  standalone: true
 })
 export class LoginComponent implements OnInit {
-  companies: any 
+  companies: Company[] = [];
+  selectedCompany: number | null = null;
 
   constructor(private http: HttpClient, private loginService: LoginService) {}
 
@@ -19,14 +38,11 @@ export class LoginComponent implements OnInit {
   }
 
   getloadCompanies() {
-    this.loginService.getloadCompanies().subscribe(res =>{
-        this.companies = res;
-        console.log( this.companies)
-        });
-    
-    // const apiUrl = 'http://localhost:8800/LoadCompanies'; // Replace with your API URL
-    // this.http.get<any>(apiUrl).subscribe((response: any) => {
-    //   console.log(response);
-    // });
+    this.loginService.getloadCompanies().subscribe((res: any) => {
+      if (res && res.data) {
+        this.companies = res.data; 
+        console.log(this.companies);
+      }
+    });
   }
 }
