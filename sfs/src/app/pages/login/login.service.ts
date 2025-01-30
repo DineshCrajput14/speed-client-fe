@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -12,4 +13,8 @@ export class LoginService {
   getloadCompanies() {
     return this.http.get(this.apiUrl);
   }
+
+  // validateUser(loginData: any): Observable<any> {
+  //   return this.http.post(`${this.apiUrl}/ValidateUser`, loginData);
+  // }
 }
