@@ -1,0 +1,24 @@
+.page-wrapper {
+  padding-top: 20px;
+}
+
+.card-header {
+  background-color: #f8f9fa;
+  padding: 10px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.logo-img {
+  height: 150px;
+  width: 150px;
+  object-fit: cover;
+}
+
+.container-xl {
+  max-width: 1200px; 
+}
+
+.footer {
+  border-top: 1px solid #dee2e6;
+  background-color: #ffffff;
+}

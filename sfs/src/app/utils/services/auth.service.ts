@@ -5,7 +5,13 @@ import { Observable } from 'rxjs';
 @Injectable({
   providedIn: 'root',
 })
-export class LoginService {
+export class AuthService {
+  logout() {
+    throw new Error('Method not implemented.');
+  }
+  isAuthenticated() {
+    throw new Error('Method not implemented.');
+  }
   private apiUrl = 'http://localhost:8800/LoadCompanies';
 
   constructor(private http: HttpClient) {}

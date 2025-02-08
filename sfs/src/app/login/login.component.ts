@@ -1,8 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { LoginService } from './login.service';
+
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../utils/services/auth.service';
+import { RouterOutlet } from '@angular/router';
 
 interface Company {
   CompanyID: number;
@@ -25,7 +27,7 @@ interface ApiResponse {
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css'],
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule,],
   standalone: true
 })
 export class LoginComponent implements OnInit {
@@ -35,14 +37,14 @@ export class LoginComponent implements OnInit {
   password: any;
   username: any;
 
-  constructor(private http: HttpClient, private loginService: LoginService) { }
+  constructor(private http: HttpClient, private authService: AuthService) { }
 
   ngOnInit() {
     this.getloadCompanies();
   }
 
   getloadCompanies() {
-    this.loginService.getloadCompanies().subscribe((res: any) => {
+    this.authService.getloadCompanies().subscribe((res: any) => {
       if (res && res.data) {
         this.companies = res.data;
         console.log(this.companies);
@@ -60,11 +62,11 @@ export class LoginComponent implements OnInit {
       username :this.username,
       password:this.password,
     };
-    
+
     this.http.post('http://localhost:8800/ValidateUser', loginData).subscribe(
-    
+
       (response) => {
-       
+
         console.log('Login Successful:with Company', response);
         alert('Login Successful');
       },
