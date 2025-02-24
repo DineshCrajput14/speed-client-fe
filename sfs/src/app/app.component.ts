@@ -3,6 +3,10 @@ import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { MainComponent } from './main/main.component';
 import { LoginComponent } from './login/login.component';
+import { AuthService } from './utils/services/auth.service';
+
+
+
 
 @Component({
   selector: 'app-root',
@@ -13,4 +17,5 @@ import { LoginComponent } from './login/login.component';
 })
 export class AppComponent {
   title = 'Accounting Software';
+  // constructor(public authService: AuthService) {} 
 }
