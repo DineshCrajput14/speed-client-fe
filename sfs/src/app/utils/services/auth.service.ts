@@ -6,21 +6,36 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class AuthService {
+  private isAuthenticated = false;
   logout() {
-    throw new Error('Method not implemented.');
+    this.isAuthenticated = false;
   }
-  isAuthenticated() {
-    throw new Error('Method not implemented.');
-  }
-  private apiUrl = 'http://localhost:8800/LoadCompanies';
 
-  constructor(private http: HttpClient) {}
+  login() {
+    this.isAuthenticated = true;
+  }
+
+
+  isLoggedIn(): boolean {
+    return this.isAuthenticated;
+  }
+  
+  private apiUrl = 'http://localhost:8800/api/Companies';
+
+  constructor(private http: HttpClient) { }
 
   getloadCompanies() {
     return this.http.get(this.apiUrl);
   }
 
+   
   // validateUser(loginData: any): Observable<any> {
   //   return this.http.post(`${this.apiUrl}/ValidateUser`, loginData);
   // }
+
+
+  // isAuthenticated() {
+  //   throw new Error('Method not implemented.');
+  // }
+
 }

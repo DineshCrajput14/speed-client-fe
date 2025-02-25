@@ -1,0 +1,24 @@
+<h2>City Grid</h2>
+<table>
+  <thead>
+    <tr>
+      <th>City ID</th>
+      <th>City Name</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- Loop through cityData using *ngFor -->
+    <tr *ngFor="let city of cityData">
+      <td>{{ city.CityID }}</td>
+      <td>{{ city.CityName }}</td>
+      <td>
+        <!--  (click)="deleteCity(city.CityID)">Delete</button> -->
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="button-container">
+  <!-- <button (click)="addNewCity()">New</button> -->
+</div>

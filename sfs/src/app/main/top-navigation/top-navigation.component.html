@@ -1,10 +1,11 @@
+@if ((authService.isLoggedIn())) {
 <header class="navbar-expand-md border-bottom">
   <div class="collapse navbar-collapse mx-2" id="navbar-menu">
     <div class="navbar">
       <div class="container-xl">
         <ul class="navbar-nav">
           <li class="nav-item">
-            <a class="nav-link d-flex align-items-center" [routerLink]="['/admin-dashboard']">
+            <a class="nav-link d-flex align-items-center" [routerLink]="['/students']">
               <span class="nav-link-icon d-md-none d-lg-inline-block me-2">
                 <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24"
                   stroke-width="2" stroke="#333" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -14,11 +15,45 @@
                   <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"></path>
                 </svg>
               </span>
-              <span class="nav-link-title text-dark">Home</span>
+              <span class="nav-link-title text-dark">Students</span>
             </a>
           </li>
-          <li class="nav-item" class="nav-item dropdown" routerLinkActive="active">
-            <a class="nav-link" [routerLink]="['/SalesReport']" class="nav-link dropdown-toggle"
+          <li class="nav-item dropdown" routerLinkActive="active" #hrTransactions>
+            <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button"
+              aria-expanded="false">
+              <span class="nav-link-icon d-md-none d-lg-inline-block">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-sitemap" width="24"
+                  height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                  <path d="M3 15m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z"></path>
+                  <path d="M15 15m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z"></path>
+                  <path d="M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z"></path>
+                  <path d="M6 15v-1a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v1"></path>
+                  <path d="M12 9l0 3"></path>
+                </svg>
+              </span>
+              <span class="nav-link-title">
+                HR
+              </span>
+            </a>
+            <div class="dropdown-menu" #hrTransactionsMenu>
+              <div class="dropdown-menu-columns">
+                <div class="dropdown-menu-column">
+                  <a class="dropdown-item" [routerLink]="['/city']" routerLinkActive="active">
+                    <i class="nav-icon fas fa-user-tie mx-2"></i>
+                    City
+                  </a>
+                  <a class="dropdown-item" [routerLink]="['/employee-attendance']" routerLinkActive="active">
+                    <i class="nav-icon fas fa-calendar-alt mx-2"></i>
+                    Employee Attendance
+                  </a>
+                </div>
+              </div>
+            </div>
+          </li>
+          <!-- <li class="nav-item dropdown" routerLinkActive="active">
+            <a class="nav-link dropdown-toggle" [routerLink]="['/SalesReport']"
               data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button" aria-expanded="false">
               <span class="nav-link-icon d-md-none d-lg-inline-block">
                 <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24"
@@ -28,38 +63,31 @@
                   <path d="M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9"></path>
                 </svg>
               </span>
-              <span class="nav-link-title ms-2"> Sales Reports </span>
+              <span class="nav-link-title ms-2"> HR </span>
             </a>
             <div class="dropdown-menu">
               <div class="dropdown-menu-columns">
                 <div class="dropdown-menu-column">
-                  <a class="dropdown-item" [routerLink]="['/']">
+                  <a class="dropdown-item" [routerLink]="['/individual-store-report']" routerLinkActive="active">
                     <i class="nav-icon fas fa-file-invoice mx-2"></i>
                     Individual Store Report
                   </a>
-
-                  <a class="dropdown-item" [routerLink]="['/banner-sales-report']">
+                  <a class="dropdown-item" [routerLink]="['/banner-sales-report']" routerLinkActive="active">
                     <i class="nav-icon fas fa-file-invoice mx-2"></i>
                     Banner Sales Report
-
                   </a>
-                  <a class="dropdown-item" [routerLink]="['/']">
+                  <a class="dropdown-item" [routerLink]="['/core-range-gap-report']" routerLinkActive="active">
                     <i class="nav-icon fas fa-file-invoice mx-2"></i>
                     Core Range - Gap Report
                   </a>
-                  <a class="dropdown-item" [routerLink]="['/','Recommended Range']">
-                    <i class="nav-icon fas fa-file-invoice mx-2"></i>
-                    Recommended Range - Gap Report
-                  </a>
-                  <a class="dropdown-item" [routerLink]="['/']">
-                    <i class="nav-icon fas fa-file-invoice mx-2"></i>
-                    Full Range - Gap Report
-                  </a>
-
                 </div>
               </div>
             </div>
-          </li>
+          </li> -->
+
+
+
+
           <li class="nav-item dropdown ms-2" class="nav-item dropdown" routerLinkActive="active">
 
             <a class="nav-item" [routerLink]="['/sales-order']" class="nav-link dropdown-toggle"
@@ -83,7 +111,7 @@
                   <path d="M20.733 20l1.3 .75"></path>
                 </svg>
               </span>
-              <span class="nav-link-title ms-2">Sales Orders</span>
+              <span class="nav-link-title ms-2">Fees</span>
             </a>
             <div class="dropdown-menu">
               <div class="dropdown-menu-columns">
@@ -173,3 +201,4 @@
     </div>
   </div>
 </header>
+}

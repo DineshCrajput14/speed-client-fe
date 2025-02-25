@@ -37,7 +37,8 @@ export class LoginComponent implements OnInit {
   password: any;
   username: any;
 
-  constructor(private http: HttpClient, private authService: AuthService) { }
+  constructor(private http: HttpClient, public authService: AuthService) { }
+  
 
   ngOnInit() {
     this.getloadCompanies();
@@ -63,12 +64,13 @@ export class LoginComponent implements OnInit {
       password:this.password,
     };
 
-    this.http.post('http://localhost:8800/ValidateUser', loginData).subscribe(
+    this.http.post('http://localhost:8800/auth/login', loginData).subscribe(
 
       (response) => {
 
         console.log('Login Successful:with Company', response);
         alert('Login Successful');
+        this.authService.login();  // Set user as logged in
       },
       (error) => {
         console.log(loginData)
