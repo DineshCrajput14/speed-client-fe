@@ -1,0 +1,19 @@
+
+<h2>Add New City</h2>
+
+<form (ngSubmit)="onSubmit()">
+  <div class="form-group">
+    <label for="companyID">Company ID:</label>
+    <input type="text" id="companyID" [(ngModel)]="companyID" name="companyID" required />
+  </div>
+
+  <div class="form-group">
+    <label for="cityName">City Name:</label>
+    <input type="text" id="cityName" [(ngModel)]="cityName" name="cityName" required />
+  </div>
+
+  <div class="button-group">
+    <button type="submit">Save</button>
+    <button type="button">Cancel</button>
+  </div>
+</form>
