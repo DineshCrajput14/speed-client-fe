@@ -1,6 +1,6 @@
 <h2>City Master</h2>
 
-<div class="table-container">
+<!-- <div class="table-container">
   <table>
     <thead>
       <tr>
@@ -14,22 +14,23 @@
         <td>{{ city.CityName }}</td>
         <td>{{ city.CityID }}</td>
         <td>
-          <button (click)="editCity(city)">Edit</button>
+          <button (click)="openModal(, true)">Edit</button>
         </td>
         <td>
-          <!-- <button (click)="deleteCity(city.CityID)">Delete</button> -->
+
         </td>
       </tr>
     </tbody>
   </table>
-</div>
+</div> -->
 
-<div class="button-group">
-  <!-- <button (click)="toggleAddCityForm()">New City</button> -->
-  <button class="btn btn-primary" (click)="openModal()">New City</button>
-  <button class="btn btn-primary">Edit City</button>
+
+<!-- <div class="button-group">
+
+  <button class="btn btn-primary" (click)="openModal(null, false)">New City</button>
+  <button class="btn btn-primary" (click)="openModal(null, true)">Edit City</button>
   <button class="btn btn-primary">Delete City</button>
-</div>
+</div> -->
 
 <!-- Show AddCityComponent when New City is clicked -->
 <!-- <app-add-city  (cityAdded)="onCityAdded()"></app-add-city> -->
@@ -37,17 +38,66 @@
 
 <!-- Bootstrap Modal for Add City -->
 <!-- <div class="modal fade" id="addCityModal" tabindex="-1" aria-hidden="true"> -->
-  <div class="modal fade" id="abc">
+
+  <!-- <div class="modal fade" id="abc">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ isEditMode ? 'Edit City' : 'Add New City' }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <app-add-city 
+          [city]="selectedCity"
+          [isEditMode]="isEditMode"
+          (cityAdded)="onCityAdded()">
+
+          </app-add-city>
+        </div>
+      </div>
+    </div>
+</div> -->
+<div class="table-container">
+  <table>
+    <thead>
+      <tr>
+        <th>City Name</th>
+        <th>City ID</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let city of cityData">
+        <td>{{ city.CityName }}</td>
+        <td>{{ city.CityID }}</td>
+        <td>
+          <button class="btn btn-warning" (click)="openModal(city, true)">Edit</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="button-group">
+  <button class="btn btn-primary" (click)="openModal(null, false)">New City</button>
+  <button class="btn btn-danger">Delete City</button>
+</div>
+
+<div class="modal fade" id="abc">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Add New City</h5>
+        <h5 class="modal-title">{{ isEditMode ? 'Edit City' : 'Add New City' }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <app-add-city (cityAdded)="onCityAdded()"></app-add-city>
+        <app-add-city 
+          [city]="selectedCity"
+          [isEditMode]="isEditMode"
+          (cityAdded)="onCityAdded()">
+        </app-add-city>
       </div>
     </div>
   </div>
 </div>
-
