@@ -73,6 +73,7 @@
         <td>{{ city.CityID }}</td>
         <td>
           <button class="btn btn-warning" (click)="openModal(city, true)">Edit</button>
+          <button class="btn btn-warning" (click)="deleteCity(city.CityID)">Delete</button>
         </td>
       </tr>
     </tbody>

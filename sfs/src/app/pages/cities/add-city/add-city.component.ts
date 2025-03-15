@@ -2,6 +2,7 @@ import { Component, Input, OnInit, Output, EventEmitter, OnChanges, SimpleChange
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
+import { GlobalService } from '../../../utils/services/global.service';
 
 @Component({
   selector: 'app-add-city',
@@ -26,7 +27,7 @@ export class AddCityComponent implements OnInit, OnChanges {
   //   });
   // }
 
-  constructor(private http: HttpClient, private fb: FormBuilder) {
+  constructor(private http: HttpClient, private fb: FormBuilder, private globalService: GlobalService) {
     this.cityForm = this.fb.group({
       companyID: [this.companyID, Validators.required],
       cityName: ['', Validators.required],
@@ -35,7 +36,13 @@ export class AddCityComponent implements OnInit, OnChanges {
   }
 
 
-  ngOnInit(): void { }
+  ngOnInit() {
+    // this.companyID = this.globalService.getCompanyID() || 0;
+    this.companyID = Number(this.globalService.getCompanyID()) || 0;
+    this.cityForm.patchValue({ companyID: this.companyID });
+
+  } 
+
 
 
   // ngOnChanges(changes: SimpleChanges): void {
@@ -47,6 +54,7 @@ export class AddCityComponent implements OnInit, OnChanges {
   //     });
   //   }
   // }
+  
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['city'] && this.city) {
@@ -86,15 +94,15 @@ export class AddCityComponent implements OnInit, OnChanges {
       ? 'http://localhost:8800/api/city/update'
       : 'http://localhost:8800/api/city/save';
 
-    
 
-    console.log("Update",isUpdate);
 
-    if (isUpdate==false) {
+    console.log("Update", isUpdate);
+
+    if (isUpdate == false) {
       const cityData = {
         companyID: this.cityForm.value.companyID,
         cityName: this.cityForm.value.cityName
-        
+
       };
       this.http.post(url, cityData).subscribe({
         next: () => {
@@ -113,7 +121,7 @@ export class AddCityComponent implements OnInit, OnChanges {
         CityName: this.cityForm.value.cityName,
         cityID: this.cityForm.value.cityID
       };
-      console.log("udddddrl",cityData); 
+      console.log("udddddrl", cityData);
       this.http.put(url, cityData).subscribe({
         next: () => {
           alert(isUpdate ? 'City updated successfully!' : 'City added successfully!');

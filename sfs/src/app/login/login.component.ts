@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../utils/services/auth.service';
 import { RouterOutlet } from '@angular/router';
+import { GlobalService } from '../utils/services/global.service';
 
 interface Company {
   CompanyID: number;
@@ -37,7 +38,7 @@ export class LoginComponent implements OnInit {
   password: any;
   username: any;
 
-  constructor(private http: HttpClient, public authService: AuthService) { }
+  constructor(private http: HttpClient, public authService: AuthService, private GlobalService : GlobalService) { }
   
 
   ngOnInit() {
@@ -71,6 +72,7 @@ export class LoginComponent implements OnInit {
         console.log('Login Successful:with Company', response);
         alert('Login Successful');
         this.authService.login();  // Set user as logged in
+        this.GlobalService.setCompanyID(Number(this.selectedCompanyID));  // here settings  companyid for globale Variable
       },
       (error) => {
         console.log(loginData)
