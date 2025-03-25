@@ -94,6 +94,7 @@ export class AddCityComponent implements OnInit, OnChanges {
       ? 'http://localhost:8800/api/city/update'
       : 'http://localhost:8800/api/city/save';
 
+      // isUpdate=false is reinitalize change it let;
 
 
     console.log("Update", isUpdate);

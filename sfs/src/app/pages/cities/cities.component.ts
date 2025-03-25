@@ -4,6 +4,7 @@ import { Component, OnInit } from '@angular/core';
 import { AddCityComponent } from './add-city/add-city.component';
 import { FormsModule } from '@angular/forms';
 import { GlobalService } from '../../utils/services/global.service';
+import { Router } from '@angular/router';
 declare var bootstrap: any;
 @Component({
   selector: 'app-cities',
@@ -20,11 +21,11 @@ export class CitiesComponent implements OnInit {
   selectedCity: any = null;
   isEditMode = false;
 
-  constructor(private http: HttpClient, private globalservice : GlobalService) {}
+  constructor(private http: HttpClient, private globalservice : GlobalService,private router: Router) {}
 
   ngOnInit(): void {
     this.loadcitydata();
-    this.modal = new bootstrap.Modal(document.getElementById('abc'));
+    // this.modal = new bootstrap.Modal(document.getElementById('abc'));
     this.companyID= Number(this.globalservice.getCompanyID())|| 0;
     
     console.log("GLOBAL COMPANYID",this.companyID);
@@ -45,7 +46,6 @@ export class CitiesComponent implements OnInit {
   }
 
    
-
   loadcitydata(): void {
     if (this.companyID === 0) return; // Prevent API call if companyID is not set
 
@@ -101,6 +101,9 @@ export class CitiesComponent implements OnInit {
     this.showAddCityForm = true;
   }
 
+  exitComponent() {
+    this.router.navigate(['']);  // Redirects to home
+  }
 
   deleteCity(cityID:number)  {
 
