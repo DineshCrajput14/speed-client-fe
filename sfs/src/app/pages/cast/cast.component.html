@@ -10,11 +10,11 @@
       </thead>
       <tbody>
         <tr *ngFor="let Cast of castData">
-          <td>{{ Cast.CityName }}</td>
-          <td>{{ Cast.CityID }}</td>
+          <td>{{ Cast.CastName }}</td>
+          <td>{{ Cast.CastID }}</td>
           <td>
             <button class="btn btn-warning" (click)="openModal(Cast, true)">Edit</button>
-            <button class="btn btn-warning" (click)="deleteCity(Cast.CityID)">Delete</button>
+            <button class="btn btn-warning" (click)="deleteCity(Cast.castID)">Delete</button>
           </td>
         </tr>
       </tbody>
