@@ -8,7 +8,7 @@ import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-cast',
-  imports: [CommonModule, AddCastComponent, FormsModule],
+  imports: [CommonModule,  FormsModule],
   templateUrl: './cast.component.html',
   styleUrl: './cast.component.css'
 })
