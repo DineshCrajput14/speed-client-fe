@@ -1,41 +1,44 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
+
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
   private isAuthenticated = false;
-  logout() {
-    this.isAuthenticated = false;
-  }
+  private apiUrl = 'http://localhost:8800/api/Companies'; // Optional: move to environment if needed
+
+  constructor(private http: HttpClient) {}
 
   login() {
     this.isAuthenticated = true;
   }
 
+  logout() {
+    this.isAuthenticated = false;
+    localStorage.removeItem('token');
+  }
 
   isLoggedIn(): boolean {
-    return this.isAuthenticated;
+    return this.isAuthenticated || this.getToken() !== null;
   }
-  
-  private apiUrl = 'http://localhost:8800/api/Companies';
 
-  constructor(private http: HttpClient) { }
+  setToken(token: string) {
+    localStorage.setItem('token', token);
+  }
 
-  getloadCompanies() {
+  getToken(): string | null {
+    return localStorage.getItem('token');
+  }
+
+  getloadCompanies(): Observable<any> {
     return this.http.get(this.apiUrl);
   }
 
-   
-  // validateUser(loginData: any): Observable<any> {
-  //   return this.http.post(`${this.apiUrl}/ValidateUser`, loginData);
-  // }
-
-
-  // isAuthenticated() {
-  //   throw new Error('Method not implemented.');
-  // }
-
+  loginUser(loginData: any): Observable<any> {
+    return this.http.post(`${environment.authBaseUrl}/login`, loginData);
+  }
 }

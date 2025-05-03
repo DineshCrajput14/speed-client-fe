@@ -1,44 +1,30 @@
 import { Component, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../utils/services/auth.service';
-import { RouterOutlet } from '@angular/router';
 import { GlobalService } from '../utils/services/global.service';
+import { environment } from '../../environments/environment';
 
-interface Company {
-  CompanyID: number;
-  CompanyName: string;
-  PrintName: string;
-  Address1: string;
-  Address2: string;
-  Address3: string;
-  City: string;
-  State: string;
-  StartDate: string;
-}
-
-interface ApiResponse {
-  msg: string;
-  data: Company[];
-}
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
-  imports: [CommonModule, FormsModule,],
+  imports: [CommonModule, FormsModule],
   standalone: true
 })
 export class LoginComponent implements OnInit {
   selectedCompany: number | null = null;
   companies: any[] = [];
   selectedCompanyID: string = '';
-  password: any;
-  username: any;
+  password: string = '';
+  username: string = '';
 
-  constructor(private http: HttpClient, public authService: AuthService, private GlobalService : GlobalService) { }
-  
+  constructor(
+    private http: HttpClient,
+    public authService: AuthService,
+    private globalService: GlobalService
+  ) { }
 
   ngOnInit() {
     this.getloadCompanies();
@@ -48,7 +34,7 @@ export class LoginComponent implements OnInit {
     this.authService.getloadCompanies().subscribe((res: any) => {
       if (res && res.data) {
         this.companies = res.data;
-        console.log(this.companies);
+        console.log('Companies:', this.companies);
       }
     });
   }
@@ -60,25 +46,24 @@ export class LoginComponent implements OnInit {
   loginUser(username: string, password: string) {
     const loginData = {
       companyID: this.selectedCompanyID,
-      username :this.username,
-      password:this.password,
+      username: this.username,
+      password: this.password,
     };
 
-    this.http.post('http://localhost:8800/auth/login', loginData).subscribe(
-
-      (response) => {
-
-        console.log('Login Successful:with Company', response);
-        alert('Login Successful');
-        this.authService.login();  // Set user as logged in
-        this.GlobalService.setCompanyID(Number(this.selectedCompanyID));  // here settings  companyid for globale Variable
+    this.http.post(`${environment.authBaseUrl}/login`, loginData).subscribe(
+      (response: any) => {
+        if (response.token) {
+          this.authService.setToken(response.token);
+          this.authService.login();
+          this.globalService.setCompanyID(Number(this.selectedCompanyID));
+        } else {
+          alert('Login failed: No token received');
+        }
       },
       (error) => {
-        console.log(loginData)
         console.error('Login Failed', error);
-         alert('Invalid credentials or company');
+        alert('Invalid credentials or company');
       }
     );
   }
-
 }
