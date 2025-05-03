@@ -1,64 +1,3 @@
-<h2>City Master</h2>
-
-<!-- <div class="table-container">
-  <table>
-    <thead>
-      <tr>
-        <th>City Name</th>
-        <th>City ID</th>
-      
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let city of cityData">
-        <td>{{ city.CityName }}</td>
-        <td>{{ city.CityID }}</td>
-        <td>
-          <button (click)="openModal(, true)">Edit</button>
-        </td>
-        <td>
-
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div> -->
-
-
-<!-- <div class="button-group">
-
-  <button class="btn btn-primary" (click)="openModal(null, false)">New City</button>
-  <button class="btn btn-primary" (click)="openModal(null, true)">Edit City</button>
-  <button class="btn btn-primary">Delete City</button>
-</div> -->
-
-<!-- Show AddCityComponent when New City is clicked -->
-<!-- <app-add-city  (cityAdded)="onCityAdded()"></app-add-city> -->
-<!-- <app-add-city *ngIf="showAddCityForm" (cityAdded)="onCityAdded()"></app-add-city> -->
-
-<!-- Bootstrap Modal for Add City -->
-<!-- <div class="modal fade" id="addCityModal" tabindex="-1" aria-hidden="true"> -->
-
-  <!-- <div class="modal fade" id="abc">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">{{ isEditMode ? 'Edit City' : 'Add New City' }}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-
-        <div class="modal-body">
-          <app-add-city 
-          [city]="selectedCity"
-          [isEditMode]="isEditMode"
-          (cityAdded)="onCityAdded()">
-
-          </app-add-city>
-        </div>
-      </div>
-    </div>
-</div> -->
-
 <div class="table-container">
   <table>
     <thead>
@@ -95,10 +34,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <app-add-city 
-          [city]="selectedCity"
-          [isEditMode]="isEditMode"
-          (cityAdded)="onCityAdded()">
+        <app-add-city [city]="selectedCity" [isEditMode]="isEditMode" (cityAdded)="onCityAdded()">
         </app-add-city>
       </div>
     </div>

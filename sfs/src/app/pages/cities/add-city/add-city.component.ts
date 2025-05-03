@@ -9,7 +9,6 @@ import { GlobalService } from '../../../utils/services/global.service';
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './add-city.component.html',
-  styleUrl: './add-city.component.css'
 })
 export class AddCityComponent implements OnInit, OnChanges {
 
@@ -19,13 +18,6 @@ export class AddCityComponent implements OnInit, OnChanges {
 
   cityForm: FormGroup;
   companyID: number = 1;
-
-
-  // constructor(private http: HttpClient, private fb: FormBuilder) {
-  //   this.cityForm = this.fb.group({
-  //     cityName: ['', Validators.required]
-  //   });
-  // }
 
   constructor(private http: HttpClient, private fb: FormBuilder, private globalService: GlobalService) {
     this.cityForm = this.fb.group({
@@ -41,7 +33,7 @@ export class AddCityComponent implements OnInit, OnChanges {
     this.companyID = Number(this.globalService.getCompanyID()) || 0;
     this.cityForm.patchValue({ companyID: this.companyID });
 
-  } 
+  }
 
 
 
@@ -54,7 +46,7 @@ export class AddCityComponent implements OnInit, OnChanges {
   //     });
   //   }
   // }
-  
+
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['city'] && this.city) {
@@ -94,7 +86,7 @@ export class AddCityComponent implements OnInit, OnChanges {
       ? 'http://localhost:8800/api/city/update'
       : 'http://localhost:8800/api/city/save';
 
-      // isUpdate=false is reinitalize change it let;
+    // isUpdate=false is reinitalize change it let;
 
 
     console.log("Update", isUpdate);

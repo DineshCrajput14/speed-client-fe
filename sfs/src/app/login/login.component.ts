@@ -27,7 +27,6 @@ interface ApiResponse {
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.css'],
   imports: [CommonModule, FormsModule,],
   standalone: true
 })
