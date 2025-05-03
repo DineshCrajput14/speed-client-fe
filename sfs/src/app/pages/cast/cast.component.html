@@ -1,0 +1,47 @@
+
+<div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Cast Name</th>
+          <th>Cast ID</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let Cast of castData">
+          <td>{{ Cast.CastName }}</td>
+          <td>{{ Cast.CastID }}</td>
+          <td>
+            <button class="btn btn-warning" (click)="openModal(Cast, true)">Edit</button>
+            <button class="btn btn-warning" (click)="deleteCity(Cast.castID)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  
+  <div class="button-group">
+    <button class="btn btn-primary" (click)="openModal(null, false)">New Cast</button>
+    <button class="btn btn-danger">Delete Cast</button>
+    <button class="btn btn-warning" (click)="exitComponent()">Exit</button>
+  </div>
+  
+  <div class="modal fade" id="abc">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ isEditMode ? 'Edit Cast' : 'Add New Cast' }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <!-- <app-add-Cast 
+            [Cast]="selectedCost"
+            [isEditMode]="isEditMode"
+            (costAdded)="onCastAdded()">
+          </app-add-Cast> -->
+        </div>
+      </div>
+    </div>
+  </div>
+  

@@ -4,8 +4,8 @@ import { RouterOutlet } from '@angular/router';
 import { MainComponent } from './main/main.component';
 import { LoginComponent } from './login/login.component';
 import { AuthService } from './utils/services/auth.service';
-
-
+import { AddCityComponent } from './pages/cities/add-city/add-city.component';
+import { CitiesComponent } from './pages/cities/cities.component';
 
 
 @Component({

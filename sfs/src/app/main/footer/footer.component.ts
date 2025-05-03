@@ -9,6 +9,6 @@ import { AuthService } from '../../utils/services/auth.service';
   styleUrls: ['./footer.component.css'],
 })
 export class FooterComponent {
- 
-  constructor(public authService: AuthService) {} // Inject AuthService
+
+  constructor(public authService: AuthService) { }
 }
