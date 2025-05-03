@@ -13,7 +13,7 @@ export class HeaderComponent {
   role: any;
   userProfilePictureUrl = '../../../assets/img/profile.jpg';
   userName = 'Nitesh';
-  constructor(public authService: AuthService, private router: Router) {}
+  constructor(public authService: AuthService, private router: Router) { }
   Logout() {
     this.authService.logout();
     this.router.navigate(['/login']);

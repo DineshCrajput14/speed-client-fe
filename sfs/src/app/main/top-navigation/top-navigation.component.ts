@@ -15,7 +15,7 @@ export class TopNavigationComponent {
   }
   role: any;
   userName: string = '';
-  constructor(public authService: AuthService) {}
-  ngOnInit(): void {}
+  constructor(public authService: AuthService) { }
+  ngOnInit(): void { }
 
 }
