@@ -1,53 +1,27 @@
-# SFS (ERP Client)
+# Sfs
 
-An Angular-based ERP client application built using Angular CLI version **18.2.1**.
+This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.1.
 
----
+## Development server
 
-## Setup
+Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
 
-1. Clone the repository
-2. Run `npm install`
-3. Run `npm run start`
-4. Open `http://localhost:4200/` in your browser
+## Code scaffolding
 
----
+Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
 
-##  Available NPM Scripts
+## Build
 
-| Command                           | Description                                |
-|----------------------------------|--------------------------------------------|
-| `npm run start`                  | Start development server                   |
-| `npm run build`                  | Build the project                          |
-| `npm run prettier`               | Format the code using Prettier             |
-| `npm run lint`                   | Check code formatting issues               |
-| `npm run app-version`           | Update version in `version.js`             |
-| `npm run release`                | Create a release and update changelog      |
-| `npm run test:unit`             | Run unit tests                             |
-| `npm run test:unit:coverage`    | Unit tests with coverage report            |
-| `npm run test:unit:watch`       | Run unit tests in watch mode               |
-| `npm run test:integration`      | Run integration tests                      |
-| `npm run test:integration:coverage` | Integration tests with coverage report |
-| `npm run test:integration:watch`| Run integration tests in watch mode        |
-| `npm run test:e2e`              | Run end-to-end tests (if configured)       |
+Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
 
----
+## Running unit tests
 
-## Pre-Pull Request Checklist
+Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
 
-Before creating a PR, make sure to:
+## Running end-to-end tests
 
-- [ ] Format your code with: `npm run prettier`
-- [ ] Run unit tests: `npm run test:unit`
-- [ ] Run integration tests: `npm run test:integration`
-- [ ] Optional: Run e2e tests: `npm run test:e2e`
-- [ ] Ensure new changes are fully tested with proper coverage
+Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
 
----
+## Further help
 
-##  Code Generation
-
-Use Angular CLI to generate code:
-
-```bash
-ng generate component component-name
+To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
