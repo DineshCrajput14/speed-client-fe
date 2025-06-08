@@ -1,0 +1,46 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div class="mb-3">
+    <label for="voucherType" class="form-label">Voucher Type</label>
+    <input
+      type="text"
+      id="voucherType"
+      formControlName="voucherType"
+      class="form-control"
+      autofocus
+    />
+  </div>
+  <div class="mb-3">
+    <label for="voucherDate" class="form-label">Voucher Date</label>
+    <input
+      type="date"
+      id="voucherDate"
+      formControlName="voucherDate"
+      class="form-control"
+    />
+  </div>
+  <div class="mb-3">
+    <label for="voucherNo" class="form-label">Voucher No</label>
+    <input
+      type="text"
+      id="voucherNo"
+      formControlName="voucherNo"
+      class="form-control"
+    />
+  </div>
+  <div class="mb-3">
+    <label for="ledgerId" class="form-label">Ledger</label>
+    <select id="ledgerId" formControlName="ledgerId" class="form-control">
+      <option *ngFor="let l of ledgers" [value]="l.LedgerID">
+        {{ l.LedgerName }}
+      </option>
+    </select>
+  </div>
+  <div class="button-group d-flex gap-2 justify-content-end">
+    <button type="submit" class="btn btn-success" [disabled]="form.invalid">
+      Save
+    </button>
+    <button type="button" class="btn btn-secondary" (click)="onCancel()">
+      Cancel
+    </button>
+  </div>
+</form>

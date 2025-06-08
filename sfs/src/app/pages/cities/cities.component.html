@@ -1,10 +1,19 @@
-<div class="table-container">
-  <table>
-    <thead>
+<div class="page-header d-print-none mt-3">
+  <div class="container-xl p-0 pb-2">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <h2 class="page-title">Cities</h2>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="table-responsive">
+  <table class="table table-bordered table-sm align-middle mb-0">
+    <thead class="table-light">
       <tr>
         <th>City Name</th>
         <th>City ID</th>
-        <th>Actions</th>
+        <th style="width: 140px;">Actions</th>
       </tr>
     </thead>
     <tbody>
@@ -12,30 +21,38 @@
         <td>{{ city.CityName }}</td>
         <td>{{ city.CityID }}</td>
         <td>
-          <button class="btn btn-warning" (click)="openModal(city, true)">Edit</button>
-          <button class="btn btn-warning" (click)="deleteCity(city.CityID)">Delete</button>
+          <button class="btn btn-warning btn-sm me-1" (click)="openModal(city, true)">
+            <i class="fas fa-edit"></i> Edit
+          </button>
+          <button class="btn btn-danger btn-sm me-1" (click)="deleteCity(city.CityID)">
+            <i class="fas fa-trash"></i> Delete
+          </button>
         </td>
       </tr>
     </tbody>
   </table>
 </div>
-
-<div class="button-group">
-  <button class="btn btn-primary" (click)="openModal(null, false)">New City</button>
-  <button class="btn btn-danger">Delete City</button>
-  <button class="btn btn-warning" (click)="exitComponent()">Exit</button>
+<div class="my-3 d-flex gap-2">
+  <button class="btn btn-primary" (click)="openModal(null, false)">
+    <i class="fas fa-plus pe-1"></i> New City
+  </button>
+  <button class="btn btn-secondary" (click)="exitComponent()">
+    <i class="fas fa-sign-out-alt"></i> Exit
+  </button>
 </div>
-
-<div class="modal fade" id="abc">
-  <div class="modal-dialog">
+<div *ngIf="showModal" class="modal fade show d-block" tabindex="-1" style="background:rgba(0,0,0,0.3)">
+  <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">{{ isEditMode ? 'Edit City' : 'Add New City' }}</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
       </div>
       <div class="modal-body">
-        <app-add-city [city]="selectedCity" [isEditMode]="isEditMode" (cityAdded)="onCityAdded()">
-        </app-add-city>
+        <app-add-city
+          [city]="selectedCity"
+          [isEditMode]="isEditMode"
+          (cityAdded)="onCityAdded()"
+        ></app-add-city>
       </div>
     </div>
   </div>

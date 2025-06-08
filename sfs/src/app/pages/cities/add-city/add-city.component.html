@@ -1,19 +1,25 @@
-
-  <form  [formGroup]="cityForm" (ngSubmit)="onSubmit()">
+<form [formGroup]="cityForm" (ngSubmit)="onSubmit()">
   <div class="form-group">
     <label for="companyID">Company ID:</label>
-    <input type="text" id="companyID" formControlName="companyID" class="form-control" readonly />
+    <input
+      type="text"
+      id="companyID"
+      formControlName="companyID"
+      class="form-control"
+      readonly
+    />
   </div>
-
   <div class="mb-3">
     <label for="cityName" class="form-label">City Name</label>
-    <input type="text" id="cityName" formControlName="cityName" class="form-control" />
+    <input
+      type="text"
+      id="cityName"
+      formControlName="cityName"
+      class="form-control"
+    />
   </div>
-
   <div class="button-group">
     <button type="submit">Save</button>
     <button type="button">Cancel</button>
   </div>
 </form>
-
-

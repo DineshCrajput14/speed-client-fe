@@ -8,7 +8,7 @@ import { environment } from '../../../environments/environment';
   providedIn: 'root',
 })
 export class CitiesService {
-  private apiBaseUrl = environment.authBaseUrl;  
+  private apiBaseUrl = environment.authBaseUrl;
   private companyID: number = 0;
 
   constructor(private http: HttpClient) {}
@@ -17,7 +17,7 @@ export class CitiesService {
     this.companyID = companyID;
 
     // if (this.companyID === 0) {
-    //   return; 
+    //   return;
     // }
 
     const url = `${this.apiBaseUrl}/city/getAll?companyID=${this.companyID}`;
@@ -36,7 +36,7 @@ export class CitiesService {
 
     const url = `${this.apiBaseUrl}/city/Delete`;
     const requestBody = { companyID: this.companyID, cityID: cityID };
-    
+
     const token = localStorage.getItem('authToken');
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
 

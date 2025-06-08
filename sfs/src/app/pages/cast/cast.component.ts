@@ -10,7 +10,6 @@ import { Router } from '@angular/router';
   selector: 'app-cast',
   imports: [CommonModule,  FormsModule],
   templateUrl: './cast.component.html',
-  styleUrl: './cast.component.css'
 })
 export class CastComponent implements OnInit {
   castData: any[] = [];
