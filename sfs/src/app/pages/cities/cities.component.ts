@@ -32,7 +32,8 @@ export class CitiesComponent implements OnInit {
     const url = `http://localhost:8800/api/city/getAll?companyID=${this.companyID}`;
     this.http.get<any>(url).subscribe({
       next: (response) => {
-        this.cityData = response.cities;
+        this.cityData =  response.cities    
+        // response.cities;
       },
       error: (error) => {
         alert('Failed to fetch cities. Please try again.');

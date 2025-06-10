@@ -3,6 +3,9 @@ import { LedgerGroupsService, LedgerGroup } from './ledger-groups.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { LedgerGroupEditorComponent } from './ledger-groups-editor/ledger-group-editor.component';
+import { HttpClient } from '@angular/common/http';
+import { GlobalService } from '../../utils/services/global.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-ledger-groups',
@@ -11,19 +14,42 @@ import { LedgerGroupEditorComponent } from './ledger-groups-editor/ledger-group-
   imports: [CommonModule, LedgerGroupEditorComponent, FormsModule],
 })
 export class LedgerGroupsComponent implements OnInit {
-  ledgerGroups: LedgerGroup[] = [];
+  ledgerGroups: any[] = []; // Declare this property
+  companyID: number = 0;
   selectedGroup: LedgerGroup = { LedgerGroupID: 0, LedgerGroupName: '' };
   isEditMode = false;
   showModal = false;
 
-  constructor(private service: LedgerGroupsService) {}
+  constructor(private http: HttpClient, private globalservice: GlobalService, private router: Router) { }
 
-  ngOnInit() {
-    this.loadGroups();
+  ngOnInit(): void {
+    this.companyID = Number(this.globalservice.getCompanyID()) || 0;
+    if (this.companyID > 0) {
+      this.loadGroups();
+    }
   }
 
-  loadGroups() {
-    this.service.getAll(1).subscribe((groups) => (this.ledgerGroups = groups));
+  loadGroups():void {
+    if (this.companyID === 0) return;
+    const url = `http://localhost:8800/api/ledgerGroup/getAll?companyID=${this.companyID}`;
+    this.http.get<any>(url).subscribe({
+      // next: (res :LedgerGroup[]) => {
+      //   this.ledgerGroups  = res;
+      //   console.log(res);
+      // },
+      // error: (error) => {
+      //   alert('Failed to fetch ledger Group. Please try again.');
+      // }
+      next: (res) => {
+        console.log('API response:', res); // Just for debugging
+        this.ledgerGroups = res.Groups; // ✅ Extract correct array
+      },
+      error: (err) => {
+        console.error('Error loading ledger groups:', err);
+      }
+
+    });
+
   }
 
   openModal(group: LedgerGroup | null, edit: boolean) {
@@ -45,7 +71,7 @@ export class LedgerGroupsComponent implements OnInit {
 
   deleteGroup(id: number) {
     if (confirm('Delete this ledger group?')) {
-      this.service.delete(id).subscribe(() => this.loadGroups());
+      // this.service.delete(id).subscribe(() => this.loadGroups());
     }
   }
 }
