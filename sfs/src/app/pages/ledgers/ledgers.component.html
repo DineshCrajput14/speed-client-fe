@@ -2,9 +2,7 @@
   <div class="container-xl p-0 pb-2">
     <div class="row g-2 align-items-center">
       <div class="col">
-        <h2 class="page-title">
-          Ledger Entries
-        </h2>
+        <h2 class="page-title">Ledger Entries</h2>
       </div>
     </div>
   </div>
@@ -18,7 +16,7 @@
         <th>Voucher Date</th>
         <th>Voucher No</th>
         <th>Ledger</th>
-        <th style="width: 180px;">Actions</th>
+        <th style="width: 180px">Actions</th>
       </tr>
     </thead>
     <tbody>
@@ -30,7 +28,10 @@
           {{ getLedgerNameById(entry.ledgerId) }}
         </td>
         <td>
-          <button class="btn btn-warning btn-sm me-1" (click)="openModal(entry, true)">
+          <button
+            class="btn btn-warning btn-sm me-1"
+            (click)="openModal(entry, true)"
+          >
             <i class="fas fa-edit"></i> Edit
           </button>
           <button class="btn btn-danger btn-sm" (click)="deleteEntry(entry.id)">
@@ -48,11 +49,21 @@
   </button>
 </div>
 
-<div *ngIf="showModal" class="modal fade show d-block" tabindex="-1" style="background:rgba(0,0,0,0.3)">
-  <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+<div
+  *ngIf="showModal"
+  class="modal fade show d-block"
+  tabindex="-1"
+  style="background: rgba(0, 0, 0, 0.3)"
+>
+  <div
+    class="modal-dialog modal-dialog-centered"
+    (click)="$event.stopPropagation()"
+  >
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">{{ isEditMode ? 'Edit Ledger Entry' : 'Add New Ledger Entry' }}</h5>
+        <h5 class="modal-title">
+          {{ isEditMode ? "Edit Ledger Entry" : "Add New Ledger Entry" }}
+        </h5>
         <button type="button" class="btn-close" (click)="closeModal()"></button>
       </div>
       <div class="modal-body">

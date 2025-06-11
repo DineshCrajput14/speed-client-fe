@@ -9,13 +9,10 @@ export interface LedgerGroup {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class LedgerGroupsService {
-  private ledgerGroups: LedgerGroup[] = [
-    { LedgerGroupID: 1, LedgerGroupName: 'Assets', ParentName: '', Category: 'Balance Sheet' },
-    { LedgerGroupID: 2, LedgerGroupName: 'Liabilities', ParentName: '', Category: 'Balance Sheet' }
-  ];
+  private ledgerGroups: LedgerGroup[] = [];
   private idCounter = 3;
 
   getAll(companyID: number): Observable<LedgerGroup[]> {
@@ -30,13 +27,15 @@ export class LedgerGroupsService {
   }
 
   update(group: LedgerGroup): Observable<any> {
-    const idx = this.ledgerGroups.findIndex(g => g.LedgerGroupID === group.LedgerGroupID);
+    const idx = this.ledgerGroups.findIndex(
+      (g) => g.LedgerGroupID === group.LedgerGroupID
+    );
     if (idx > -1) this.ledgerGroups[idx] = { ...group };
     return of({ success: true });
   }
 
   delete(id: number): Observable<any> {
-    this.ledgerGroups = this.ledgerGroups.filter(g => g.LedgerGroupID !== id);
+    this.ledgerGroups = this.ledgerGroups.filter((g) => g.LedgerGroupID !== id);
     return of({ success: true });
   }
 }

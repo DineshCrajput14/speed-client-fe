@@ -1,5 +1,11 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  Validators,
+  FormsModule,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { LedgerEntry, Ledger, LedgersService } from '../ledgers.service';
 import { CommonModule } from '@angular/common';
 
@@ -10,7 +16,13 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule, FormsModule, ReactiveFormsModule],
 })
 export class LedgersEditorComponent implements OnInit {
-  @Input() entry: LedgerEntry = { id: 0, voucherType: '', voucherDate: '', voucherNo: '', ledgerId: 0 };
+  @Input() entry: LedgerEntry = {
+    id: 0,
+    voucherType: '',
+    voucherDate: '',
+    voucherNo: '',
+    ledgerId: 0,
+  };
   @Input() ledgers: Ledger[] = [];
   @Input() isEditMode = false;
   @Output() saved = new EventEmitter<void>();
@@ -23,7 +35,7 @@ export class LedgersEditorComponent implements OnInit {
       voucherType: ['', Validators.required],
       voucherDate: ['', Validators.required],
       voucherNo: ['', Validators.required],
-      ledgerId: ['', Validators.required]
+      ledgerId: ['', Validators.required],
     });
   }
 
@@ -33,7 +45,7 @@ export class LedgersEditorComponent implements OnInit {
         voucherType: this.entry.voucherType,
         voucherDate: this.entry.voucherDate,
         voucherNo: this.entry.voucherNo,
-        ledgerId: this.entry.ledgerId
+        ledgerId: this.entry.ledgerId,
       });
     }
   }
@@ -45,7 +57,7 @@ export class LedgersEditorComponent implements OnInit {
       voucherType: this.form.value.voucherType,
       voucherDate: this.form.value.voucherDate,
       voucherNo: this.form.value.voucherNo,
-      ledgerId: +this.form.value.ledgerId
+      ledgerId: +this.form.value.ledgerId,
     };
     if (this.isEditMode) {
       this.service.update(data).subscribe(() => this.saved.emit());
