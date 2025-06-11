@@ -18,7 +18,11 @@ export class CitiesComponent implements OnInit {
   isEditMode = false;
   showModal: boolean = false;
 
-  constructor(private http: HttpClient, private globalservice: GlobalService, private router: Router) { }
+  constructor(
+    private http: HttpClient,
+    private globalservice: GlobalService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.companyID = Number(this.globalservice.getCompanyID()) || 0;
@@ -32,12 +36,12 @@ export class CitiesComponent implements OnInit {
     const url = `http://localhost:8800/api/city/getAll?companyID=${this.companyID}`;
     this.http.get<any>(url).subscribe({
       next: (response) => {
-        this.cityData =  response.cities    
+        this.cityData = response.cities;
         // response.cities;
       },
       error: (error) => {
         alert('Failed to fetch cities. Please try again.');
-      }
+      },
     });
   }
 
@@ -73,7 +77,7 @@ export class CitiesComponent implements OnInit {
       },
       error: () => {
         alert('Failed to delete city. Please try again.');
-      }
+      },
     });
   }
 }
