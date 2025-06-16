@@ -1,3 +1,4 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 
@@ -14,9 +15,13 @@ export interface LedgerGroup {
 export class LedgerGroupsService {
   private ledgerGroups: LedgerGroup[] = [];
   private idCounter = 3;
+  private http: HttpClient;
+
+  constructor(http: HttpClient) {
+    this.http = http;
+  }
 
   getAll(companyID: number): Observable<LedgerGroup[]> {
-    // Demo: ignore companyID
     return of(this.ledgerGroups);
   }
 
@@ -37,5 +42,15 @@ export class LedgerGroupsService {
   delete(id: number): Observable<any> {
     this.ledgerGroups = this.ledgerGroups.filter((g) => g.LedgerGroupID !== id);
     return of({ success: true });
+  }
+  getAllFromApi(companyID: number) {
+    return this.http.get<any>(
+      `http://localhost:8800/api/ledgerGroup/getAll?companyID=${companyID}`
+    );
+  }
+  getLedgerCategories(companyID: number) {
+    return this.http.get<any>(
+      `http://localhost:8800/api/misc/getLedgerCategories?companyID=${companyID}`
+    );
   }
 }

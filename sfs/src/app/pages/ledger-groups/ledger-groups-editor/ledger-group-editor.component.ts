@@ -20,18 +20,23 @@ export class LedgerGroupEditorComponent implements OnInit {
     LedgerGroupName: '',
     ParentName: '',
     Category: '',
+
   };
   @Input() isEditMode = false;
   @Output() saved = new EventEmitter<void>();
   @Output() cancel = new EventEmitter<void>();
+    @Input() companyID: number = 0;
 
   form: FormGroup;
+    parentGroups: any[] = [];
+    categoryList: any[] = [];
 
   constructor(private fb: FormBuilder, private service: LedgerGroupsService) {
     this.form = this.fb.group({
       LedgerGroupName: ['', Validators.required],
       ParentName: [''],
       Category: [''],
+      CategoryID: ['', Validators.required],
     });
   }
 
@@ -43,6 +48,28 @@ export class LedgerGroupEditorComponent implements OnInit {
         Category: this.group.Category || '',
       });
     }
+    this.form.get('ParentName')?.valueChanges.subscribe(parentName => {
+    const parent = this.parentGroups.find(g => g.GroupName === parentName);
+    if (parent) {
+      const cat = this.categoryList.find(c => c.CategoryName === parent.CategoryName);
+      if (cat) {
+        this.form.get('CategoryID')?.setValue(cat.CategoryID);
+      }
+    }
+  });
+    //  if (this.companyID) {
+    //   this.service.getAllFromApi(this.companyID).subscribe(res => {
+    //     this.parentGroups = res?.Groups || [];
+    //   });
+    // }
+    //  if (this.companyID) {
+    // this.service.getLedgerCategories(this.companyID).subscribe(res => {
+    //   this.categoryList = res?.category || [];
+    // });
+    // this.service.getAllFromApi(this.companyID).subscribe(res => {
+    //   this.parentGroups = res?.Groups || [];
+    // });
+  // }
   }
 
   onSubmit() {
