@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
+import { GlobalService } from '../../utils/services/global.service';
 
 export interface LedgerGroup {
   LedgerGroupID: number;
@@ -17,7 +18,8 @@ export class LedgerGroupsService {
   private idCounter = 3;
   private http: HttpClient;
 
-  constructor(http: HttpClient) {
+
+  constructor(http: HttpClient, private globalservice: GlobalService) {
     this.http = http;
   }
 
@@ -46,11 +48,14 @@ export class LedgerGroupsService {
   getAllFromApi(companyID: number) {
     return this.http.get<any>(
       `http://localhost:8800/api/ledgerGroup/getAll?companyID=${companyID}`
+
+      // http://localhost:8800/api/ledgerGroup/getAll?companyID=2
     );
   }
   getLedgerCategories(companyID: number) {
     return this.http.get<any>(
-      `http://localhost:8800/api/misc/getLedgerCategories?companyID=${companyID}`
+      // `http://localhost:8800/api/misc/getLedgerCategories?companyID=${companyID}`
+      'http://localhost:8800/api/misc/getLedgerCategories?companyID=2'
     );
   }
 }
