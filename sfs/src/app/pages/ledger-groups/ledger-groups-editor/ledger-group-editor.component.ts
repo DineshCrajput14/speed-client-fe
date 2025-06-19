@@ -8,6 +8,8 @@ import {
 } from '@angular/forms';
 import { LedgerGroupsService, LedgerGroup } from '../ledger-groups.service';
 import { CommonModule } from '@angular/common';
+import { GlobalService } from '../../../utils/services/global.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-ledger-group-editor',
@@ -20,71 +22,111 @@ export class LedgerGroupEditorComponent implements OnInit {
     LedgerGroupName: '',
     ParentName: '',
     Category: '',
-
   };
   @Input() isEditMode = false;
+  @Input() companyID: number = 0;
   @Output() saved = new EventEmitter<void>();
   @Output() cancel = new EventEmitter<void>();
-    @Input() companyID: number = 0;
 
   form: FormGroup;
-    parentGroups: any[] = [];
-    categoryList: any[] = [];
+  parentGroups: any[] = [];
+  categoryList: any[] = [];
 
-  constructor(private fb: FormBuilder, private service: LedgerGroupsService) {
+  constructor(
+    private fb: FormBuilder,
+    private service: LedgerGroupsService,
+    private globalservice: GlobalService,
+    private router: Router
+  ) {
     this.form = this.fb.group({
       LedgerGroupName: ['', Validators.required],
       ParentName: [''],
-      Category: [''],
       CategoryID: ['', Validators.required],
     });
   }
 
   ngOnInit() {
-    if (this.group) {
-      this.form.patchValue({
-        LedgerGroupName: this.group.LedgerGroupName || '',
-        ParentName: this.group.ParentName || '',
-        Category: this.group.Category || '',
+    this.companyID = Number(this.globalservice.getCompanyID()) || 0;
+    if (this.companyID) {
+      this.service.getLedgerCategories(this.companyID).subscribe((res) => {
+        this.categoryList = res?.Groups || [];
+        this.service.getAllFromApi(this.companyID).subscribe((res) => {
+          this.parentGroups = res?.Groups || [];
+          if (this.group) {
+            let categoryId = '';
+            if (this.group.Category) {
+              categoryId = this.getCategoryIdByName(this.group.Category);
+            } else if (this.group.ParentName) {
+              const parent = this.parentGroups.find(
+                (g) => g.GroupName === this.group.ParentName
+              );
+              if (parent) {
+                categoryId = this.getCategoryIdByName(parent.CategoryName);
+              }
+            }
+            this.form.patchValue({
+              LedgerGroupName: this.group.LedgerGroupName || '',
+              ParentName: this.group.ParentName || '',
+              CategoryID: categoryId,
+            });
+          }
+        });
       });
     }
-    this.form.get('ParentName')?.valueChanges.subscribe(parentName => {
-    const parent = this.parentGroups.find(g => g.GroupName === parentName);
-    if (parent) {
-      const cat = this.categoryList.find(c => c.CategoryName === parent.CategoryName);
-      if (cat) {
-        this.form.get('CategoryID')?.setValue(cat.CategoryID);
+    this.form.get('ParentName')?.valueChanges.subscribe((parentName) => {
+      const parent = this.parentGroups.find((g) => g.GroupName === parentName);
+      if (parent && parent.CategoryName) {
+        const cat = this.categoryList.find(
+          c => c.CategoryName.trim().toLowerCase() === parent.CategoryName.trim().toLowerCase()
+        );
+        if (cat) {
+          this.form.get('CategoryID')?.setValue(String(cat.CategoryID));
+        } else {
+          this.form.get('CategoryID')?.setValue('');
+        }
+      } else {
+        this.form.get('CategoryID')?.setValue('');
       }
-    }
-  });
-    //  if (this.companyID) {
-    //   this.service.getAllFromApi(this.companyID).subscribe(res => {
-    //     this.parentGroups = res?.Groups || [];
-    //   });
-    // }
-    //  if (this.companyID) {
-    // this.service.getLedgerCategories(this.companyID).subscribe(res => {
-    //   this.categoryList = res?.category || [];
-    // });
-    // this.service.getAllFromApi(this.companyID).subscribe(res => {
-    //   this.parentGroups = res?.Groups || [];
-    // });
-  // }
+    });
   }
 
-  onSubmit() {
-    if (this.form.invalid) return;
-    const data: LedgerGroup = {
-      LedgerGroupID: this.group.LedgerGroupID,
-      LedgerGroupName: this.form.value.LedgerGroupName,
-      ParentName: this.form.value.ParentName,
-      Category: this.form.value.Category,
-    };
-    if (this.isEditMode) {
-      this.service.update(data).subscribe(() => this.saved.emit());
-    } else {
-      this.service.add(data).subscribe(() => this.saved.emit());
+  getCategoryIdByName(name: string): string {
+    const cat = this.categoryList.find((c) => c.CategoryName === name);
+    return cat ? String(cat.CategoryID) : '';
+  }
+
+  getCategoryNameById(id: string): string {
+    const cat = this.categoryList.find(
+      (c) => String(c.CategoryID) === String(id)
+    );
+    return cat ? cat.CategoryName : '';
+  }
+
+ onSubmit() {
+  if (this.form.invalid) return;
+
+  const data = {
+    LedgerGroupName: this.form.value.LedgerGroupName,
+    GroupDesc: this.form.value.LedgerGroupName,
+    ParentID: this.getParentIdByName(this.form.value.ParentName),
+    CategoryID: this.form.value.CategoryID,
+  };
+
+  this.service.saveGroup(data, this.companyID).subscribe({
+    next: (res) => {
+      alert('Ledger Group saved!');
+      this.saved.emit();
+    },
+    error: (err) => {
+      alert('Save failed!');
+      console.error(err);
     }
+  });
+}
+
+  getParentIdByName(name: string): number {
+    const parent = this.parentGroups.find((g) => g.GroupName === name);
+    return parent ? parent.GroupID : 0;
   }
 
   onCancel() {

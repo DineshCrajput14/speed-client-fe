@@ -1,6 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
+import { GlobalService } from '../../utils/services/global.service';
 
 export interface LedgerGroup {
   LedgerGroupID: number;
@@ -17,7 +18,7 @@ export class LedgerGroupsService {
   private idCounter = 3;
   private http: HttpClient;
 
-  constructor(http: HttpClient) {
+  constructor(http: HttpClient, private globalservice: GlobalService) {
     this.http = http;
   }
 
@@ -43,14 +44,46 @@ export class LedgerGroupsService {
     this.ledgerGroups = this.ledgerGroups.filter((g) => g.LedgerGroupID !== id);
     return of({ success: true });
   }
+
   getAllFromApi(companyID: number) {
     return this.http.get<any>(
       `http://localhost:8800/api/ledgerGroup/getAll?companyID=${companyID}`
+
+      // http://localhost:8800/api/ledgerGroup/getAll?companyID=2
     );
   }
+
   getLedgerCategories(companyID: number) {
     return this.http.get<any>(
-      `http://localhost:8800/api/misc/getLedgerCategories?companyID=${companyID}`
+       `http://localhost:8800/api/misc/getLedgerCategories?companyID=${companyID}`
+      // 'http://localhost:8800/api/misc/getLedgerCategories?companyID=2'
     );
+  }
+
+  updateGroup(group: any, companyID: number) {
+    const params = new URLSearchParams({
+      companyID: String(companyID),
+      Groupname: group.LedgerGroupName,
+      groupdesc: group.LedgerGroupName,
+      parentid: String(group.ParentID),
+      CategoryID: String(group.CategoryID),
+      Protected: '0',
+    }).toString();
+
+    return this.http.get(
+      `http://localhost:8800/api/ledgerGroup/update?${params}`
+    );
+  }
+  
+  saveGroup(data: any, companyID: number) {
+    let params = new HttpParams()
+      .set('companyID', String(companyID))
+      .set('Groupname', data.LedgerGroupName)
+      .set('groupdesc', data.GroupDesc)
+      .set('parentid', String(data.ParentID))
+      .set('CategoryID', String(data.CategoryID))
+      .set('Protected', '0');
+  
+    return this.http.post('http://localhost:8800/api/ledgerGroup/save', {}, { params });
   }
 }
