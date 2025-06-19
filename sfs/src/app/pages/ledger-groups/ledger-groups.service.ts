@@ -44,7 +44,7 @@ export class LedgerGroupsService {
     this.ledgerGroups = this.ledgerGroups.filter((g) => g.LedgerGroupID !== id);
     return of({ success: true });
   }
-  
+
   getAllFromApi(companyID: number) {
     return this.http.get<any>(
       `http://localhost:8800/api/ledgerGroup/getAll?companyID=${companyID}`
@@ -74,4 +74,17 @@ export class LedgerGroupsService {
       `http://localhost:8800/api/ledgerGroup/update?${params}`
     );
   }
+  
+  saveGroup(data: any, companyID: number) {
+  const params = new URLSearchParams({
+    companyID: String(companyID),
+    Groupname: data.LedgerGroupName,
+    groupdesc: data.GroupDesc,
+    parentid: String(data.ParentID),
+    CategoryID: String(data.CategoryID),
+    Protected: '0'
+  }).toString();
+
+  return this.http.get(`http://localhost:8800/api/ledgerGroup/save?${params}`);
+}
 }
