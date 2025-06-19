@@ -20,7 +20,11 @@ export class LedgerGroupsComponent implements OnInit {
   isEditMode = false;
   showModal = false;
 
-  constructor(private http: HttpClient, private globalservice: GlobalService, private router: Router) { }
+  constructor(
+    private http: HttpClient,
+    private globalservice: GlobalService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.companyID = Number(this.globalservice.getCompanyID()) || 0;
@@ -29,7 +33,7 @@ export class LedgerGroupsComponent implements OnInit {
     }
   }
 
-  loadGroups():void {
+  loadGroups(): void {
     if (this.companyID === 0) return;
     const url = `http://localhost:8800/api/ledgerGroup/getAll?companyID=${this.companyID}`;
     this.http.get<any>(url).subscribe({
@@ -46,10 +50,8 @@ export class LedgerGroupsComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error loading ledger groups:', err);
-      }
-
+      },
     });
-
   }
 
   openModal(group: LedgerGroup | null, edit: boolean) {
