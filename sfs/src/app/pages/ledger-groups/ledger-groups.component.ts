@@ -14,7 +14,7 @@ import { Router } from '@angular/router';
   imports: [CommonModule, LedgerGroupEditorComponent, FormsModule],
 })
 export class LedgerGroupsComponent implements OnInit {
-  ledgerGroups: any[] = []; // Declare this property
+  ledgerGroups: any[] = []; 
   companyID: number = 0;
   selectedGroup: LedgerGroup = { LedgerGroupID: 0, LedgerGroupName: '' };
   isEditMode = false;
