@@ -77,9 +77,7 @@ export class LedgerGroupEditorComponent implements OnInit {
       const parent = this.parentGroups.find((g) => g.GroupName === parentName);
       if (parent && parent.CategoryName) {
         const cat = this.categoryList.find(
-          (c) =>
-            c.CategoryName.trim().toLowerCase() ===
-            parent.CategoryName.trim().toLowerCase()
+          c => c.CategoryName.trim().toLowerCase() === parent.CategoryName.trim().toLowerCase()
         );
         if (cat) {
           this.form.get('CategoryID')?.setValue(String(cat.CategoryID));
