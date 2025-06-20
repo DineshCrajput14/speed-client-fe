@@ -54,13 +54,36 @@ export class LedgerGroupsComponent implements OnInit {
     });
   }
 
-  openModal(group: LedgerGroup | null, edit: boolean) {
-    this.selectedGroup = group
-      ? { ...group }
-      : { LedgerGroupID: 0, LedgerGroupName: '' };
+  // openModal(group: LedgerGroup | null, edit: boolean) {
+  //     this.selectedGroup = group
+  //     ? { ...group }
+  //     : { LedgerGroupID: 0, LedgerGroupName: '' };
+  //   this.isEditMode = edit;
+  //   this.showModal = true;
+  //   }
+
+
+  openModal(group: any, edit: boolean) {
+    if (group) {
+      this.selectedGroup = {
+        LedgerGroupID: group.GroupID,
+        LedgerGroupName: group.GroupName,
+        ParentName: group.ParentGroupName,
+        Category: group.CategoryName
+      };
+    } else {
+      this.selectedGroup = {
+        LedgerGroupID: 0,
+        LedgerGroupName: '',
+        ParentName: '',
+        Category: ''
+      };
+    }
+  
     this.isEditMode = edit;
     this.showModal = true;
   }
+
 
   closeModal() {
     this.showModal = false;

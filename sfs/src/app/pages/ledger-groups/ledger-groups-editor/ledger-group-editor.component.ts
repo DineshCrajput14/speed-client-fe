@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit,OnChanges, SimpleChanges } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -16,7 +16,7 @@ import { Router } from '@angular/router';
   templateUrl: './ledger-group-editor.component.html',
   imports: [CommonModule, FormsModule, ReactiveFormsModule],
 })
-export class LedgerGroupEditorComponent implements OnInit {
+export class LedgerGroupEditorComponent implements OnInit,OnChanges {
   @Input() group: LedgerGroup = {
     LedgerGroupID: 0,
     LedgerGroupName: '',
@@ -43,6 +43,21 @@ export class LedgerGroupEditorComponent implements OnInit {
       ParentName: [''],
       CategoryID: ['', Validators.required],
     });
+  }
+  ngOnChanges(changes: SimpleChanges): void {
+    // alert('Method not implemented.');
+    if (changes['group'] && this.group) {
+      //  this.patchFormWithGroup();
+      // console.log('hello group data',this.group)
+      const categoryName = this.group.Category || '';
+      console.log('hello group data-',categoryName)
+      this.form.patchValue({
+        LedgerGroupName: this.group.LedgerGroupName || '',
+        ParentName: this.group.ParentName || '',
+        Category:categoryName
+      });
+      
+    }
   }
 
   ngOnInit() {

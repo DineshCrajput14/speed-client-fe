@@ -8,6 +8,7 @@ export interface LedgerGroup {
   LedgerGroupName: string;
   ParentName?: string;
   Category?: string;
+ 
 }
 
 @Injectable({
