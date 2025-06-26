@@ -39,12 +39,7 @@
     <div class="form-group row align-items-center">
       <label class="col-sm-5 col-form-label" for="searchText">Search:</label>
       <div class="col-sm-7">
-        <input
-          type="text"
-          class="form-control"
-          id="searchText"
-          placeholder="Mobile, GST No, Voucher..."
-        />
+        <input type="text" class="form-control" id="searchText" placeholder="Mobile, GST No, Voucher..." />
       </div>
     </div>
   </div>
@@ -64,16 +59,10 @@
           <tr *ngFor="let ledger of ledgers">
             <td>{{ ledger.LedgerName }}</td>
             <td>
-              <button
-                class="btn btn-warning btn-sm me-1"
-                (click)="openModalFromLedger(ledger)"
-              >
+              <button class="btn btn-warning btn-sm me-1" (click)="openModalFromLedger(ledger)">
                 <i class="fas fa-edit"></i> Edit
               </button>
-              <button
-                class="btn btn-danger btn-sm"
-                (click)="deleteEntry(ledger.LedgerID)"
-              >
+              <button class="btn btn-danger btn-sm" (click)="deleteEntry(ledger.LedgerID)">
                 <i class="fas fa-trash"></i> Delete
               </button>
             </td>
@@ -82,10 +71,32 @@
       </table>
     </div>
   </div>
-
   <div class="col-sm-8">
     <div class="card">
       <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs nav-fill" data-bs-toggle="tabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <a class="nav-link active" data-bs-toggle="tab" aria-selected="true" role="tab">
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24"
+                stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path>
+                <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path>
+              </svg>
+              Particular Ledger
+            </a>
+          </li>
+          <li class="nav-item" role="presentation">
+            <a class="nav-link" data-bs-toggle="tab" aria-selected="false" tabindex="-1" role="tab ">
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24"
+                stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                <path d="M3 12h4l3 8l4 -16l3 8h4"></path>
+              </svg>
+              Ledger
+            </a>
+          </li>
+        </ul>
       </div>
       <div class="card-body">
         <div class="tab-content">
@@ -107,16 +118,8 @@
   </button>
 </div>
 
-<div
-  *ngIf="showModal"
-  class="modal fade show d-block"
-  tabindex="-1"
-  style="background: rgba(0, 0, 0, 0.3)"
->
-  <div
-    class="modal-dialog modal-dialog-centered"
-    (click)="$event.stopPropagation()"
-  >
+<div *ngIf="showModal" class="modal fade show d-block" tabindex="-1" style="background: rgba(0, 0, 0, 0.3)">
+  <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
@@ -125,13 +128,8 @@
         <button type="button" class="btn-close" (click)="closeModal()"></button>
       </div>
       <div class="modal-body">
-        <app-ledgers-editor
-
-          [ledgers]="ledgers"
-          [isEditMode]="isEditMode"
-          (saved)="onSaved()"
-          (cancel)="closeModal()"
-        ></app-ledgers-editor>
+        <app-ledgers-editor [ledgers]="ledgers" [isEditMode]="isEditMode" (saved)="onSaved()"
+          (cancel)="closeModal()"></app-ledgers-editor>
       </div>
     </div>
   </div>
