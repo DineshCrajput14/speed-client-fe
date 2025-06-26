@@ -8,7 +8,6 @@ export interface LedgerGroup {
   LedgerGroupName: string;
   ParentName?: string;
   Category?: string;
- 
 }
 
 @Injectable({
@@ -56,7 +55,7 @@ export class LedgerGroupsService {
 
   getLedgerCategories(companyID: number) {
     return this.http.get<any>(
-       `http://localhost:8800/api/misc/getLedgerCategories?companyID=${companyID}`
+      `http://localhost:8800/api/misc/getLedgerCategories?companyID=${companyID}`
       // 'http://localhost:8800/api/misc/getLedgerCategories?companyID=2'
     );
   }
@@ -75,7 +74,7 @@ export class LedgerGroupsService {
       `http://localhost:8800/api/ledgerGroup/update?${params}`
     );
   }
-  
+
   saveGroup(data: any, companyID: number) {
     let params = new HttpParams()
       .set('companyID', String(companyID))
@@ -84,7 +83,11 @@ export class LedgerGroupsService {
       .set('parentid', String(data.ParentID))
       .set('CategoryID', String(data.CategoryID))
       .set('Protected', '0');
-  
-    return this.http.post('http://localhost:8800/api/ledgerGroup/save', {}, { params });
+
+    return this.http.post(
+      'http://localhost:8800/api/ledgerGroup/save',
+      {},
+      { params }
+    );
   }
 }
