@@ -59,22 +59,20 @@
           <tr *ngFor="let ledger of ledgers">
             <td>{{ ledger.LedgerName }}</td>
             <td>
-              <button
-                class="btn btn-warning btn-sm me-1"
-                (click)="openModalFromLedger(ledger)"
-              >
+              <button class="btn btn-warning btn-sm me-1" (click)="openModalFromLedger(ledger)">
                 <i class="fas fa-edit"></i> Edit
               </button>
-              <button
-                class="btn btn-danger btn-sm"
-                (click)="deleteEntry(ledger.LedgerID)"
-              >
+              <button class="btn btn-danger btn-sm" (click)="deleteEntry(ledger.LedgerID)">
                 <i class="fas fa-trash"></i> Delete
               </button>
             </td>
           </tr>
         </tbody>
+       
       </table>
+    </div>
+    <div class="mb-2 fw-bold">
+      Total Records: {{ ledgers?.length || 0 }}
     </div>
   </div>
 
@@ -135,8 +133,8 @@
         <button type="button" class="btn-close" (click)="closeModal()"></button>
       </div>
       <div class="modal-body">
-        <app-ledgers-editor [ledgers]="ledgers" [isEditMode]="isEditMode" (saved)="onSaved()"
-          (cancel)="closeModal()"></app-ledgers-editor>
+        <app-ledgers-editor [selectedEntry]="selectedEntry" [ledgers]="ledgers" [isEditMode]="isEditMode"
+          (saved)="onSaved()" (cancel)="closeModal()"></app-ledgers-editor>
       </div>
     </div>
   </div>

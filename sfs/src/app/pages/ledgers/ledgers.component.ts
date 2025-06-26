@@ -55,16 +55,12 @@ export class LedgersComponent implements OnInit {
     this.showModal = true;
   }
 
-  openModal(entry: LedgerEntry | null, edit: boolean) {
-    this.selectedEntry = entry
-      ? { ...entry }
-      : {
-          id: 0,
-          ledgerId: this.ledgers[0]?.LedgerID || 0,
-        };
-    this.isEditMode = edit;
+  openModal(entry: any, isEdit: boolean) {
+    this.selectedEntry = entry;
+    this.isEditMode = isEdit;
     this.showModal = true;
   }
+  
 
   closeModal() {
     this.showModal = false;

@@ -42,7 +42,9 @@ export class LedgersService {
   update(entry: LedgerEntry): Observable<any> {
     return this.http.post(`${this.baseUrl}/save`, entry);
   }
-
+  saveLedger(data: any) {
+    return this.http.post('http://localhost:8800/api/ledger/save', data);
+  }
   delete(id: number): Observable<any> {
     return this.http.delete(`${this.baseUrl}/delete?id=${id}`);
   }

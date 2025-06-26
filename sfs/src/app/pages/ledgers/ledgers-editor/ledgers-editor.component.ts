@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -15,7 +15,7 @@ import { Ledger, LedgersService } from '../ledgers.service';
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule],
 })
-export class LedgersEditorComponent implements OnInit {
+export class LedgersEditorComponent implements OnInit, OnChanges {
   @Input() ledgers: Ledger[] = [];
   @Input() isEditMode = false;
   @Input() selectedEntry: any;
@@ -49,8 +49,10 @@ export class LedgersEditorComponent implements OnInit {
 
   ngOnInit(): void {
     this.fetchLedgerModes();
+  }
 
-    if (this.isEditMode && this.selectedEntry) {
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['selectedEntry'] && this.selectedEntry && this.isEditMode) {
       this.form.patchValue({
         ledgerName: this.selectedEntry.ledgerName,
         printName: this.selectedEntry.printName,
@@ -69,7 +71,6 @@ export class LedgersEditorComponent implements OnInit {
         email: this.selectedEntry.email,
         gstNo: this.selectedEntry.gstNo,
         tranMode: this.selectedEntry.tranMode,
-        ledgerFolio: this.selectedEntry.ledgerFolio,
         misc: this.selectedEntry.misc,
       });
     }
@@ -87,12 +88,22 @@ export class LedgersEditorComponent implements OnInit {
   onSubmit() {
     if (this.form.invalid) return;
 
-    const payload = this.form.value;
-    if (this.isEditMode) {
-      this.service.update(payload).subscribe(() => this.saved.emit());
-    } else {
-      this.service.add(payload).subscribe(() => this.saved.emit());
-    }
+    const payload = {
+      companyID: 2,
+      ledgerName: this.form.value.ledgerName,
+      ledgerStatusID: this.form.value.ledgerStatus, 
+      gstno: this.form.value.gstNo,
+      address: this.form.value.address,
+      city: this.form.value.city,
+      ModeID: this.form.value.openingBalanceMode,
+      openingAmt: this.form.value.openingBalance,
+      enabled: 1
+    };
+
+    this.service.saveLedger(payload).subscribe({
+      next: () => this.saved.emit(),
+      error: err => console.error("Save failed", err)
+    });
   }
 
   onCancel() {
