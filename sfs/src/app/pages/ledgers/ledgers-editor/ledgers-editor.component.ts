@@ -6,8 +6,8 @@ import {
   FormsModule,
   ReactiveFormsModule,
 } from '@angular/forms';
-import { LedgerEntry, Ledger, LedgersService } from '../ledgers.service';
 import { CommonModule } from '@angular/common';
+import { Ledger, LedgersService } from '../ledgers.service';
 
 @Component({
   selector: 'app-ledgers-editor',
@@ -16,9 +16,9 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule, FormsModule, ReactiveFormsModule],
 })
 export class LedgersEditorComponent implements OnInit {
-
   @Input() ledgers: Ledger[] = [];
   @Input() isEditMode = false;
+  @Input() selectedEntry: any = null;
   @Output() saved = new EventEmitter<void>();
   @Output() cancel = new EventEmitter<void>();
 
@@ -26,29 +26,46 @@ export class LedgersEditorComponent implements OnInit {
 
   constructor(private fb: FormBuilder, private service: LedgersService) {
     this.form = this.fb.group({
-      ledgerId: ['', Validators.required],
+      ledgerName: ['', Validators.required],
+      printName: [''],
+      parentGroup: [''],
+      ledgerStatus: ['Regular'],
+      openingBalance: [0],
+      city: [''],
+      contactPerson: [''],
+      address: [''],
+      state: ['Punjab'],
+      district: [''],
+      phone: [''],
+      fax: [''],
+      cell: [''],
+      email: [''],
+      gstNo: [''],
+      tranMode: ['Credit and Cash'],
+      ledgerFolio: [''],
+      misc: [''],
     });
   }
 
-  ngOnInit() {
-    // if (this.entry) {
-    //   this.form.patchValue({
-    //     ledgerId: this.entry.ledgerId,
-    //   });
-    // }
+  ngOnInit(): void {
+    if (this.isEditMode && this.selectedEntry) {
+      this.form.patchValue(this.selectedEntry);
+    }
   }
 
   onSubmit() {
     if (this.form.invalid) return;
-    // const data: LedgerEntry = {
-    //   id: this.entry.id,
-    //   ledgerId: +this.form.value.ledgerId,
-    // };
-    // if (this.isEditMode) {
-    //   this.service.update(data).subscribe(() => this.saved.emit());
-    // } else {
-    //   this.service.add(data).subscribe(() => this.saved.emit());
-    // }
+
+    const data = this.form.value;
+    if (this.isEditMode && this.selectedEntry?.id) {
+      this.service.update({ id: this.selectedEntry.id, ...data }).subscribe(() => {
+        this.saved.emit();
+      });
+    } else {
+      this.service.add(data).subscribe(() => {
+        this.saved.emit();
+      });
+    }
   }
 
   onCancel() {
