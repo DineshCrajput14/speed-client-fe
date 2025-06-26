@@ -13,7 +13,6 @@ import { LedgersEditorComponent } from './ledgers-editor/ledgers-editor.componen
 export class LedgersComponent implements OnInit {
   entries: LedgerEntry[] = [];
   ledgers: Ledger[] = [];
-    ledgerGroups: any[] = [];
   selectedEntry: LedgerEntry = {
     id: 0,
     voucherType: '',
@@ -21,11 +20,6 @@ export class LedgersComponent implements OnInit {
     voucherNo: '',
     ledgerId: 0,
   };
-  searchText: string = '';
-searchParentGroup: string = '';
-searchCity: string = '';
-parentGroups: any[] = []; // API se load karen
-cities: any[] = []; // API se load karen
 
   isEditMode = false;
   showModal = false;
@@ -42,15 +36,15 @@ cities: any[] = []; // API se load karen
   }
 
   loadEntries() {
-    this.service.getAll().subscribe((data) => (this.entries = data));
+    this.service.getAll().subscribe((data: any) => {
+      this.entries = data.Ledgers || [];
+    });
   }
 
   loadLedgers() {
-    this.service.getLedgerList().subscribe((data) => (this.ledgers = data));
-  }
-    deleteGroup(id: number) {
-    if (confirm('Delete this ledger group?')) {
-    }
+    this.service.getLedgerList().subscribe((data: any) => {
+      this.ledgers = data.Ledgers || [];
+    });
   }
 
   openModal(entry: LedgerEntry | null, edit: boolean) {
@@ -75,7 +69,6 @@ cities: any[] = []; // API se load karen
     this.closeModal();
     this.loadEntries();
   }
-
 
   deleteEntry(id: number) {
     if (confirm('Delete this entry?')) {

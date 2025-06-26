@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 export interface Ledger {
   LedgerID: number;
@@ -15,42 +16,34 @@ export interface LedgerEntry {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class LedgersService {
-  private ledgers: Ledger[] = [
-    { LedgerID: 1, LedgerName: 'Cash' },
-    { LedgerID: 2, LedgerName: 'Bank' },
-    { LedgerID: 3, LedgerName: 'Sales' }
-  ];
+  private baseUrl = 'http://localhost:8800/api/ledger';
 
-  private entries: LedgerEntry[] = [
-    { id: 1, voucherType: 'Payment', voucherDate: '2024-06-01', voucherNo: 'V001', ledgerId: 1 }
-  ];
-  private idCounter = 2;
+  constructor(private http: HttpClient) {}
 
-  getLedgerList(): Observable<Ledger[]> {
-    return of(this.ledgers);
+  getLedgerList(companyID: number = 2): Observable<Ledger[]> {
+    return this.http.get<Ledger[]>(
+      `${this.baseUrl}/getall?companyID=${companyID}`
+    );
   }
 
-  getAll(): Observable<LedgerEntry[]> {
-    return of(this.entries);
+  getAll(companyID: number = 2): Observable<LedgerEntry[]> {
+    return this.http.get<LedgerEntry[]>(
+      `${this.baseUrl}/getall?companyID=${companyID}`
+    );
   }
 
   add(entry: LedgerEntry): Observable<any> {
-    entry.id = this.idCounter++;
-    this.entries.push({ ...entry });
-    return of({ success: true });
+    return this.http.post(`${this.baseUrl}/save`, entry);
   }
 
   update(entry: LedgerEntry): Observable<any> {
-    const idx = this.entries.findIndex(e => e.id === entry.id);
-    if (idx > -1) this.entries[idx] = { ...entry };
-    return of({ success: true });
+    return this.http.post(`${this.baseUrl}/save`, entry);
   }
 
   delete(id: number): Observable<any> {
-    this.entries = this.entries.filter(e => e.id !== id);
-    return of({ success: true });
+    return this.http.delete(`${this.baseUrl}/delete?id=${id}`);
   }
 }
