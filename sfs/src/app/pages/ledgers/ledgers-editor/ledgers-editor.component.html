@@ -21,7 +21,7 @@
         </div>
         <div class="col-md-6">
           <label class="form-label">Ledger Status</label>
-          <select formControlName="ledgerStatus" class="form-select">
+          <select formControlName="ledgerStatus" class="form-select" >
             <option value="Regular">Regular</option>
             <option value="Unregistered">Unregistered</option>
             <option value="Consumer">Consumer</option>
@@ -31,14 +31,29 @@
         </div>
       </div>
 
-      <div class="row mb-2">
-        <div class="col-md-6">
+      <div class="row g-2">
+        <div class="col-sm-3">
           <label class="form-label">Opening Balance</label>
-          <input type="number" formControlName="openingBalance" class="form-control" />
+          <input
+            type="number"
+            formControlName="openingBalance"
+            class="form-control"
+          />
         </div>
+      
+        <div class="col-sm-2">
+          <label class="form-label">Dr./Cr.</label>
+          <select formControlName="openingBalanceMode" class="form-select">
+            <option *ngFor="let mode of ledgerModes" [value]="mode.LedgerModeID">
+              {{ mode.LedgerMode }}
+            </option>
+          </select>
+        </div>
+        <div class="row mb-2">
         <div class="col-md-6">
           <label class="form-label">City/Village</label>
           <input type="text" formControlName="city" class="form-control" />
+        </div>
         </div>
       </div>
 

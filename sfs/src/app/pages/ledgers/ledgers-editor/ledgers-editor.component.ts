@@ -18,11 +18,12 @@ import { Ledger, LedgersService } from '../ledgers.service';
 export class LedgersEditorComponent implements OnInit {
   @Input() ledgers: Ledger[] = [];
   @Input() isEditMode = false;
-  @Input() selectedEntry: any = null;
+  @Input() selectedEntry: any;
   @Output() saved = new EventEmitter<void>();
   @Output() cancel = new EventEmitter<void>();
 
   form: FormGroup;
+  ledgerModes: any[] = [];
 
   constructor(private fb: FormBuilder, private service: LedgersService) {
     this.form = this.fb.group({
@@ -31,40 +32,66 @@ export class LedgersEditorComponent implements OnInit {
       parentGroup: [''],
       ledgerStatus: ['Regular'],
       openingBalance: [0],
+      openingBalanceMode: [2],
       city: [''],
       contactPerson: [''],
       address: [''],
-      state: ['Punjab'],
+      state: [''],
       district: [''],
       phone: [''],
-      fax: [''],
       cell: [''],
       email: [''],
       gstNo: [''],
-      tranMode: ['Credit and Cash'],
-      ledgerFolio: [''],
+      tranMode: [''],
       misc: [''],
     });
   }
 
   ngOnInit(): void {
+    this.fetchLedgerModes();
+
     if (this.isEditMode && this.selectedEntry) {
-      this.form.patchValue(this.selectedEntry);
+      this.form.patchValue({
+        ledgerName: this.selectedEntry.ledgerName,
+        printName: this.selectedEntry.printName,
+        parentGroup: this.selectedEntry.parentGroup,
+        ledgerStatus: this.selectedEntry.ledgerStatus,
+        openingBalance: this.selectedEntry.openingBalance,
+        openingBalanceMode: this.selectedEntry.openingBalanceMode,
+        city: this.selectedEntry.city,
+        contactPerson: this.selectedEntry.contactPerson,
+        address: this.selectedEntry.address,
+        state: this.selectedEntry.state,
+        district: this.selectedEntry.district,
+        phone: this.selectedEntry.phone,
+        fax: this.selectedEntry.fax,
+        cell: this.selectedEntry.cell,
+        email: this.selectedEntry.email,
+        gstNo: this.selectedEntry.gstNo,
+        tranMode: this.selectedEntry.tranMode,
+        ledgerFolio: this.selectedEntry.ledgerFolio,
+        misc: this.selectedEntry.misc,
+      });
     }
+  }
+
+  fetchLedgerModes() {
+    fetch('http://localhost:8800/api/misc/getLedgerMode?companyID=2')
+      .then((res) => res.json())
+      .then((data) => {
+        this.ledgerModes = data.Groups;
+      })
+      .catch((err) => console.error('Failed to fetch ledger modes', err));
   }
 
   onSubmit() {
     if (this.form.invalid) return;
 
-    const data = this.form.value;
-    if (this.isEditMode && this.selectedEntry?.id) {
-      this.service.update({ id: this.selectedEntry.id, ...data }).subscribe(() => {
-        this.saved.emit();
-      });
+    const payload = this.form.value;
+    if (this.isEditMode) {
+      this.service.update(payload).subscribe(() => this.saved.emit());
     } else {
-      this.service.add(data).subscribe(() => {
-        this.saved.emit();
-      });
+      this.service.add(payload).subscribe(() => this.saved.emit());
     }
   }
 

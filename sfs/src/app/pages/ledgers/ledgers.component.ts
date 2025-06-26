@@ -31,7 +31,6 @@ export class LedgersComponent implements OnInit {
   constructor(private service: LedgersService) {}
 
   ngOnInit() {
-    this.loadEntries();
     this.loadLedgers();
   }
 
