@@ -17,11 +17,11 @@ export interface LedgerEntry {
 })
 export class LedgersComponent implements OnInit {
   entries: LedgerEntry[] = [];
-  ledgers: Ledger[] = [];
-  selectedEntry: LedgerEntry | null = null;
-
-  isEditMode = false;
+  ledgers: Ledger[] = []; 
+  
+  selectedEntry: any = null;
   showModal = false;
+  isEditMode = false;
 
   getLedgerNameById(id: number): string {
     const ledger = this.ledgers.find((l) => l.LedgerID === id);
@@ -46,14 +46,12 @@ export class LedgersComponent implements OnInit {
     });
   }
 
-  openModalFromLedger(ledger: Ledger) {
-    this.selectedEntry = {
-      id: ledger.LedgerID,
-      ledgerId: ledger.LedgerID,
-    };
+  openModalFromLedger(ledger: any) {
+    this.selectedEntry = ledger;
     this.isEditMode = true;
     this.showModal = true;
   }
+  
 
   openModal(entry: any, isEdit: boolean) {
     this.selectedEntry = entry;
@@ -71,9 +69,13 @@ export class LedgersComponent implements OnInit {
     this.loadEntries();
   }
 
-  deleteEntry(id: number) {
+  deleteLedger(id: number) {
     if (confirm('Delete this entry?')) {
-      this.service.delete(id).subscribe(() => this.loadEntries());
+      this.service.delete(id).subscribe({
+        next: () => this.loadEntries(),
+        error: (err) => console.error('Delete failed', err),
+      });
     }
   }
+  
 }

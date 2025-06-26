@@ -54,25 +54,25 @@ export class LedgersEditorComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['selectedEntry'] && this.selectedEntry && this.isEditMode) {
       this.form.patchValue({
-        ledgerName: this.selectedEntry.ledgerName,
-        printName: this.selectedEntry.printName,
-        parentGroup: this.selectedEntry.parentGroup,
-        ledgerStatus: this.selectedEntry.ledgerStatus,
-        openingBalance: this.selectedEntry.openingBalance,
-        openingBalanceMode: this.selectedEntry.openingBalanceMode,
-        city: this.selectedEntry.city,
-        contactPerson: this.selectedEntry.contactPerson,
-        address: this.selectedEntry.address,
-        state: this.selectedEntry.state,
-        district: this.selectedEntry.district,
-        phone: this.selectedEntry.phone,
-        fax: this.selectedEntry.fax,
-        cell: this.selectedEntry.cell,
-        email: this.selectedEntry.email,
-        gstNo: this.selectedEntry.gstNo,
-        tranMode: this.selectedEntry.tranMode,
-        misc: this.selectedEntry.misc,
+        ledgerName: this.selectedEntry.LedgerName,
+        printName: this.selectedEntry.PrintName,
+        parentGroup: this.selectedEntry.ParentGroup,
+        ledgerStatus: this.selectedEntry.LedgerStatusID,
+        openingBalance: this.selectedEntry.OpeningAmt,
+        openingBalanceMode: this.selectedEntry.ModeID,
+        city: this.selectedEntry.City,
+        contactPerson: this.selectedEntry.ContactPerson,
+        address: this.selectedEntry.Address,
+        state: this.selectedEntry.State,
+        district: this.selectedEntry.District,
+        phone: this.selectedEntry.Phone,
+        cell: this.selectedEntry.Cell,
+        email: this.selectedEntry.Email,
+        gstNo: this.selectedEntry.GSTNo,
+        tranMode: this.selectedEntry.TranMode,
+        misc: this.selectedEntry.Misc,
       });
+      
     }
   }
 
@@ -87,24 +87,37 @@ export class LedgersEditorComponent implements OnInit, OnChanges {
 
   onSubmit() {
     if (this.form.invalid) return;
-
-    const payload = {
+  
+    const payload: any = {
       companyID: 2,
       ledgerName: this.form.value.ledgerName,
-      ledgerStatusID: this.form.value.ledgerStatus, 
+      ledgerStatusID: this.form.value.ledgerStatus,
       gstno: this.form.value.gstNo,
       address: this.form.value.address,
       city: this.form.value.city,
-      ModeID: this.form.value.openingBalanceMode,
+      mode: this.form.value.openingBalanceMode,
       openingAmt: this.form.value.openingBalance,
       enabled: 1
     };
+    
 
-    this.service.saveLedger(payload).subscribe({
-      next: () => this.saved.emit(),
-      error: err => console.error("Save failed", err)
-    });
+    if (this.isEditMode && this.selectedEntry?.LedgerID) {
+      payload['ledgerID'] = this.selectedEntry.LedgerID;
+  
+      this.service.updateLedger(payload).subscribe({
+        next: () => this.saved.emit(),
+        error: err => console.error('Update failed', err)
+      });
+  
+    } else {
+
+      this.service.saveLedger(payload).subscribe({
+        next: () => this.saved.emit(),
+        error: err => console.error('Save failed', err)
+      });
+    }
   }
+  
 
   onCancel() {
     this.cancel.emit();

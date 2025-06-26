@@ -62,13 +62,12 @@
               <button class="btn btn-warning btn-sm me-1" (click)="openModalFromLedger(ledger)">
                 <i class="fas fa-edit"></i> Edit
               </button>
-              <button class="btn btn-danger btn-sm" (click)="deleteEntry(ledger.LedgerID)">
+              <button class="btn btn-danger btn-sm" (click)="deleteLedger(ledger.LedgerID)">
                 <i class="fas fa-trash"></i> Delete
-              </button>
+              </button>              
             </td>
           </tr>
         </tbody>
-       
       </table>
     </div>
     <div class="mb-2 fw-bold">

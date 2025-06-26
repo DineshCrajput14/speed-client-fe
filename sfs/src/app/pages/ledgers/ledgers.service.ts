@@ -38,14 +38,24 @@ export class LedgersService {
   add(entry: LedgerEntry): Observable<any> {
     return this.http.post(`${this.baseUrl}/save`, entry);
   }
-
-  update(entry: LedgerEntry): Observable<any> {
-    return this.http.post(`${this.baseUrl}/save`, entry);
-  }
   saveLedger(data: any) {
     return this.http.post('http://localhost:8800/api/ledger/save', data);
   }
-  delete(id: number): Observable<any> {
-    return this.http.delete(`${this.baseUrl}/delete?id=${id}`);
+
+  updateLedger(data: any) {
+    return this.http.put('http://localhost:8800/api/ledger/update', data);
   }
+
+  delete(ledgerID: number) {
+    const body = {
+      companyID: 2,     
+      ledgerID: ledgerID
+    };
+  
+    return this.http.request('delete', 'http://localhost:8800/api/ledger/delete', {
+      body: body
+    });
+  }
+  
+  
 }
