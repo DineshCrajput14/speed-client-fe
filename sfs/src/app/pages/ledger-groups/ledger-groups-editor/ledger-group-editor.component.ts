@@ -1,4 +1,12 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnInit,
+  OnChanges,
+  SimpleChanges,
+} from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -16,7 +24,7 @@ import { Router } from '@angular/router';
   templateUrl: './ledger-group-editor.component.html',
   imports: [CommonModule, FormsModule, ReactiveFormsModule],
 })
-export class LedgerGroupEditorComponent implements OnInit {
+export class LedgerGroupEditorComponent implements OnInit, OnChanges {
   @Input() group: LedgerGroup = {
     LedgerGroupID: 0,
     LedgerGroupName: '',
@@ -43,6 +51,17 @@ export class LedgerGroupEditorComponent implements OnInit {
       ParentName: [''],
       CategoryID: ['', Validators.required],
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['group'] && this.group) {
+      const categoryName = this.group.Category || '';
+      this.form.patchValue({
+        LedgerGroupName: this.group.LedgerGroupName || '',
+        ParentName: this.group.ParentName || '',
+        Category: categoryName,
+      });
+    }
   }
 
   ngOnInit() {
@@ -77,7 +96,9 @@ export class LedgerGroupEditorComponent implements OnInit {
       const parent = this.parentGroups.find((g) => g.GroupName === parentName);
       if (parent && parent.CategoryName) {
         const cat = this.categoryList.find(
-          c => c.CategoryName.trim().toLowerCase() === parent.CategoryName.trim().toLowerCase()
+          (c) =>
+            c.CategoryName.trim().toLowerCase() ===
+            parent.CategoryName.trim().toLowerCase()
         );
         if (cat) {
           this.form.get('CategoryID')?.setValue(String(cat.CategoryID));
@@ -102,27 +123,27 @@ export class LedgerGroupEditorComponent implements OnInit {
     return cat ? cat.CategoryName : '';
   }
 
- onSubmit() {
-  if (this.form.invalid) return;
+  onSubmit() {
+    if (this.form.invalid) return;
 
-  const data = {
-    LedgerGroupName: this.form.value.LedgerGroupName,
-    GroupDesc: this.form.value.LedgerGroupName,
-    ParentID: this.getParentIdByName(this.form.value.ParentName),
-    CategoryID: this.form.value.CategoryID,
-  };
+    const data = {
+      LedgerGroupName: this.form.value.LedgerGroupName,
+      GroupDesc: this.form.value.LedgerGroupName,
+      ParentID: this.getParentIdByName(this.form.value.ParentName),
+      CategoryID: this.form.value.CategoryID,
+    };
 
-  this.service.saveGroup(data, this.companyID).subscribe({
-    next: (res) => {
-      alert('Ledger Group saved!');
-      this.saved.emit();
-    },
-    error: (err) => {
-      alert('Save failed!');
-      console.error(err);
-    }
-  });
-}
+    this.service.saveGroup(data, this.companyID).subscribe({
+      next: (res) => {
+        alert('Ledger Group saved!');
+        this.saved.emit();
+      },
+      error: (err) => {
+        alert('Save failed!');
+        console.error(err);
+      },
+    });
+  }
 
   getParentIdByName(name: string): number {
     const parent = this.parentGroups.find((g) => g.GroupName === name);

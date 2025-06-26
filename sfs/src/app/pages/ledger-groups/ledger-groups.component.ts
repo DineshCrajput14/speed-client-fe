@@ -14,7 +14,7 @@ import { Router } from '@angular/router';
   imports: [CommonModule, LedgerGroupEditorComponent, FormsModule],
 })
 export class LedgerGroupsComponent implements OnInit {
-  ledgerGroups: any[] = []; 
+  ledgerGroups: any[] = [];
   companyID: number = 0;
   selectedGroup: LedgerGroup = { LedgerGroupID: 0, LedgerGroupName: '' };
   isEditMode = false;
@@ -37,16 +37,8 @@ export class LedgerGroupsComponent implements OnInit {
     if (this.companyID === 0) return;
     const url = `http://localhost:8800/api/ledgerGroup/getAll?companyID=${this.companyID}`;
     this.http.get<any>(url).subscribe({
-      // next: (res :LedgerGroup[]) => {
-      //   this.ledgerGroups  = res;
-      //   console.log(res);
-      // },
-      // error: (error) => {
-      //   alert('Failed to fetch ledger Group. Please try again.');
-      // }
       next: (res) => {
-        console.log('API response:', res); // Just for debugging
-        this.ledgerGroups = res.Groups; // ✅ Extract correct array
+        this.ledgerGroups = res.Groups;
       },
       error: (err) => {
         console.error('Error loading ledger groups:', err);
@@ -54,10 +46,23 @@ export class LedgerGroupsComponent implements OnInit {
     });
   }
 
-  openModal(group: LedgerGroup | null, edit: boolean) {
-    this.selectedGroup = group
-      ? { ...group }
-      : { LedgerGroupID: 0, LedgerGroupName: '' };
+  openModal(group: any, edit: boolean) {
+    if (group) {
+      this.selectedGroup = {
+        LedgerGroupID: group.GroupID,
+        LedgerGroupName: group.GroupName,
+        ParentName: group.ParentGroupName,
+        Category: group.CategoryName,
+      };
+    } else {
+      this.selectedGroup = {
+        LedgerGroupID: 0,
+        LedgerGroupName: '',
+        ParentName: '',
+        Category: '',
+      };
+    }
+
     this.isEditMode = edit;
     this.showModal = true;
   }
@@ -73,7 +78,6 @@ export class LedgerGroupsComponent implements OnInit {
 
   deleteGroup(id: number) {
     if (confirm('Delete this ledger group?')) {
-      // this.service.delete(id).subscribe(() => this.loadGroups());
     }
   }
 }
