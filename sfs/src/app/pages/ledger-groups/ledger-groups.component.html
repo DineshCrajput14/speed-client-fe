@@ -24,23 +24,28 @@
             <tbody>
               <tr *ngFor="let group of ledgerGroups">
                 <td>{{ group.GroupName }}</td>
+                <td>{{ group.GroupDesc }}</td>
                 <td>{{ group.ParentGroupName }}</td>
                 <td>{{ group.CategoryName }}</td>
                 <td>
                   <button
                     class="btn btn-warning btn-sm me-1"
+                    [disabled]="group.Protected === 1"
                     (click)="openModal(group, true)"
                   >
                     <i class="fas fa-edit"></i> Edit
                   </button>
+                
                   <button
                     class="btn btn-danger btn-sm"
-                    (click)="deleteGroup(group.LedgerGroupID)"
+                    (click)="deleteGroup(group)"
                   >
                     <i class="fas fa-trash"></i> Delete
                   </button>
                 </td>
+                
               </tr>
+
             </tbody>
           </table>
         </div>
@@ -51,27 +56,15 @@
     </div>
     <div class="row p-1 my-2">
       <div class="col-12">
-        <button
-          type="button"
-          class="btn btn-primary me-2"
-          (click)="openModal(null, false)"
-        >
+        <button type="button" class="btn btn-primary me-2" (click)="openModal(null, false)">
           <i class="fas fa-plus pe-1"></i> Add Ledger Group
         </button>
       </div>
     </div>
   </div>
 </section>
-<div
-  *ngIf="showModal"
-  class="modal fade show d-block"
-  tabindex="-1"
-  style="background: rgba(0, 0, 0, 0.3)"
->
-  <div
-    class="modal-dialog modal-dialog-centered"
-    (click)="$event.stopPropagation()"
-  >
+<div *ngIf="showModal" class="modal fade show d-block" tabindex="-1" style="background: rgba(0, 0, 0, 0.3)">
+  <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
@@ -80,12 +73,8 @@
         <button type="button" class="btn-close" (click)="closeModal()"></button>
       </div>
       <div class="modal-body">
-        <app-ledger-group-editor
-          [group]="selectedGroup"
-          [isEditMode]="isEditMode"
-          (saved)="onSaved()"
-          (cancel)="closeModal()"
-        ></app-ledger-group-editor>
+        <app-ledger-group-editor [group]="selectedGroup" [isEditMode]="isEditMode" (saved)="onSaved()"
+          (cancel)="closeModal()"></app-ledger-group-editor>
       </div>
     </div>
   </div>

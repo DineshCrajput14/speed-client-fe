@@ -8,15 +8,13 @@ export interface LedgerGroup {
   LedgerGroupName: string;
   ParentName?: string;
   Category?: string;
+  Protected?: number; 
 }
 
 @Injectable({
   providedIn: 'root',
 })
 export class LedgerGroupsService {
-  getParentGroups() {
-    throw new Error('Method not implemented.');
-  }
   private ledgerGroups: LedgerGroup[] = [];
   private idCounter = 3;
   private http: HttpClient;
@@ -35,13 +33,7 @@ export class LedgerGroupsService {
     return of({ success: true });
   }
 
-  update(group: LedgerGroup): Observable<any> {
-    const idx = this.ledgerGroups.findIndex(
-      (g) => g.LedgerGroupID === group.LedgerGroupID
-    );
-    if (idx > -1) this.ledgerGroups[idx] = { ...group };
-    return of({ success: true });
-  }
+
 
   delete(id: number): Observable<any> {
     this.ledgerGroups = this.ledgerGroups.filter((g) => g.LedgerGroupID !== id);
@@ -64,18 +56,16 @@ export class LedgerGroupsService {
   }
 
   updateGroup(group: any, companyID: number) {
-    const params = new URLSearchParams({
-      companyID: String(companyID),
-      Groupname: group.LedgerGroupName,
-      groupdesc: group.LedgerGroupName,
-      parentid: String(group.ParentID),
-      CategoryID: String(group.CategoryID),
-      Protected: '0',
-    }).toString();
-
-    return this.http.get(
-      `http://localhost:8800/api/ledgerGroup/update?${params}`
-    );
+    const params = new HttpParams()
+      .set('companyID', companyID)
+      .set('groupID', group.LedgerGroupID)
+      .set('Groupname', group.LedgerGroupName)
+      .set('groupdesc', group.GroupDesc || group.LedgerGroupName)
+      .set('parentid', group.ParentID)
+      .set('CategoryID', group.CategoryID)
+      .set('Protected', group.Protected || '0');
+  
+    return this.http.put('http://localhost:8800/api/ledgerGroup/update', { params });
   }
 
   saveGroup(data: any, companyID: number) {

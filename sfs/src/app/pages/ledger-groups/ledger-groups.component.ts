@@ -24,7 +24,7 @@ export class LedgerGroupsComponent implements OnInit {
     private http: HttpClient,
     private globalservice: GlobalService,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.companyID = Number(this.globalservice.getCompanyID()) || 0;
@@ -47,25 +47,32 @@ export class LedgerGroupsComponent implements OnInit {
   }
 
   openModal(group: any, edit: boolean) {
-    if (group) {
-      this.selectedGroup = {
+    if (group?.Protected === 1) {
+      alert(
+        'This Is A System Protected Group,\nAnd Required For Basic Functionality.\nSo It Cannot Be Edited.'
+      );
+      return;
+    }
+
+    this.selectedGroup = group
+      ? {
         LedgerGroupID: group.GroupID,
         LedgerGroupName: group.GroupName,
         ParentName: group.ParentGroupName,
         Category: group.CategoryName,
-      };
-    } else {
-      this.selectedGroup = {
+      }
+      : {
         LedgerGroupID: 0,
         LedgerGroupName: '',
         ParentName: '',
         Category: '',
       };
-    }
 
     this.isEditMode = edit;
     this.showModal = true;
   }
+
+
 
   closeModal() {
     this.showModal = false;
@@ -76,8 +83,28 @@ export class LedgerGroupsComponent implements OnInit {
     this.loadGroups();
   }
 
-  deleteGroup(id: number) {
+  deleteGroup(group: any) {
+    if (group?.Protected === 1) {
+      alert(
+        'This Is A System Protected Group,\nAnd Required For Basic Functionality.\nSo It Cannot Be Deleted.'
+      );
+      return;
+    }
+
     if (confirm('Delete this ledger group?')) {
+      const url = 'http://localhost:8800/api/ledgerGroup/delete';
+      const payload = {
+        companyID: this.companyID,
+        ledgerGroupID: group.GroupID,
+      };
+
+      this.http.post<any>(url, payload).subscribe({
+        next: () => this.loadGroups(),
+        error: (err) => {
+          console.error('Error deleting group:', err);
+        },
+      });
     }
   }
+
 }
