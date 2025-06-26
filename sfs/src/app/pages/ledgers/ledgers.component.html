@@ -8,39 +8,128 @@
   </div>
 </div>
 
-<div class="table-responsive">
-  <table class="table table-bordered align-middle">
-    <thead class="table-light">
-      <tr>
-        <th>Voucher Type</th>
-        <th>Voucher Date</th>
-        <th>Voucher No</th>
-        <th>Ledger</th>
-        <th style="width: 180px">Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let entry of entries">
-        <td>{{ entry.voucherType }}</td>
-        <td>{{ entry.voucherDate }}</td>
-        <td>{{ entry.voucherNo }}</td>
-        <td>
-          {{ getLedgerNameById(entry.ledgerId) }}
-        </td>
-        <td>
-          <button
-            class="btn btn-warning btn-sm me-1"
-            (click)="openModal(entry, true)"
-          >
-            <i class="fas fa-edit"></i> Edit
-          </button>
-          <button class="btn btn-danger btn-sm" (click)="deleteEntry(entry.id)">
-            <i class="fas fa-trash"></i> Delete
-          </button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+<div class="row mb-3">
+  <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
+    <div class="form-group row align-items-center">
+      <label class="col-sm-5 col-form-label" for="searchParentGroup">Parent Group:</label>
+      <div class="col-sm-7">
+        <select
+          class="form-select"
+          id="searchParentGroup"
+          [(ngModel)]="searchParentGroup"
+        >
+          <option value="">All Parent Groups</option>
+          <option *ngFor="let group of parentGroups" [value]="group.GroupID">
+            {{ group.GroupName }}
+          </option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
+    <div class="form-group row align-items-center">
+      <label class="col-sm-5 col-form-label" for="searchCity">City:</label>
+      <div class="col-sm-7">
+        <select
+          class="form-select"
+          id="searchCity"
+          [(ngModel)]="searchCity"
+        >
+          <option value="">All Cities</option>
+          <option *ngFor="let city of cities" [value]="city.CityID">
+            {{ city.CityName }}
+          </option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
+    <div class="form-group row align-items-center">
+      <label class="col-sm-5 col-form-label" for="searchText">Search:</label>
+      <div class="col-sm-7">
+        <input
+          type="text"
+          class="form-control"
+          id="searchText"
+          placeholder="Mobile, GST No, Voucher..."
+          [(ngModel)]="searchText"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="row">
+  <!-- Left: Ledger Table -->
+  <div class="col-sm-4">
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Ledger Name</th>
+            <th style="width: 180px">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+         <tr *ngFor="let group of ledgerGroups">
+  <td>{{ group.GroupName }}</td>
+
+  <td>
+    <button class="btn btn-warning btn-sm me-1" (click)="openModal(group, true)">
+      <i class="fas fa-edit"></i> Edit
+    </button>
+    <button class="btn btn-danger btn-sm" (click)="deleteGroup(group.LedgerGroupID)">
+      <i class="fas fa-trash"></i> Delete
+    </button>
+  </td>
+</tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Right: Tabbed Card (Profile/Activity) -->
+  <div class="col-sm-8">
+    <div class="card">
+      <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs nav-fill" data-bs-toggle="tabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <a class="nav-link active" data-bs-toggle="tab" aria-selected="true" role="tab" >
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path>
+                <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path>
+              </svg>
+              Particular Ledger
+            </a>
+          </li>
+          <li class="nav-item" role="presentation">
+            <a class="nav-link" data-bs-toggle="tab" aria-selected="false" tabindex="-1" role="tab ">
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                <path d="M3 12h4l3 8l4 -16l3 8h4"></path>
+              </svg>
+              Ledger
+            </a>
+          </li>
+        </ul>
+      </div>
+      <div class="card-body">
+        <!-- Tab content yahan aayega, jaise enquiry page me hai -->
+        <div class="tab-content">
+          <div class="tab-pane active show">
+            <!-- Profile tab content -->
+            <p>Select a ledger entry to view details.</p>
+          </div>
+          <div class="tab-pane" >
+            <!-- Activity tab content -->
+            <p>Activity details here.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="my-3">

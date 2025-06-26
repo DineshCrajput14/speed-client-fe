@@ -14,6 +14,9 @@ export interface LedgerGroup {
   providedIn: 'root',
 })
 export class LedgerGroupsService {
+  getParentGroups() {
+    throw new Error('Method not implemented.');
+  }
   private ledgerGroups: LedgerGroup[] = [];
   private idCounter = 3;
   private http: HttpClient;
