@@ -11,9 +11,7 @@
 <div class="row mb-3">
   <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
     <div class="form-group row align-items-center">
-      <label class="col-sm-5 col-form-label" for="searchParentGroup"
-        >Parent Group:</label
-      >
+      <label class="col-sm-5 col-form-label" for="searchParentGroup">Parent Group:</label>
       <div class="col-sm-7">
         <select class="form-select" id="searchParentGroup">
           <option value="">All Parent Groups</option>
@@ -63,18 +61,18 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let entry of entries">
-            <td>{{ getLedgerNameById(entry.ledgerId) }}</td>
+          <tr *ngFor="let ledger of ledgers">
+            <td>{{ ledger.LedgerName }}</td>
             <td>
               <button
                 class="btn btn-warning btn-sm me-1"
-                (click)="openModal(entry, true)"
+                (click)="openModalFromLedger(ledger)"
               >
                 <i class="fas fa-edit"></i> Edit
               </button>
               <button
                 class="btn btn-danger btn-sm"
-                (click)="deleteEntry(entry.id)"
+                (click)="deleteEntry(ledger.LedgerID)"
               >
                 <i class="fas fa-trash"></i> Delete
               </button>
@@ -88,64 +86,6 @@
   <div class="col-sm-8">
     <div class="card">
       <div class="card-header">
-        <ul
-          class="nav nav-tabs card-header-tabs nav-fill"
-          data-bs-toggle="tabs"
-          role="tablist"
-        >
-          <li class="nav-item" role="presentation">
-            <a
-              class="nav-link active"
-              data-bs-toggle="tab"
-              aria-selected="true"
-              role="tab"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="icon me-2"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                stroke-width="2"
-                stroke="currentColor"
-                fill="none"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path>
-                <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path>
-              </svg>
-              Particular Ledger
-            </a>
-          </li>
-          <li class="nav-item" role="presentation">
-            <a
-              class="nav-link"
-              data-bs-toggle="tab"
-              aria-selected="false"
-              tabindex="-1"
-              role="tab "
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="icon me-2"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                stroke-width="2"
-                stroke="currentColor"
-                fill="none"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                <path d="M3 12h4l3 8l4 -16l3 8h4"></path>
-              </svg>
-              Ledger
-            </a>
-          </li>
-        </ul>
       </div>
       <div class="card-body">
         <div class="tab-content">
@@ -186,7 +126,7 @@
       </div>
       <div class="modal-body">
         <app-ledgers-editor
-          [entry]="selectedEntry"
+
           [ledgers]="ledgers"
           [isEditMode]="isEditMode"
           (saved)="onSaved()"
