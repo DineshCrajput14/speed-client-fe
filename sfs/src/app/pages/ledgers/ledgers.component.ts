@@ -17,8 +17,8 @@ export interface LedgerEntry {
 })
 export class LedgersComponent implements OnInit {
   entries: LedgerEntry[] = [];
-  ledgers: Ledger[] = []; 
-  
+  ledgers: Ledger[] = [];
+
   selectedEntry: any = null;
   showModal = false;
   isEditMode = false;
@@ -51,14 +51,14 @@ export class LedgersComponent implements OnInit {
     this.isEditMode = true;
     this.showModal = true;
   }
-  
+
 
   openModal(entry: any, isEdit: boolean) {
     this.selectedEntry = entry;
     this.isEditMode = isEdit;
     this.showModal = true;
   }
-  
+
 
   closeModal() {
     this.showModal = false;
@@ -77,5 +77,5 @@ export class LedgersComponent implements OnInit {
       });
     }
   }
-  
+
 }
