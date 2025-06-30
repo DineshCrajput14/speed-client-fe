@@ -17,11 +17,17 @@
       <div class="row mb-2">
         <div class="col-md-6">
           <label class="form-label">Parent Group</label>
-          <input type="text" formControlName="parentGroup" class="form-control" />
+          <select formControlName="parentGroup" class="form-select">
+            <option *ngFor="let group of ledgerGroups" [value]="group.GroupID">
+              {{ group.GroupName }}
+            </option>
+          </select>
+
         </div>
+
         <div class="col-md-6">
           <label class="form-label">Ledger Status</label>
-          <select formControlName="ledgerStatus" class="form-select" >
+          <select formControlName="ledgerStatus" class="form-select">
             <option value="Regular">Regular</option>
             <option value="Unregistered">Unregistered</option>
             <option value="Consumer">Consumer</option>
@@ -34,13 +40,9 @@
       <div class="row g-2">
         <div class="col-sm-3">
           <label class="form-label">Opening Balance</label>
-          <input
-            type="number"
-            formControlName="openingBalance"
-            class="form-control"
-          />
+          <input type="number" formControlName="openingBalance" class="form-control" />
         </div>
-      
+
         <div class="col-sm-2">
           <label class="form-label">Dr./Cr.</label>
           <select formControlName="openingBalanceMode" class="form-select">
@@ -48,21 +50,21 @@
               {{ mode.LedgerMode }}
             </option>
           </select>
+
         </div>
         <div class="row mb-2">
-        <div class="col-md-6">
-          <label class="form-label">City/Village</label>
-          <input type="text" formControlName="city" class="form-control" />
-        </div>
+          <div class="col-md-6">
+            <label class="form-label">City/Village</label>
+            <input type="text" formControlName="city" class="form-control" />
+          </div>
         </div>
       </div>
 
-      <!-- Tabs -->
       <ul class="nav nav-tabs my-3">
         <li class="nav-item">
           <a class="nav-link active" data-bs-toggle="tab" href="#partyTab">Party Detail</a>
         </li>
-       
+
       </ul>
 
       <div class="tab-content border p-3 rounded">
@@ -115,7 +117,7 @@
               <label class="form-label">Transaction Mode</label>
               <input type="text" formControlName="tranMode" class="form-control" />
             </div>
-            
+
           </div>
         </div>
       </div>

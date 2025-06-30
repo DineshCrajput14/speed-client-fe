@@ -12,7 +12,7 @@ export interface LedgerEntry {
   voucherType: string;
   voucherDate: string;
   voucherNo: string;
-  ledgerId: number;
+  ledgerID?: number; 
 }
 
 @Injectable({

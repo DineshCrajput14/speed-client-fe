@@ -1,4 +1,12 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnInit,
+  OnChanges,
+  SimpleChanges,
+} from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -8,6 +16,19 @@ import {
 } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Ledger, LedgersService } from '../ledgers.service';
+
+interface LedgerPayload {
+  companyID: number;
+  ledgerName: string;
+  ledgerStatusID: any;
+  gstno: string;
+  address: string;
+  city: string;
+  mode: number;
+  openingAmt: number;
+  enabled: number;
+  ledgerID?: number;
+}
 
 @Component({
   selector: 'app-ledgers-editor',
@@ -19,20 +40,23 @@ export class LedgersEditorComponent implements OnInit, OnChanges {
   @Input() ledgers: Ledger[] = [];
   @Input() isEditMode = false;
   @Input() selectedEntry: any;
+
   @Output() saved = new EventEmitter<void>();
   @Output() cancel = new EventEmitter<void>();
 
   form: FormGroup;
-  ledgerModes: any[] = [];
+
+  ledgerModes: any[] = [];    
+  ledgerGroups: any[] = [];    
 
   constructor(private fb: FormBuilder, private service: LedgersService) {
     this.form = this.fb.group({
       ledgerName: ['', Validators.required],
       printName: [''],
-      parentGroup: [''],
+      parentGroup: [null],
       ledgerStatus: ['Regular'],
       openingBalance: [0],
-      openingBalanceMode: [2],
+      openingBalanceMode: [2], 
       city: [''],
       contactPerson: [''],
       address: [''],
@@ -49,6 +73,7 @@ export class LedgersEditorComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.fetchLedgerModes();
+    this.fetchLedgerGroups();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -72,54 +97,66 @@ export class LedgersEditorComponent implements OnInit, OnChanges {
         tranMode: this.selectedEntry.TranMode,
         misc: this.selectedEntry.Misc,
       });
-      
     }
   }
 
-  fetchLedgerModes() {
+  fetchLedgerModes(): void {
     fetch('http://localhost:8800/api/misc/getLedgerMode?companyID=2')
       .then((res) => res.json())
       .then((data) => {
-        this.ledgerModes = data.Groups;
+        this.ledgerModes = data.Groups || [];
       })
       .catch((err) => console.error('Failed to fetch ledger modes', err));
   }
 
-  onSubmit() {
+  fetchLedgerGroups(): void {
+    fetch('http://localhost:8800/api/ledgerGroup/showledgerGroup?companyID=2')
+      .then((res) => res.json())
+      .then((data) => {
+        this.ledgerGroups = data.ledgerGroup || [];
+
+        if (!this.isEditMode && this.ledgerGroups.length > 0) {
+          this.form.patchValue({
+            parentGroup: this.ledgerGroups[0].GroupID,
+          });
+        }
+      })
+      .catch((err) => console.error('Failed to fetch ledger groups', err));
+  }
+
+  onSubmit(): void {
     if (this.form.invalid) return;
-  
-    const payload: any = {
+
+    const formValue = this.form.value;
+
+    const payload: LedgerPayload = {
       companyID: 2,
-      ledgerName: this.form.value.ledgerName,
-      ledgerStatusID: this.form.value.ledgerStatus,
-      gstno: this.form.value.gstNo,
-      address: this.form.value.address,
-      city: this.form.value.city,
-      mode: this.form.value.openingBalanceMode,
-      openingAmt: this.form.value.openingBalance,
-      enabled: 1
+      ledgerName: formValue.ledgerName,
+      ledgerStatusID: formValue.ledgerStatus,
+      gstno: formValue.gstNo,
+      address: formValue.address,
+      city: formValue.city,
+      mode: formValue.openingBalanceMode,
+      openingAmt: formValue.openingBalance,
+      enabled: 1,
     };
-    
 
     if (this.isEditMode && this.selectedEntry?.LedgerID) {
-      payload['ledgerID'] = this.selectedEntry.LedgerID;
-  
+      payload.ledgerID = this.selectedEntry.LedgerID;
+
       this.service.updateLedger(payload).subscribe({
         next: () => this.saved.emit(),
-        error: err => console.error('Update failed', err)
+        error: (err) => console.error('Update failed', err),
       });
-  
     } else {
-
       this.service.saveLedger(payload).subscribe({
         next: () => this.saved.emit(),
-        error: err => console.error('Save failed', err)
+        error: (err) => console.error('Save failed', err),
       });
     }
   }
-  
 
-  onCancel() {
+  onCancel(): void {
     this.cancel.emit();
   }
 }
