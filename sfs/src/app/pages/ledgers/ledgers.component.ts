@@ -32,6 +32,7 @@ export class LedgersComponent implements OnInit {
 
   ngOnInit() {
     this.loadLedgers();
+    this.loadEntries();
   }
 
   loadEntries() {
@@ -52,13 +53,11 @@ export class LedgersComponent implements OnInit {
     this.showModal = true;
   }
 
-
   openModal(entry: any, isEdit: boolean) {
     this.selectedEntry = entry;
     this.isEditMode = isEdit;
     this.showModal = true;
   }
-
 
   closeModal() {
     this.showModal = false;
@@ -77,5 +76,4 @@ export class LedgersComponent implements OnInit {
       });
     }
   }
-
 }

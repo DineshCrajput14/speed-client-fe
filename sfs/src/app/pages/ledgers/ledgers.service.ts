@@ -12,7 +12,7 @@ export interface LedgerEntry {
   voucherType: string;
   voucherDate: string;
   voucherNo: string;
-  ledgerID?: number; 
+  ledgerID?: number;
 }
 
 @Injectable({
@@ -23,6 +23,7 @@ export class LedgersService {
 
   constructor(private http: HttpClient) {}
 
+  // Ledger CRUD
   getLedgerList(companyID: number = 2): Observable<Ledger[]> {
     return this.http.get<Ledger[]>(
       `${this.baseUrl}/getall?companyID=${companyID}`
@@ -35,27 +36,47 @@ export class LedgersService {
     );
   }
 
-  add(entry: LedgerEntry): Observable<any> {
-    return this.http.post(`${this.baseUrl}/save`, entry);
-  }
   saveLedger(data: any) {
-    return this.http.post('http://localhost:8800/api/ledger/save', data);
+    return this.http.post(`${this.baseUrl}/save`, data);
   }
 
   updateLedger(data: any) {
-    return this.http.put('http://localhost:8800/api/ledger/update', data);
+    return this.http.put(`${this.baseUrl}/update`, data);
   }
 
   delete(ledgerID: number) {
     const body = {
-      companyID: 2,     
-      ledgerID: ledgerID
+      companyID: 2,
+      ledgerID: ledgerID,
     };
-  
-    return this.http.request('delete', 'http://localhost:8800/api/ledger/delete', {
-      body: body
-    });
+    return this.http.request(
+      'delete',
+      `${this.baseUrl}/delete`,
+      { body }
+    );
   }
-  
-  
+
+  getLedgerGroups(companyID: number = 2): Observable<any> {
+    return this.http.get<any>(
+      `http://localhost:8800/api/ledgerGroup/showledgerGroup?companyID=${companyID}`
+    );
+  }
+
+  getLedgerModes(companyID: number = 2): Observable<any> {
+    return this.http.get<any>(
+      `http://localhost:8800/api/misc/getLedgerMode?companyID=${companyID}`
+    );
+  }
+
+  getLedgerStatus(companyID: number = 2): Observable<any> {
+    return this.http.get<any>(
+      `http://localhost:8800/api/misc/getLedgerGstStatus?companyID=${companyID}`
+    );
+  }
+
+  getCities(companyID: number = 2): Observable<any> {
+    return this.http.get<any>(
+      `http://localhost:8800/api/city/getAll?companyID=${companyID}`
+    );
+  }
 }
