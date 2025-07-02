@@ -125,25 +125,41 @@ export class LedgerGroupEditorComponent implements OnInit, OnChanges {
 
   onSubmit() {
     if (this.form.invalid) return;
-
+  
     const data = {
+      LedgerGroupID: this.group.LedgerGroupID,
       LedgerGroupName: this.form.value.LedgerGroupName,
       GroupDesc: this.form.value.LedgerGroupName,
       ParentID: this.getParentIdByName(this.form.value.ParentName),
       CategoryID: this.form.value.CategoryID,
+      Protected: this.group.Protected || 0
     };
-
-    this.service.saveGroup(data, this.companyID).subscribe({
-      next: (res) => {
-        alert('Ledger Group saved!');
-        this.saved.emit();
-      },
-      error: (err) => {
-        alert('Save failed!');
-        console.error(err);
-      },
-    });
+  
+    if (this.isEditMode) {
+      this.service.updateGroup(data, this.companyID).subscribe({
+        next: () => {
+          alert('Ledger Group updated!');
+          this.saved.emit();
+        },
+        error: (err) => {
+          alert('Update failed!');
+          console.error(err);
+        }
+      });
+    } else {
+      this.service.saveGroup(data, this.companyID).subscribe({
+        next: () => {
+          alert('Ledger Group saved!');
+          this.saved.emit();
+        },
+        error: (err) => {
+          alert('Save failed!');
+          console.error(err);
+        }
+      });
+    }
   }
+  
 
   getParentIdByName(name: string): number {
     const parent = this.parentGroups.find((g) => g.GroupName === name);

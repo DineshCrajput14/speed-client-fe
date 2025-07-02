@@ -1,7 +1,7 @@
 export const environment = {
   production: false,
   apiBasePath: "/api/",
-  authBaseUrl: 'http://localhost:8800/auth',
+  authBaseUrl: 'http://localhost:8800/',
   
   //   apiBasePath: "http://localhost:4817/",
   // recaptcha: {

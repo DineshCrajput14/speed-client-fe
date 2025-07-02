@@ -12,14 +12,14 @@
     <thead class="table-light">
       <tr>
         <th>City Name</th>
-        <th>City ID</th>
-        <th style="width: 140px">Actions</th>
+        <!-- <th>City ID</th> -->
+        <th style="width: 180px">Actions</th>
       </tr>
     </thead>
     <tbody>
       <tr *ngFor="let city of cityData">
         <td>{{ city.CityName }}</td>
-        <td>{{ city.CityID }}</td>
+        <!-- <td>{{ city.CityID }}</td> -->
         <td>
           <button
             class="btn btn-warning btn-sm me-1"
@@ -37,6 +37,7 @@
       </tr>
     </tbody>
   </table>
+  <div class="mb-2 fw-bold">Total Records: {{ cityData.length || 0 }}</div>
 </div>
 <div class="my-3 d-flex gap-2">
   <button class="btn btn-primary" (click)="openModal(null, false)">
@@ -46,6 +47,7 @@
     <i class="fas fa-sign-out-alt"></i> Exit
   </button>
 </div>
+
 <div
   *ngIf="showModal"
   class="modal fade show d-block"
@@ -68,6 +70,7 @@
           [city]="selectedCity"
           [isEditMode]="isEditMode"
           (cityAdded)="onCityAdded()"
+          (cancel)="closeModal()"
         ></app-add-city>
       </div>
     </div>

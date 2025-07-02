@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 export interface Ledger {
   LedgerID: number;
@@ -11,46 +12,71 @@ export interface LedgerEntry {
   voucherType: string;
   voucherDate: string;
   voucherNo: string;
-  ledgerId: number;
+  ledgerID?: number;
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class LedgersService {
-  private ledgers: Ledger[] = [
-    { LedgerID: 1, LedgerName: 'Cash' },
-    { LedgerID: 2, LedgerName: 'Bank' },
-    { LedgerID: 3, LedgerName: 'Sales' }
-  ];
+  private baseUrl = 'http://localhost:8800/api/ledger';
 
-  private entries: LedgerEntry[] = [
-    { id: 1, voucherType: 'Payment', voucherDate: '2024-06-01', voucherNo: 'V001', ledgerId: 1 }
-  ];
-  private idCounter = 2;
+  constructor(private http: HttpClient) {}
 
-  getLedgerList(): Observable<Ledger[]> {
-    return of(this.ledgers);
+  // Ledger CRUD
+  getLedgerList(companyID: number = 2): Observable<Ledger[]> {
+    return this.http.get<Ledger[]>(
+      `${this.baseUrl}/getall?companyID=${companyID}`
+    );
   }
 
-  getAll(): Observable<LedgerEntry[]> {
-    return of(this.entries);
+  getAll(companyID: number = 2): Observable<LedgerEntry[]> {
+    return this.http.get<LedgerEntry[]>(
+      `${this.baseUrl}/getall?companyID=${companyID}`
+    );
   }
 
-  add(entry: LedgerEntry): Observable<any> {
-    entry.id = this.idCounter++;
-    this.entries.push({ ...entry });
-    return of({ success: true });
+  saveLedger(data: any) {
+    return this.http.post(`${this.baseUrl}/save`, data);
   }
 
-  update(entry: LedgerEntry): Observable<any> {
-    const idx = this.entries.findIndex(e => e.id === entry.id);
-    if (idx > -1) this.entries[idx] = { ...entry };
-    return of({ success: true });
+  updateLedger(data: any) {
+    return this.http.put(`${this.baseUrl}/update`, data);
   }
 
-  delete(id: number): Observable<any> {
-    this.entries = this.entries.filter(e => e.id !== id);
-    return of({ success: true });
+  delete(ledgerID: number) {
+    const body = {
+      companyID: 2,
+      ledgerID: ledgerID,
+    };
+    return this.http.request(
+      'delete',
+      `${this.baseUrl}/delete`,
+      { body }
+    );
+  }
+
+  getLedgerGroups(companyID: number = 2): Observable<any> {
+    return this.http.get<any>(
+      `http://localhost:8800/api/ledgerGroup/showledgerGroup?companyID=${companyID}`
+    );
+  }
+
+  getLedgerModes(companyID: number = 2): Observable<any> {
+    return this.http.get<any>(
+      `http://localhost:8800/api/misc/getLedgerMode?companyID=${companyID}`
+    );
+  }
+
+  getLedgerStatus(companyID: number = 2): Observable<any> {
+    return this.http.get<any>(
+      `http://localhost:8800/api/misc/getLedgerGstStatus?companyID=${companyID}`
+    );
+  }
+
+  getCities(companyID: number = 2): Observable<any> {
+    return this.http.get<any>(
+      `http://localhost:8800/api/city/getAll?companyID=${companyID}`
+    );
   }
 }
