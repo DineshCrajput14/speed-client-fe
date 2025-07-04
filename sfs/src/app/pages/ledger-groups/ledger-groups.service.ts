@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { GlobalService } from '../../utils/services/global.service';
+import { environment } from '../../../environments/environment';
 
 export interface LedgerGroup {
   LedgerGroupID: number;
@@ -19,47 +20,44 @@ export class LedgerGroupsService {
   private ledgerGroups: LedgerGroup[] = [];
   private idCounter = 3;
   private http: HttpClient;
+  private baseUrl = environment.apiBaseUrl;
 
   constructor(http: HttpClient, private globalservice: GlobalService) {
     this.http = http;
   }
 
-  // getAll(companyID: number): Observable<LedgerGroup[]> {
-  //   return of(this.ledgerGroups);
-  // }
-
   getAll(companyID: number): Observable<LedgerGroup[]> {
     return this.http
-      .get<any>(
-        `http://localhost:8800/api/ledgerGroup/getAll?companyID=${companyID}`
-      )
+      .get<any>(`${this.baseUrl}ledgerGroup/getAll?companyID=${companyID}`)
       .pipe(map((res) => res.Groups || []));
   }
+
   add(group: LedgerGroup): Observable<any> {
     group.LedgerGroupID = this.idCounter++;
     this.ledgerGroups.push({ ...group });
     return of({ success: true });
   }
-getGroupById(id: number, companyID: number) {
-  return this.http.get<any>(`/api/ledger-groups/${companyID}/${id}`);
-}
+
+  getGroupById(id: number, companyID: number) {
+    return this.http.get<any>(
+      `${this.baseUrl}ledger-groups/${companyID}/${id}`
+    );
+  }
+
   delete(id: number): Observable<any> {
-    this.ledgerGroups = this.ledgerGroups.filter((g) => g.LedgerGroupID !== id);
-    return of({ success: true });
+    // This should ideally make an API call, not filter local array
+    return this.http.delete(`${this.baseUrl}ledgerGroup/delete/${id}`);
   }
 
   getAllFromApi(companyID: number) {
     return this.http.get<any>(
-      `http://localhost:8800/api/ledgerGroup/getAll?companyID=${companyID}`
-
-      // http://localhost:8800/api/ledgerGroup/getAll?companyID=2
+      `${this.baseUrl}ledgerGroup/getAll?companyID=${companyID}`
     );
   }
 
   getLedgerCategories(companyID: number) {
     return this.http.get<any>(
-      `http://localhost:8800/api/misc/getLedgerCategories?companyID=${companyID}`
-      // 'http://localhost:8800/api/misc/getLedgerCategories?companyID=2'
+      `${this.baseUrl}misc/getLedgerCategories?companyID=${companyID}`
     );
   }
 
@@ -73,13 +71,11 @@ getGroupById(id: number, companyID: number) {
       .set('CategoryID', group.CategoryID)
       .set('Protected', group.Protected || '0');
 
-    return this.http.put('http://localhost:8800/api/ledgerGroup/update', {
-      params,
-    });
+    return this.http.put(`${this.baseUrl}ledgerGroup/update`, {}, { params });
   }
 
   saveGroup(data: any, companyID: number) {
-    let params = new HttpParams()
+    const params = new HttpParams()
       .set('companyID', String(companyID))
       .set('Groupname', data.LedgerGroupName)
       .set('groupdesc', data.GroupDesc)
@@ -87,10 +83,6 @@ getGroupById(id: number, companyID: number) {
       .set('CategoryID', String(data.CategoryID))
       .set('Protected', '0');
 
-    return this.http.post(
-      'http://localhost:8800/api/ledgerGroup/save',
-      {},
-      { params }
-    );
+    return this.http.post(`${this.baseUrl}ledgerGroup/save`, {}, { params });
   }
 }

@@ -18,7 +18,6 @@
           <app-no-record-found-image
             [masterName]="'Ledger Group'"
             [isImportFunctional]="false"
-            
           ></app-no-record-found-image>
         </div>
       </div>
@@ -26,7 +25,8 @@
     <div class="row" *ngIf="(ledgerGroups || []).length">
       <div class="col-12">
         <ag-grid-angular
-          style="width: 100%; height: 63vh"
+          style="width: 100%; height: 60vh"
+          class="ag-theme-alpine"
           [enableCellTextSelection]="true"
           (gridReady)="onGridReady($event)"
           [columnDefs]="gridColumnDefsLedgerGroups"
@@ -35,6 +35,7 @@
           (filterChanged)="onFilterChanged($event)"
         >
         </ag-grid-angular>
+
         <div *ngIf="ledgerGroups?.length" class="ms-1 fw-bold">
           <label>Total records: {{ ledgerGroups.length }}</label>
         </div>
@@ -44,11 +45,10 @@
       <div class="col-12">
         <button
           type="button"
-          
-         (click)=" newLedgerGroupModal()"
+          (click)="newLedgerGroupModal()"
           class="btn btn-primary me-2"
         >
-          <i class="fas fa-plus pe-1"></i> Add Ledger Group
+          <i class="fas fa-object-group pe-1"></i> Add Ledger Group
         </button>
         <button
           type="button"
@@ -62,31 +62,3 @@
     </div>
   </div>
 </section>
-<!-- <div
-  *ngIf="showModal"
-  class="modal fade show d-block"
-  tabindex="-1"
-  style="background: rgba(0, 0, 0, 0.3)"
->
-  <div
-    class="modal-dialog modal-dialog-centered"
-    (click)="$event.stopPropagation()"
-  >
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">
-          {{ isEditMode ? "Edit Ledger Group" : "Add New Ledger Group" }}
-        </h5>
-        <button type="button" class="btn-close" (click)="closeModal()"></button>
-      </div>
-      <div class="modal-body">
-        <app-ledger-group-editor
-          [group]="selectedGroup"
-          [isEditMode]="isEditMode"
-          (saved)="onSaved()"
-          (cancel)="closeModal()"
-        ></app-ledger-group-editor>
-      </div>
-    </div>
-  </div>
-</div> -->

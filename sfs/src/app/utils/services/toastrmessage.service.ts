@@ -1,5 +1,6 @@
 import { ToastrService, IndividualConfig } from 'ngx-toastr';
 import { Injectable } from '@angular/core';
+
 @Injectable({
   providedIn: 'root',
 })

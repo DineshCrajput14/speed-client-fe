@@ -1,15 +1,12 @@
 import { Injectable } from '@angular/core';
-import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
+import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ConfirmModalComponent } from '../../pages/common/confirm-modal/confirm-modal.component';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CancelService {
-  constructor(
-    public bsModalRef: BsModalRef,
-    private modalService: BsModalService
-  ) {}
+  constructor(private modalService: BsModalService) {}
 
   cancel(modal: BsModalRef) {
     const bsModalRef = this.modalService.show(ConfirmModalComponent, {

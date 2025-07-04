@@ -15,7 +15,7 @@ import { CancelService } from '../../../utils/services/cancel.service';
 import { AgGridModule } from 'ag-grid-angular';
 import { ToastrMessage } from '../../../utils/services/toastrmessage.service';
 import { AppIsLoadingComponent } from '../../common/app-is-loading.component';
-import { DeleteModalComponent } from '../../common/delete-modal/delete-modal.component';
+import { ToastrModule } from 'ngx-toastr';
 
 @Component({
   selector: 'app-ledger-group-editor',
@@ -26,7 +26,7 @@ import { DeleteModalComponent } from '../../common/delete-modal/delete-modal.com
     FormsModule,
     AppIsLoadingComponent,
     AgGridModule,
-
+    ToastrModule,
   ],
 })
 export class LedgerGroupEditorComponent implements OnInit {
@@ -107,12 +107,12 @@ export class LedgerGroupEditorComponent implements OnInit {
   save() {
     this.saveLedgerGroup(true);
   }
-  markTouched(form: NgForm) {
-  Object.values(form.controls).forEach((control) => {
-    control?.markAsTouched();
-  });
-}
 
+  markTouched(form: NgForm) {
+    Object.values(form.controls).forEach((control) => {
+      control?.markAsTouched();
+    });
+  }
 
   saveAndAddMore() {
     this.saveLedgerGroup(false);

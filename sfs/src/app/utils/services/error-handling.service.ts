@@ -1,19 +1,19 @@
-import { Injectable } from "@angular/core";
-import { ToastrMessage } from "./toastrmessage.service";
+import { Injectable } from '@angular/core';
+import { ToastrService } from 'ngx-toastr';
 
 @Injectable({
-  providedIn: "root",
+  providedIn: 'root',
 })
 export class ErrorHandlingService {
-  constructor(private toastrMessage: ToastrMessage) {}
+  constructor(private toastr: ToastrService) {}
 
-errors(error: any) {
+  errors(error: any): void {
     if (!window.navigator.onLine) {
-      return this.toastrMessage.showOfflineMessage();
+      this.toastr.warning('You are offline');
+    } else if (error && error.message) {
+      this.toastr.error(error.message);
+    } else {
+      this.toastr.error('An unknown error occurred');
     }
-    if (error && error.message) {
-      return this.toastrMessage.showErrorMessage(error.message);
-    }
-    this.toastrMessage.showError();
   }
 }

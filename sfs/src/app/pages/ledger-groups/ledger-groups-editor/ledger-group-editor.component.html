@@ -14,7 +14,6 @@
           (click)="cancel()"
         ></button>
       </div>
-
       <div class="modal-body">
         <div class="row" *ngIf="!isLoading">
           <div class="col-12">
@@ -98,14 +97,12 @@
             </div>
           </div>
         </div>
-
         <div class="row" *ngIf="isLoading">
           <div class="col-12">
             <app-is-loading [isFormStateEdit]="isEditMode"></app-is-loading>
           </div>
         </div>
       </div>
-
       <div class="modal-footer">
         <button
           type="button"
