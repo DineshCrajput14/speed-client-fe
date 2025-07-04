@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { GlobalService } from '../../utils/services/global.service';
 
 export interface LedgerGroup {
@@ -8,7 +9,7 @@ export interface LedgerGroup {
   LedgerGroupName: string;
   ParentName?: string;
   Category?: string;
-  Protected?: number; 
+  Protected?: number;
 }
 
 @Injectable({
@@ -23,18 +24,25 @@ export class LedgerGroupsService {
     this.http = http;
   }
 
-  getAll(companyID: number): Observable<LedgerGroup[]> {
-    return of(this.ledgerGroups);
-  }
+  // getAll(companyID: number): Observable<LedgerGroup[]> {
+  //   return of(this.ledgerGroups);
+  // }
 
+  getAll(companyID: number): Observable<LedgerGroup[]> {
+    return this.http
+      .get<any>(
+        `http://localhost:8800/api/ledgerGroup/getAll?companyID=${companyID}`
+      )
+      .pipe(map((res) => res.Groups || []));
+  }
   add(group: LedgerGroup): Observable<any> {
     group.LedgerGroupID = this.idCounter++;
     this.ledgerGroups.push({ ...group });
     return of({ success: true });
   }
-
-
-
+getGroupById(id: number, companyID: number) {
+  return this.http.get<any>(`/api/ledger-groups/${companyID}/${id}`);
+}
   delete(id: number): Observable<any> {
     this.ledgerGroups = this.ledgerGroups.filter((g) => g.LedgerGroupID !== id);
     return of({ success: true });
@@ -64,8 +72,10 @@ export class LedgerGroupsService {
       .set('parentid', group.ParentID)
       .set('CategoryID', group.CategoryID)
       .set('Protected', group.Protected || '0');
-  
-    return this.http.put('http://localhost:8800/api/ledgerGroup/update', { params });
+
+    return this.http.put('http://localhost:8800/api/ledgerGroup/update', {
+      params,
+    });
   }
 
   saveGroup(data: any, companyID: number) {

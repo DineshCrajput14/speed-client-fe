@@ -9,7 +9,7 @@ import { environment } from '../../../environments/environment';
 })
 export class AuthService {
   private isAuthenticated = false;
-  private apiUrl = 'http://localhost:8800/api/Companies'; // Optional: move to environment if needed
+  private apiUrl = 'http://localhost:8800/api/Companies'; 
 
   constructor(private http: HttpClient) {}
 
