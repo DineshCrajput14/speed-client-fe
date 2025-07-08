@@ -16,6 +16,7 @@ import { AgGridModule } from 'ag-grid-angular';
 import { ToastrMessage } from '../../../utils/services/toastrmessage.service';
 import { AppIsLoadingComponent } from '../../common/app-is-loading.component';
 import { ToastrModule } from 'ngx-toastr';
+import { GlobalService } from '../../../utils/services/global.service';
 
 @Component({
   selector: 'app-ledger-group-editor',
@@ -39,6 +40,7 @@ export class LedgerGroupEditorComponent implements OnInit {
   dataChanged = false;
 
   ledgerGroup = {
+    LedgerGroupID :0,
     LedgerGroupName: '',
     ParentName: '',
     CategoryID: '',
@@ -54,11 +56,13 @@ export class LedgerGroupEditorComponent implements OnInit {
     private ledgerGroupsService: LedgerGroupsService,
     private errorHandlingService: ErrorHandlingService,
     private cancelService: CancelService,
-    private toastrMessage: ToastrMessage
+    private toastrMessage: ToastrMessage,
+    private globalSerive:GlobalService
   ) {}
 
   ngOnInit() {
-    this.loadCategoriesAndParents();
+    this.getCategoriesAndParents();
+    // console.log("group id ",this.companyID)
     if (this.formState === 'EDIT' && this.editLedgerGroupId) {
       this.getLedgerGroup(this.editLedgerGroupId);
     }
@@ -68,7 +72,7 @@ export class LedgerGroupEditorComponent implements OnInit {
     return this.formState === 'EDIT';
   }
 
-  loadCategoriesAndParents() {
+  getCategoriesAndParents() {
     if (this.companyID) {
       this.ledgerGroupsService
         .getLedgerCategories(this.companyID)
@@ -84,15 +88,20 @@ export class LedgerGroupEditorComponent implements OnInit {
   }
 
   getLedgerGroup(id: number) {
+    //  console.log ("ledgergroupid",id);
     this.isLoading = true;
     this.ledgerGroupsService.getGroupById(id, this.companyID).subscribe({
+      
       next: (result) => {
-        if (result) {
+        const group = result?.ledgerGroup?.[0];
+        console.log('🟢xxxx Ledger Group Data from API:', result); 
+        if (group) {
           this.ledgerGroup = {
-            LedgerGroupName: result.LedgerGroupName || '',
-            ParentName: result.ParentName || '',
-            CategoryID: result.Category || '',
-            Protected: result.Protected || 0,
+            LedgerGroupID:group.groupid,
+            LedgerGroupName: group.GroupName || '',
+            ParentName: group.Gname || '',
+            CategoryID: group.CategoryID || '',
+            Protected:  0,
           };
         }
         this.isLoading = false;
@@ -130,7 +139,7 @@ export class LedgerGroupEditorComponent implements OnInit {
       Protected: this.ledgerGroup.Protected || 0,
     };
 
-    const request$ =
+    const request =
       this.formState === 'EDIT' && this.editLedgerGroupId
         ? this.ledgerGroupsService.updateGroup(
             { ...data, LedgerGroupID: this.editLedgerGroupId },
@@ -138,7 +147,7 @@ export class LedgerGroupEditorComponent implements OnInit {
           )
         : this.ledgerGroupsService.saveGroup(data, this.companyID);
 
-    request$.subscribe({
+    request.subscribe({
       next: () => {
         if (closeTheModal) {
           this.onClose.next(this.dataChanged);

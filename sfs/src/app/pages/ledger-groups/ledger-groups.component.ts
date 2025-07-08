@@ -43,6 +43,7 @@ export class LedgerGroupsComponent implements OnInit {
   rowCount = 0;
   onClose = new Subject<boolean>();
   ledgerGroups: any[] = [];
+  companyID: number = 2;
 
   defaultColDef = { resizable: true };
 
@@ -91,7 +92,7 @@ export class LedgerGroupsComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.title.setTitle('Ledger Groups | SFS');
+    this.title.setTitle('Ledger Groups');
     this.getLedgerGroups();
   }
 
@@ -99,7 +100,7 @@ export class LedgerGroupsComponent implements OnInit {
     this.isLoading = true;
     this.rowCount = 0;
     this.ledgerGroups = [];
-    const companyID = 1;
+    const companyID = 2;
     this.ledgerGroupsService.getAll(companyID).subscribe({
       next: (result) => {
         if (Array.isArray(result) && result.length) {
@@ -137,15 +138,16 @@ export class LedgerGroupsComponent implements OnInit {
   }
 
   editLedgerGroupModal(data: any) {
+    console.log('🟡 Data received in editLedgerGroupModal:', data); // <-- PRINT here
     const bsModalRef = this.modalService.show(LedgerGroupEditorComponent, {
       animated: true,
       backdrop: 'static',
       keyboard: false,
       class: 'modal-md',
       initialState: {
-        editLedgerGroupId: data.LedgerGroupID,
+        editLedgerGroupId: data.GroupID,
         formState: 'EDIT',
-        companyID: 1,
+        companyID: 2,
       },
     });
     if (bsModalRef.content && bsModalRef.content.onClose) {
@@ -166,7 +168,7 @@ export class LedgerGroupsComponent implements OnInit {
       class: 'modal-md',
       initialState: {
         formState: 'NEW',
-        companyID: 1,
+        companyID: 2,
       },
     });
     if (bsModalRef.content && bsModalRef.content.onClose) {
@@ -180,7 +182,7 @@ export class LedgerGroupsComponent implements OnInit {
   }
   deleteLedgerGroupModal(data: any) {
     const name = data?.LedgerGroupName ?? 'this group';
-
+    console.log('Confirmed. Deleting ID:', data.GroupID);
     const bsModalRef = this.modalService.show(DeleteModalComponent, {
       animated: true,
       backdrop: 'static',
@@ -189,14 +191,17 @@ export class LedgerGroupsComponent implements OnInit {
       initialState: {
         message: `Do you want to remove the ledger group <b>"${name}"</b>?`,
         name: name,
+       
       },
     });
 
     bsModalRef.content?.onClose?.subscribe({
+      
       next: (resultConfirm: boolean) => {
+       
         if (resultConfirm) {
-          console.log('Confirmed. Deleting ID:', data.LedgerGroupID);
-          this.ledgerGroupsService.delete(data.LedgerGroupID).subscribe({
+          console.log('Confirmed. Deleting ID:', data.GroupID);
+          this.ledgerGroupsService.delete(data.GroupID,this.companyID).subscribe({
             next: () => {
               this.getLedgerGroups();
               this.toastrMessage.showSuccessMessage('Ledger Group Deleted');

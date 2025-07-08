@@ -63,7 +63,6 @@
                 </option>
               </select>
             </div>
-
             <div class="form-group mb-3">
               <label class="form-label required" for="category"
                 >Category:</label
@@ -82,8 +81,8 @@
                 }"
               >
                 <option [ngValue]="''">Select Category</option>
-                <option *ngFor="let c of categoryList" [ngValue]="c.GroupID">
-                  {{ c.GroupName }}
+                <option *ngFor="let c of categoryList" [ngValue]="c.CategoryID">
+                  {{ c.CategoryName }}
                 </option>
               </select>
               <div

@@ -48,9 +48,10 @@ export class LoginComponent implements OnInit {
       companyID: this.selectedCompanyID,
       username: this.username,
       password: this.password,
-    };
-
-    this.http.post(`${environment.authBaseUrl}/login`, loginData).subscribe(
+    };  
+    console.log("HELLO LOGIN ",`${environment.authBaseUrl}login`)
+    // this.http.post(`${environment.authBaseUrl}/login`, loginData).subscribe(
+    this.http.post(`http://localhost:8800/auth/login`, loginData).subscribe(
       (response: any) => {
         if (response.token) {
           this.authService.setToken(response.token);
