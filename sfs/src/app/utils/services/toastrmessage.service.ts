@@ -16,7 +16,7 @@ export class ToastrMessage {
   showSuccessMessage(message: string) {
     this.toastr.success(message);
   }
-
+  
   showWarning(message: string) {
     this.toastr.warning(message);
   }
@@ -31,7 +31,7 @@ export class ToastrMessage {
 
   showTimeOutLogOut(message: string) {
     this.toastr.info(message, ' ', {
-      positionClass: 'toast-top-full-width',
+      positionClass: 'toast-top-left',
       disableTimeOut: true,
     });
   }

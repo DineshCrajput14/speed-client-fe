@@ -28,7 +28,7 @@
                   <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"></path>
                 </svg>
               </span>
-              <span class="nav-link-title text-dark">Students</span>
+              <span class="nav-link-title text-dark">Dashboard</span>
             </a>
           </li>
           <li
@@ -80,38 +80,43 @@
                     [routerLink]="['/city']"
                     routerLinkActive="active"
                   >
-                    <i class="nav-icon fas fa-city mx-2"></i>
-                    City
+                    <i class="nav-icon fas fa-city mx-2"></i> City
                   </a>
+
                   <a
                     class="dropdown-item"
-                    [routerLink]="['/cast']"
+                    [routerLink]="['/casts']"
                     routerLinkActive="active"
                   >
-                    <i class="nav-icon fas fa-users mx-2"></i>
-                    Cast
+                    <i class="nav-icon fas fa-users mx-2"></i> Cast
                   </a>
-                  <a
-                    class="dropdown-item"
-                    [routerLink]="['/ledger-groups']"
-                    routerLinkActive="active"
-                  >
-                    <i class="nav-icon fas fa-layer-group mx-2"></i>
-                    Ledger Groups
-                  </a>
-                  <a
-                    class="dropdown-item"
-                    [routerLink]="['/ledgers']"
-                    routerLinkActive="active"
-                  >
-                    <i class="nav-icon fas fa-book mx-2"></i>
-                    Ledgers
-                  </a>
+                  <div class="dropdown-submenu">
+                    <a class="dropdown-item dropdown-toggle" href="#">
+                      <i class="nav-icon fas fa-users mx-2"></i> Accounts
+                    </a>
+                    <div class="dropdown-menu">
+                      <a
+                        class="dropdown-item"
+                        [routerLink]="['/ledger-groups']"
+                        routerLinkActive="active"
+                      >
+                        <i class="nav-icon fas fa-layer-group mx-2"></i> Ledger
+                        Groups
+                      </a>
+                      <a
+                        class="dropdown-item"
+                        [routerLink]="['/ledgers']"
+                        routerLinkActive="active"
+                      >
+                        <i class="nav-icon fas fa-book mx-2"></i> Ledgers
+                      </a>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </li>
-           <li class="nav-item dropdown" routerLinkActive="active">
+          <li class="nav-item dropdown" routerLinkActive="active">
             <a
               class="nav-link dropdown-toggle"
               [routerLink]="['/SalesReport']"
@@ -133,14 +138,14 @@
                   stroke-linecap="round"
                   stroke-linejoin="round"
                 >
-                  <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                  <path d="M9 11l3 3l8 -8"></path>
-                  <path
-                    d="M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9"
-                  ></path>
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                  <rect x="3" y="5" width="18" height="14" rx="3" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                  <line x1="7" y1="15" x2="7.01" y2="15" />
+                  <line x1="11" y1="15" x2="13" y2="15" />
                 </svg>
               </span>
-              <span class="nav-link-title ms-2"> Account </span>
+              <span class="nav-link-title ms-2">Transaction</span>
             </a>
             <div class="dropdown-menu">
               <div class="dropdown-menu-columns">
@@ -151,7 +156,7 @@
                     routerLinkActive="active"
                   >
                     <i class="nav-icon fas fa-file-invoice mx-2"></i>
-                   Account voucher
+                    Account voucher
                   </a>
                 </div>
               </div>
@@ -186,7 +191,7 @@
                   ></path>
                 </svg>
               </span>
-              <span class="nav-link-title ms-2"> HR </span>
+              <span class="nav-link-title ms-2">Reports </span>
             </a>
             <div class="dropdown-menu">
               <div class="dropdown-menu-columns">
@@ -219,7 +224,7 @@
               </div>
             </div>
           </li>
-          <li
+          <!-- <li
             class="nav-item dropdown ms-2"
             class="nav-item dropdown"
             routerLinkActive="active"
@@ -395,7 +400,7 @@
                 </div>
               </div>
             </div>
-          </li>
+          </li> -->
         </ul>
       </div>
     </div>

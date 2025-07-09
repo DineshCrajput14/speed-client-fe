@@ -8,9 +8,9 @@ import { environment } from '../../../environments/environment';
 export interface LedgerGroup {
   LedgerGroupID: number;
   LedgerGroupName: string;
-  ParentName?: string;
-  Category?: string;
-  Protected?: number;
+  ParentName: string;
+  Category: string;
+  Protected: number;
 }
 
 @Injectable({
@@ -38,37 +38,24 @@ export class LedgerGroupsService {
     return of({ success: true });
   }
 
-  // getGroupById(id: number, companyID: number) {
-  //   return this.http.get<any>(
-  //     // `${this.baseUrl}ledger-groups/${companyID}/${id}`
-  //     `${this.baseUrl}showledgerGroup/${companyID}/${id}`
-  //   );
-  // }
-
   getGroupById(id: number, companyID: number) {
-  const params = new HttpParams()
-    .set('companyID', companyID.toString())
-    .set('GroupID', id.toString());
-
-  return this.http.get<any>(
-    `${this.baseUrl}ledgerGroup/showledgerGroup`,
-    { params }
-  );
-}
-
-
-  delete(id: number,companyID: number) {
-    // This should ideally make an API call, not filter local array
-    // return this.http.delete(`${this.baseUrl}ledgerGroup/delete/${id}`);
-
     const params = new HttpParams()
-    .set('companyID', companyID.toString())
-    .set('groupID', id.toString());
+      .set('companyID', companyID.toString())
+      .set('GroupID', id.toString());
 
-  return this.http.delete<any>(
-    `${this.baseUrl}ledgerGroup/delete`,
-    { params }
-  );
+    return this.http.get<any>(`${this.baseUrl}ledgerGroup/showledgerGroup`, {
+      params,
+    });
+  }
+
+  delete(id: number, companyID: number) {
+    const params = new HttpParams()
+      .set('companyID', companyID.toString())
+      .set('groupID', id.toString());
+
+    return this.http.delete<any>(`${this.baseUrl}ledgerGroup/delete`, {
+      params,
+    });
   }
 
   getAllFromApi(companyID: number) {

@@ -40,7 +40,7 @@ export class LedgerGroupEditorComponent implements OnInit {
   dataChanged = false;
 
   ledgerGroup = {
-    LedgerGroupID :0,
+    LedgerGroupID: 0,
     LedgerGroupName: '',
     ParentName: '',
     CategoryID: '',
@@ -57,18 +57,17 @@ export class LedgerGroupEditorComponent implements OnInit {
     private errorHandlingService: ErrorHandlingService,
     private cancelService: CancelService,
     private toastrMessage: ToastrMessage,
-    private globalSerive:GlobalService
+    private globalSerive: GlobalService
   ) {}
 
   ngOnInit() {
     this.getCategoriesAndParents();
-    // console.log("group id ",this.companyID)
     if (this.formState === 'EDIT' && this.editLedgerGroupId) {
       this.getLedgerGroup(this.editLedgerGroupId);
     }
   }
 
-  get isEditMode(): boolean {
+  get isEditMode() {
     return this.formState === 'EDIT';
   }
 
@@ -88,20 +87,17 @@ export class LedgerGroupEditorComponent implements OnInit {
   }
 
   getLedgerGroup(id: number) {
-    //  console.log ("ledgergroupid",id);
     this.isLoading = true;
     this.ledgerGroupsService.getGroupById(id, this.companyID).subscribe({
-      
       next: (result) => {
-        const group = result?.ledgerGroup?.[0];
-        console.log('🟢xxxx Ledger Group Data from API:', result); 
+        const group = result.ledgerGroup?.[0];
         if (group) {
           this.ledgerGroup = {
-            LedgerGroupID:group.groupid,
+            LedgerGroupID: group.groupid,
             LedgerGroupName: group.GroupName || '',
             ParentName: group.Gname || '',
             CategoryID: group.CategoryID || '',
-            Protected:  0,
+            Protected: 0,
           };
         }
         this.isLoading = false;

@@ -48,7 +48,6 @@
                 Please enter a valid ledger group name.
               </div>
             </div>
-
             <div class="form-group mb-3">
               <label class="form-label" for="parentName">Parent Name:</label>
               <select
@@ -58,8 +57,11 @@
                 [(ngModel)]="ledgerGroup.ParentName"
               >
                 <option value="">Select Parent Group</option>
-                <option *ngFor="let g of parentGroups" [value]="g.GroupName">
-                  {{ g.GroupName }}
+                <option
+                  *ngFor="let group of parentGroups"
+                  [value]="group.GroupName"
+                >
+                  {{ group.GroupName }}
                 </option>
               </select>
             </div>
@@ -81,8 +83,11 @@
                 }"
               >
                 <option [ngValue]="''">Select Category</option>
-                <option *ngFor="let c of categoryList" [ngValue]="c.CategoryID">
-                  {{ c.CategoryName }}
+                <option
+                  *ngFor="let category of categoryList"
+                  [ngValue]="category.CategoryID"
+                >
+                  {{ category.CategoryName }}
                 </option>
               </select>
               <div
@@ -111,7 +116,6 @@
         >
           <i class="far fa-window-close pe-1"></i> Close
         </button>
-
         <button
           type="submit"
           class="btn btn-primary"
@@ -125,7 +129,6 @@
           <i *ngIf="!isLoading && !isEditMode" class="far fa-save pe-1"></i>
           {{ isEditMode ? "Update" : "Save" }}
         </button>
-
         <button
           class="btn btn-vk"
           type="button"

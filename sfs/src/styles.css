@@ -1,4 +1,32 @@
-/* You can add global styles to this file, and also import other style files */
-/* @tailwind base;
-@tailwind components;
-@tailwind utilities; */
+#toast-container.toast-bottom-right {
+  bottom: 16px;
+  right: 16px;
+  top: auto;
+  left: auto;
+  position: fixed;
+  z-index: 9999;
+}
+#toast-container > .toast-success {
+  background-color: #28a745 !important;
+  color: #fff !important;
+  border-left: 4px solid #1e7e34;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+  padding: 12px 16px;
+  font-size: 14px;
+}
+.dropdown-submenu {
+  position: relative;
+}
+
+.dropdown-submenu > .dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -1px;
+  display: none;
+  position: absolute;
+}
+
+.dropdown-submenu:hover > .dropdown-menu {
+  display: block;
+}

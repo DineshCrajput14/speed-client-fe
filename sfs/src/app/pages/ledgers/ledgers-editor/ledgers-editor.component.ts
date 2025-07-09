@@ -17,20 +17,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { Ledger, LedgersService } from '../ledgers.service';
 
-interface LedgerPayload {
-  companyID: number;
-  ledgerName: string;
-  printName: string;
-  ledgerStatusID: any;
-  gstno: string;
-  address: string;
-  city: string;
-  mode: number;
-  openingAmt: number;
-  enabled: number;
-  ledgerID?: number;
-  parentID?: number;
-}
+
 
 @Component({
   selector: 'app-ledgers-editor',

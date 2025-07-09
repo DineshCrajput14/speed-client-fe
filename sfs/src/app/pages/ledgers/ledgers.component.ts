@@ -30,7 +30,6 @@ export class LedgersComponent implements OnInit {
   selectedEntry: any = null;
   showModal = false;
   isEditMode = false;
-  
   defaultColDef = { resizable: true };
 
 
@@ -38,23 +37,22 @@ gridColumnDefsLedger: ColDef[] = [
     {
       headerName: 'Ledger Name',
       field: 'LedgerName',
-      width: 280,
+      width: 150,
       sortable: true,
       sort: 'asc',
       filter: true,
     },
-    
     {
       headerName: 'Parent Group',
       field: 'GroupName',
-      width: 180,
+      width: 140,
       sortable: true,
       filter: true,
     },
     {
       headerName: 'Action',
       field: 'Action',
-      width: 155,
+      width: 140,
       cellRenderer: EditDeleteRendererComponent,
       cellRendererParams: {
         onEdit: this.openModalFromLedger.bind(this),   
@@ -62,24 +60,19 @@ gridColumnDefsLedger: ColDef[] = [
       },
     },
   ];
-
-
-
-
   constructor(private service: LedgersService) {}
 
   ngOnInit() {
-    this.loadLedgers();
-    // this.loadEntries();
+    this.getLedgers();
   }
 
-  loadEntries() {
+  getEntries() {
     this.service.getAll().subscribe((data: any) => {
       this.entries = data.Ledgers || [];
     });
   }
 
-  loadLedgers() {
+  getLedgers() {
     this.isLoading = true;
     this.rowCount = 0;
     this.service.getLedgerList().subscribe((data: any) => {
@@ -123,13 +116,13 @@ gridColumnDefsLedger: ColDef[] = [
 
   onSaved() {
     this.closeModal();
-    this.loadEntries();
+    this.getEntries();
   }
 
   deleteLedger(id: number) {
     if (confirm('Delete this entry?')) {
       this.service.delete(id).subscribe({
-        next: () => this.loadEntries(),
+        next: () => this.getEntries(),
         error: (err) => console.error('Delete failed', err),
       });
     }

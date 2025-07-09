@@ -1,4 +1,3 @@
-// ledger-groups.component.ts
 import { Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { BsModalService } from 'ngx-bootstrap/modal';
@@ -6,7 +5,7 @@ import { Subject } from 'rxjs';
 import { LedgerGroupsService } from './ledger-groups.service';
 import { LedgerGroupEditorComponent } from './ledger-groups-editor/ledger-group-editor.component';
 import { GridApi, ModuleRegistry } from 'ag-grid-community';
-import { ClientSideRowModelModule } from 'ag-grid-community'; // ✅ Required for basic grid features
+import { ClientSideRowModelModule } from 'ag-grid-community';
 import { ToastrMessage } from '../../utils/services/toastrmessage.service';
 import { EditDeleteRendererComponent } from '../common/renderer/edit-delete-rendered.component';
 import { CommonModule } from '@angular/common';
@@ -21,7 +20,6 @@ import { ColDef } from 'ag-grid-community';
 import type { GridReadyEvent } from 'ag-grid-community';
 import { ToastrModule } from 'ngx-toastr';
 
-// ✅ Register AG Grid modules
 ModuleRegistry.registerModules([ClientSideRowModelModule]);
 
 @Component({
@@ -43,6 +41,7 @@ export class LedgerGroupsComponent implements OnInit {
   rowCount = 0;
   onClose = new Subject<boolean>();
   ledgerGroups: any[] = [];
+  globalservice: any;
   companyID: number = 2;
 
   defaultColDef = { resizable: true };
@@ -51,7 +50,7 @@ export class LedgerGroupsComponent implements OnInit {
     {
       headerName: 'Ledger Group Name',
       field: 'GroupName',
-      width: 280,
+      width: 350,
       sortable: true,
       sort: 'asc',
       filter: true,
@@ -59,21 +58,21 @@ export class LedgerGroupsComponent implements OnInit {
     {
       headerName: 'Category',
       field: 'CategoryName',
-      width: 180,
+      width: 280,
       sortable: true,
       filter: true,
     },
     {
       headerName: 'Parent Group',
       field: 'ParentGroupName',
-      width: 180,
+      width: 280,
       sortable: true,
       filter: true,
     },
     {
       headerName: 'Action',
       field: 'Action',
-      width: 155,
+      width: 280,
       cellRenderer: EditDeleteRendererComponent,
       cellRendererParams: {
         onEdit: this.editLedgerGroupModal.bind(this),
@@ -138,7 +137,6 @@ export class LedgerGroupsComponent implements OnInit {
   }
 
   editLedgerGroupModal(data: any) {
-    console.log('🟡 Data received in editLedgerGroupModal:', data); // <-- PRINT here
     const bsModalRef = this.modalService.show(LedgerGroupEditorComponent, {
       animated: true,
       backdrop: 'static',
@@ -180,9 +178,16 @@ export class LedgerGroupsComponent implements OnInit {
       });
     }
   }
+
   deleteLedgerGroupModal(data: any) {
     const name = data?.LedgerGroupName ?? 'this group';
-    console.log('Confirmed. Deleting ID:', data.GroupID);
+    const groupId = data?.LedgerGroupID ?? data?.GroupID;
+
+    if (!groupId) {
+      console.error('Group ID is missing.');
+      return;
+    }
+
     const bsModalRef = this.modalService.show(DeleteModalComponent, {
       animated: true,
       backdrop: 'static',
@@ -191,17 +196,13 @@ export class LedgerGroupsComponent implements OnInit {
       initialState: {
         message: `Do you want to remove the ledger group <b>"${name}"</b>?`,
         name: name,
-       
       },
     });
 
     bsModalRef.content?.onClose?.subscribe({
-      
       next: (resultConfirm: boolean) => {
-       
         if (resultConfirm) {
-          console.log('Confirmed. Deleting ID:', data.GroupID);
-          this.ledgerGroupsService.delete(data.GroupID,this.companyID).subscribe({
+          this.ledgerGroupsService.delete(groupId, this.companyID).subscribe({
             next: () => {
               this.getLedgerGroups();
               this.toastrMessage.showSuccessMessage('Ledger Group Deleted');
@@ -217,41 +218,4 @@ export class LedgerGroupsComponent implements OnInit {
       },
     });
   }
-
-  // deleteLedgerGroupModal(data: any) {
-  //   let name: string = data.LedgerGroupName;
-  //   if (!name) return;
-
-  //   const bsModalRef = this.modalService.show(DeleteModalComponent, {
-  //     animated: true,
-  //     backdrop: 'static',
-  //     keyboard: false,
-  //     class: 'modal-md',
-  //     initialState: {
-  //       message: `Do you want to remove the ledger group ?`,
-  //       // message: `Do you want to remove the ledger group <b> "${name}" </b> ?`,
-  //       name: name,
-  //     },
-  //   });
-
-  //   if (bsModalRef.content && bsModalRef.content.onClose) {
-  //     const subscription = bsModalRef.content.onClose.subscribe({
-  //       next: (resultConfirm: boolean) => {
-  //         if (resultConfirm) {
-  //           this.ledgerGroupsService.delete(data.LedgerGroupID).subscribe({
-  //             next: () => {
-  //               this.getLedgerGroups();
-  //               this.toastrMessage.showSuccessMessage('Ledger Group Deleted');
-  //             },
-  //             error: (error) => {
-  //               this.isLoading = false;
-  //               this.errorHandlingService.errors(error);
-  //             },
-  //           });
-  //         }
-  //         subscription.unsubscribe();
-  //       },
-  //     });
-  //   }
-  // }
 }

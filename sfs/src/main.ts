@@ -4,8 +4,7 @@ import { provideRouter } from '@angular/router';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { importProvidersFrom } from '@angular/core';
 import { ToastrModule } from 'ngx-toastr';
-import { ModalModule } from 'ngx-bootstrap/modal'; // ✅ Important!
-
+import { ModalModule } from 'ngx-bootstrap/modal';
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 
@@ -14,7 +13,12 @@ bootstrapApplication(AppComponent, {
     provideHttpClient(),
     provideRouter(routes),
     provideAnimations(),
-    importProvidersFrom(ToastrModule.forRoot()),
-    importProvidersFrom(ModalModule.forRoot()) 
-  ]
-}).catch(err => console.error(err));
+    importProvidersFrom(
+      ToastrModule.forRoot({
+        positionClass: 'toast-bottom-right',
+        timeOut: 3000,
+      })
+    ),
+    importProvidersFrom(ModalModule.forRoot()),
+  ],
+}).catch((err) => console.error(err));
