@@ -15,6 +15,20 @@ export interface LedgerEntry {
   ledgerID?: number;
 }
 
+interface LedgerPayload {
+  companyID: number;
+  ledgerName: string;
+  printName: string;
+  ledgerStatusID: any;
+  gstno: string;
+  address: string;
+  city: string;
+  mode: number;
+  openingAmt: number;
+  enabled: number;
+  ledgerID?: number;
+  parentID?: number;
+}
 @Injectable({
   providedIn: 'root',
 })
@@ -23,7 +37,6 @@ export class LedgersService {
 
   constructor(private http: HttpClient) {}
 
-  // Ledger CRUD
   getLedgerList(companyID: number = 2): Observable<Ledger[]> {
     return this.http.get<Ledger[]>(
       `${this.baseUrl}/getall?companyID=${companyID}`
@@ -49,11 +62,7 @@ export class LedgersService {
       companyID: 2,
       ledgerID: ledgerID,
     };
-    return this.http.request(
-      'delete',
-      `${this.baseUrl}/delete`,
-      { body }
-    );
+    return this.http.request('delete', `${this.baseUrl}/delete`, { body });
   }
 
   getLedgerGroups(companyID: number = 2): Observable<any> {

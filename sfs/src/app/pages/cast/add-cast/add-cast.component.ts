@@ -5,7 +5,6 @@ import { Component,Input, OnInit,output ,EventEmitter,OnChanges,SimpleChange} fr
   standalone:true,
   imports: [],
   templateUrl: './add-cast.component.html',
-  styleUrl: './add-cast.component.css'
 })
 export class AddCastComponent implements OnInit {
 

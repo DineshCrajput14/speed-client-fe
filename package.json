@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "ag-grid-angular": "^34.0.0",
+    "ag-grid-community": "^34.0.0",
+    "file-saver": "^2.0.5",
+    "ngx-bootstrap": "^19.0.2"
+  }
+}

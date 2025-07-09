@@ -1,110 +1,221 @@
 import { Component, OnInit } from '@angular/core';
-import { LedgerGroupsService, LedgerGroup } from './ledger-groups.service';
+import { Title } from '@angular/platform-browser';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { Subject } from 'rxjs';
+import { LedgerGroupsService } from './ledger-groups.service';
+import { LedgerGroupEditorComponent } from './ledger-groups-editor/ledger-group-editor.component';
+import { GridApi, ModuleRegistry } from 'ag-grid-community';
+import { ClientSideRowModelModule } from 'ag-grid-community';
+import { ToastrMessage } from '../../utils/services/toastrmessage.service';
+import { EditDeleteRendererComponent } from '../common/renderer/edit-delete-rendered.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { LedgerGroupEditorComponent } from './ledger-groups-editor/ledger-group-editor.component';
-import { HttpClient } from '@angular/common/http';
-import { GlobalService } from '../../utils/services/global.service';
-import { Router } from '@angular/router';
+import { DeleteModalComponent } from '../common/delete-modal/delete-modal.component';
+import { ErrorHandlingService } from '../../utils/services/error-handling.service';
+import { ExcelService } from '../common/export-file.service';
+import { NoRecordFoundImageComponent } from '../common/no-record-found-image.component';
+import { AppIsLoadingComponent } from '../common/app-is-loading.component';
+import { AgGridModule } from 'ag-grid-angular';
+import { ColDef } from 'ag-grid-community';
+import type { GridReadyEvent } from 'ag-grid-community';
+import { ToastrModule } from 'ngx-toastr';
+
+ModuleRegistry.registerModules([ClientSideRowModelModule]);
 
 @Component({
   selector: 'app-ledger-groups',
-  templateUrl: './ledger-groups.component.html',
   standalone: true,
-  imports: [CommonModule, LedgerGroupEditorComponent, FormsModule],
+  templateUrl: './ledger-groups.component.html',
+  imports: [
+    CommonModule,
+    FormsModule,
+    NoRecordFoundImageComponent,
+    AppIsLoadingComponent,
+    AgGridModule,
+    ToastrModule,
+  ],
 })
 export class LedgerGroupsComponent implements OnInit {
+  isLoading = false;
+  gridApi!: GridApi;
+  rowCount = 0;
+  onClose = new Subject<boolean>();
   ledgerGroups: any[] = [];
-  companyID: number = 0;
-  selectedGroup: LedgerGroup = { LedgerGroupID: 0, LedgerGroupName: '' };
-  isEditMode = false;
-  showModal = false;
+  globalservice: any;
+  companyID: number = 2;
+
+  defaultColDef = { resizable: true };
+
+  gridColumnDefsLedgerGroups: ColDef[] = [
+    {
+      headerName: 'Ledger Group Name',
+      field: 'GroupName',
+      width: 350,
+      sortable: true,
+      sort: 'asc',
+      filter: true,
+    },
+    {
+      headerName: 'Category',
+      field: 'CategoryName',
+      width: 280,
+      sortable: true,
+      filter: true,
+    },
+    {
+      headerName: 'Parent Group',
+      field: 'ParentGroupName',
+      width: 280,
+      sortable: true,
+      filter: true,
+    },
+    {
+      headerName: 'Action',
+      field: 'Action',
+      width: 280,
+      cellRenderer: EditDeleteRendererComponent,
+      cellRendererParams: {
+        onEdit: this.editLedgerGroupModal.bind(this),
+        onDelete: this.deleteLedgerGroupModal.bind(this),
+      },
+    },
+  ];
 
   constructor(
-    private http: HttpClient,
-    private globalservice: GlobalService,
-    private router: Router
-  ) { }
+    private title: Title,
+    private ledgerGroupsService: LedgerGroupsService,
+    private toastrMessage: ToastrMessage,
+    private modalService: BsModalService,
+    private excelService: ExcelService,
+    private errorHandlingService: ErrorHandlingService
+  ) {}
 
-  ngOnInit(): void {
-    this.companyID = Number(this.globalservice.getCompanyID()) || 0;
-    if (this.companyID > 0) {
-      this.loadGroups();
-    }
+  ngOnInit() {
+    this.title.setTitle('Ledger Groups');
+    this.getLedgerGroups();
   }
 
-  loadGroups(): void {
-    if (this.companyID === 0) return;
-    const url = `http://localhost:8800/api/ledgerGroup/getAll?companyID=${this.companyID}`;
-    this.http.get<any>(url).subscribe({
-      next: (res) => {
-        this.ledgerGroups = res.Groups;
+  getLedgerGroups() {
+    this.isLoading = true;
+    this.rowCount = 0;
+    this.ledgerGroups = [];
+    const companyID = 2;
+    this.ledgerGroupsService.getAll(companyID).subscribe({
+      next: (result) => {
+        if (Array.isArray(result) && result.length) {
+          this.ledgerGroups = result;
+          this.rowCount = this.ledgerGroups.length;
+        }
+        this.isLoading = false;
       },
-      error: (err) => {
-        console.error('Error loading ledger groups:', err);
+      error: (error) => {
+        this.isLoading = false;
+        this.errorHandlingService.errors(error);
       },
     });
   }
 
-  openModal(group: any, edit: boolean) {
-    if (group?.Protected === 1) {
-      alert(
-        'This Is A System Protected Group,\nAnd Required For Basic Functionality.\nSo It Cannot Be Edited.'
-      );
-      return;
-    }
-
-    this.selectedGroup = group
-      ? {
-        LedgerGroupID: group.GroupID,
-        LedgerGroupName: group.GroupName,
-        ParentName: group.ParentGroupName,
-        Category: group.CategoryName,
-      }
-      : {
-        LedgerGroupID: 0,
-        LedgerGroupName: '',
-        ParentName: '',
-        Category: '',
-      };
-
-    this.isEditMode = edit;
-    this.showModal = true;
+  onGridReady(params: GridReadyEvent) {
+    this.gridApi = params.api;
   }
 
-
-
-  closeModal() {
-    this.showModal = false;
+  onFilterChanged(params: { api: GridApi }) {
+    this.rowCount = params.api?.getDisplayedRowCount();
   }
 
-  onSaved() {
-    this.closeModal();
-    this.loadGroups();
+  exportFile() {
+    let excelFileRecord: any[] = [];
+    this.gridApi.forEachNodeAfterFilterAndSort((row: any, index: number) => {
+      excelFileRecord.push({
+        'Sr No.': index + 1,
+        'Ledger Group Name': row.data.GroupName,
+        Category: row.data.CategoryName,
+        'Parent Group': row.data.ParentGroupName,
+      });
+    });
+    this.excelService.exportAsExcelFile(excelFileRecord, 'ledger-groups');
   }
 
-  deleteGroup(group: any) {
-    if (group?.Protected === 1) {
-      alert(
-        'This Is A System Protected Group,\nAnd Required For Basic Functionality.\nSo It Cannot Be Deleted.'
-      );
-      return;
-    }
-
-    if (confirm('Delete this ledger group?')) {
-      const url = 'http://localhost:8800/api/ledgerGroup/delete';
-      const payload = {
-        companyID: this.companyID,
-        ledgerGroupID: group.GroupID,
-      };
-
-      this.http.post<any>(url, payload).subscribe({
-        next: () => this.loadGroups(),
-        error: (err) => {
-          console.error('Error deleting group:', err);
+  editLedgerGroupModal(data: any) {
+    const bsModalRef = this.modalService.show(LedgerGroupEditorComponent, {
+      animated: true,
+      backdrop: 'static',
+      keyboard: false,
+      class: 'modal-md',
+      initialState: {
+        editLedgerGroupId: data.GroupID,
+        formState: 'EDIT',
+        companyID: 2,
+      },
+    });
+    if (bsModalRef.content && bsModalRef.content.onClose) {
+      const subscription = bsModalRef.content.onClose.subscribe({
+        next: (result: boolean) => {
+          if (result) this.getLedgerGroups();
+          subscription.unsubscribe();
         },
       });
     }
   }
 
+  newLedgerGroupModal() {
+    const bsModalRef = this.modalService.show(LedgerGroupEditorComponent, {
+      animated: true,
+      backdrop: 'static',
+      keyboard: false,
+      class: 'modal-md',
+      initialState: {
+        formState: 'NEW',
+        companyID: 2,
+      },
+    });
+    if (bsModalRef.content && bsModalRef.content.onClose) {
+      const subscription = bsModalRef.content.onClose.subscribe({
+        next: (result: boolean) => {
+          if (result) this.getLedgerGroups();
+          subscription.unsubscribe();
+        },
+      });
+    }
+  }
+
+  deleteLedgerGroupModal(data: any) {
+    const name = data?.LedgerGroupName ?? 'this group';
+    const groupId = data?.LedgerGroupID ?? data?.GroupID;
+
+    if (!groupId) {
+      console.error('Group ID is missing.');
+      return;
+    }
+
+    const bsModalRef = this.modalService.show(DeleteModalComponent, {
+      animated: true,
+      backdrop: 'static',
+      keyboard: false,
+      class: 'modal-md',
+      initialState: {
+        message: `Do you want to remove the ledger group <b>"${name}"</b>?`,
+        name: name,
+      },
+    });
+
+    bsModalRef.content?.onClose?.subscribe({
+      next: (resultConfirm: boolean) => {
+        if (resultConfirm) {
+          this.ledgerGroupsService.delete(groupId, this.companyID).subscribe({
+            next: () => {
+              this.getLedgerGroups();
+              this.toastrMessage.showSuccessMessage('Ledger Group Deleted');
+            },
+            error: (error) => {
+              this.isLoading = false;
+              this.errorHandlingService.errors(error);
+            },
+          });
+        } else {
+          console.log('User cancelled deletion.');
+        }
+      },
+    });
+  }
 }
