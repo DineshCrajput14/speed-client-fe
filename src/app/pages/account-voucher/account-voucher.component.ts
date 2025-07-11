@@ -1,8 +1,163 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { AccountVoucherService } from './account-voucher.service';
+import { CommonModule } from '@angular/common';
+import { ToastrMessage } from '../../utils/services/toastrmessage.service';
+import { NoRecordFoundImageComponent } from '../common/no-record-found-image.component';
+import { AppIsLoadingComponent } from '../common/app-is-loading.component';
+import { AgGridModule } from 'ag-grid-angular';
+import { ToastrModule } from 'ngx-toastr';
+import moment from 'moment';
 
 @Component({
   selector: 'app-account-voucher',
   templateUrl: './account-voucher.component.html',
-  standalone: true
+  imports: [
+    CommonModule,
+    NoRecordFoundImageComponent,
+    AppIsLoadingComponent,
+    AgGridModule,
+    ToastrModule,
+  ],
+  standalone: true,
 })
-export class AccountVoucherComponent {}
+export class AccountVoucherComponent implements OnInit {
+  gridApiAccountingTransactions: any;
+  gridRowDataAccountingTransactions = [];
+  rowCount: number = 0;
+  gridColumnDefsAccountingTransactions = [
+    {
+      headerName: 'Voucher Date',
+      field: 'VoucherDate',
+      width: 220,
+      sortable: true,
+      sortingOrder: ['asc', 'desc'],
+      sort: 'asc',
+      filter: true,
+      valueFormatter: (params: any) => {
+        return params.value
+          ? moment(params.value).format('YYYY-MM-DD')
+          : '';
+      },
+    },
+    {
+      headerName: 'Voucher No',
+      field: 'VoucherNo',
+      width: 190,
+      sortable: true,
+      sortingOrder: ['asc', 'desc'],
+      filter: true,
+    },
+    {
+      headerName: 'Voucher Type',
+      field: 'VoucherTypeID',
+      width: 200,
+      sortable: true,
+      sortingOrder: ['asc', 'desc'],
+      filter: true,
+      valueFormatter: (params: any) => {
+        const type = this.voucherTypes.find(
+          (t: any) => t.VoucherTypeID === params.value
+        );
+        return type ? type.VoucherName : '';
+      },
+    },
+    {
+      headerName: 'Remarks',
+      field: 'Narration1',
+      width: 260,
+      sortable: true,
+      sortingOrder: ['asc', 'desc'],
+      filter: true,
+    },
+  ];
+
+  voucherTypes: any[] = [];
+  isLoading: boolean = false;
+  search = {
+    fromDate: new Date(),
+    toDate: new Date(),
+    voucherTypeId: undefined as number | undefined,
+    voucherNumber: undefined as string | undefined,
+  };
+  isGetAllVouchersCallComplete: boolean = false;
+
+  constructor(
+    private accountVoucherService: AccountVoucherService,
+    private toastrMessage: ToastrMessage
+  ) {}
+
+  ngOnInit() {
+    this.getVoucherTypes();
+  }
+
+  getVoucherTypes() {
+    this.isLoading = true;
+    this.accountVoucherService.getVoucherTypes().subscribe({
+      next: (result) => {
+        if (result && result.VoucherType?.length) {
+          this.voucherTypes = result.VoucherType;
+        }
+        this.isLoading = false;
+      },
+      error: () => {
+        this.isLoading = false;
+        this.toastrMessage.showWarning('Failed to fetch voucher types.');
+      },
+    });
+  }
+
+  getAllVouchers() {
+    if (!this.search.voucherTypeId) {
+      this.toastrMessage.showWarning('Please select a voucher type.');
+      return;
+    }
+    if (!this.search.fromDate || !this.search.toDate) {
+      this.toastrMessage.showWarning('Please select valid dates.');
+      return;
+    }
+    if (this.search.fromDate > this.search.toDate) {
+      this.toastrMessage.showWarning('To Date should not be less than From Date.');
+      return;
+    }
+
+    this.isLoading = true;
+    this.gridRowDataAccountingTransactions = [];
+    this.rowCount = 0;
+
+    const params: any = {
+      companyID: 2,
+      voucherTypeID: this.search.voucherTypeId,
+      fromDate: moment(this.search.fromDate).format('YYYY-MM-DD'),
+      toDate: moment(this.search.toDate).format('YYYY-MM-DD'),
+    };
+    if (this.search.voucherNumber) {
+      params.voucherNumber = this.search.voucherNumber;
+    }
+
+    this.accountVoucherService.getAllVouchers(params).subscribe({
+      next: (result) => {
+        if (result && result.Vouchers?.length) {
+          this.gridRowDataAccountingTransactions = result.Vouchers;
+          this.rowCount = result.Vouchers.length;
+          this.isGetAllVouchersCallComplete = true;
+        } else {
+          this.isGetAllVouchersCallComplete = false;
+          this.toastrMessage.showWarning('No records found');
+        }
+        this.isLoading = false;
+      },
+      error: () => {
+        this.isLoading = false;
+        this.toastrMessage.showWarning('Failed to fetch vouchers.');
+      },
+    });
+  }
+
+  onGridReadyAccountingTransactions(params: any) {
+    this.gridApiAccountingTransactions = params.api;
+  }
+
+  onFilterChanged(params: any) {
+    this.rowCount = params.api?.getDisplayedRowCount();
+  }
+}

@@ -2,8 +2,199 @@
   <div class="container-xl p-0 pb-2">
     <div class="row g-2 align-items-center">
       <div class="col">
-        <h2 class="page-title">Account Voucher </h2>
+        <h2 class="page-title">Account Voucher</h2>
       </div>
     </div>
   </div>
 </div>
+<section class="content">
+  <div class="container-fluid p-0">
+    <form #f="ngForm" (ngSubmit)="f.form.valid && getAllVouchers()">
+      <div class="row">
+        <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
+          <div class="form-group row">
+            <label
+              class="col-sm-5 text-end col-form-label required"
+              for="voucherType"
+              >Type:</label
+            >
+            <div class="col-sm-7">
+              <select
+                class="form-select"
+                name="voucherType"
+                id="voucherType"
+                [(ngModel)]="search.voucherTypeId"
+                required
+                #voucherType="ngModel"
+                ngModel
+              >
+                <option [ngValue]="undefined" selected disabled>
+                  Select a type
+                </option>
+                <option
+                  *ngFor="let type of voucherTypes"
+                  [ngValue]="type.VoucherTypeID"
+                >
+                  {{ type.VoucherName }}
+                </option>
+              </select>
+              <div
+                *ngIf="
+                  voucherType.invalid && (f.submitted || voucherType.touched)
+                "
+                class="invalid-feedback text-break"
+              >
+                <div *ngIf="voucherType.errors.required">
+                  Please select a valid type.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
+          <div class="form-group row">
+            <label
+              class="col-sm-5 text-end required col-form-label"
+              for="fromDate"
+              >From Date:</label
+            >
+            <div class="col-sm-7">
+              <input
+                type="date"
+                class="form-control"
+                name="fromDate"
+                id="fromDate"
+                [(ngModel)]="search.fromDate"
+                required
+                #fromDate="ngModel"
+              />
+              <div
+                *ngIf="fromDate.invalid && (f.submitted || fromDate.touched)"
+                class="invalid-feedback text-break"
+              >
+                <div *ngIf="fromDate.errors.required">
+                  Please enter a valid from date.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
+          <div class="form-group row">
+            <label
+              class="col-sm-5 text-end required col-form-label"
+              for="toDate"
+              >To Date:</label
+            >
+            <div class="col-sm-7">
+              <input
+                type="date"
+                class="form-control"
+                name="toDate"
+                id="toDate"
+                [(ngModel)]="search.toDate"
+                required
+                #toDate="ngModel"
+              />
+              <div
+                *ngIf="toDate.invalid && (f.submitted || toDate.touched)"
+                class="invalid-feedback text-break"
+              >
+                <div *ngIf="toDate.errors.required">
+                  Please enter a valid to date.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
+          <div class="form-group row">
+            <label class="col-sm-5 text-end col-form-label" for="voucherNumber"
+              >Voucher No:</label
+            >
+            <div class="col-sm-7">
+              <input
+                type="text"
+                name="voucherNumber"
+                id="voucherNumber"
+                class="form-control"
+                [(ngModel)]="search.voucherNumber"
+                placeholder="Enter voucher no"
+                maxlength="12"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="col-auto ms-auto">
+          <button class="btn btn-dark" type="submit" [disabled]="isLoading">
+            <i
+              *ngIf="isLoading"
+              class="spinner-border spinner-border-sm me-1"
+            ></i>
+            <i *ngIf="!isLoading" class="fas fa-search pe-1"></i> Search
+          </button>
+        </div>
+      </div>
+      <div class="row" *ngIf="isLoading">
+        <app-is-loading></app-is-loading>
+      </div>
+      <div
+        class="row"
+        *ngIf="
+          !isLoading && !isGetAllVouchersCallComplete && search.voucherTypeId
+        "
+      >
+        <div class="col-12">
+          <div class="d-flex justify-content-center align-items-center">
+            <app-no-record-found-image
+              [masterName]="'Account Voucher'"
+              [isImportFunctional]="false"
+            ></app-no-record-found-image>
+          </div>
+        </div>
+      </div>
+      <div
+        class="row display-info-message"
+        *ngIf="!isLoading && !search.voucherTypeId"
+      >
+        <div class="col-12 mt-6">
+          <div class="d-flex justify-content-center align-items-center">
+            <div class="card">
+              <div class="card-status-start bg-primary"></div>
+              <div class="card-body">
+                <span>Please select a type.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        class="row"
+        *ngIf="!isLoading && gridRowDataAccountingTransactions.length"
+      >
+        <div class="col-12">
+          <ag-grid-angular
+            style="width: 100%; height: 53vh"
+            [ngClass]="
+              !authService.isDarkTheme
+                ? 'ag-theme-alpine'
+                : 'ag-theme-alpine-dark'
+            "
+            [enableCellTextSelection]="true"
+            [columnDefs]="gridColumnDefsAccountingTransactions"
+            (gridReady)="onGridReadyAccountingTransactions($event)"
+            (filterChanged)="onFilterChanged($event)"
+            [rowData]="gridRowDataAccountingTransactions"
+            [defaultColDef]="{ resizable: true }"
+          ></ag-grid-angular>
+          <div
+            *ngIf="gridRowDataAccountingTransactions?.length"
+            class="ms-1 fw-bold"
+          >
+            <label>Total records: {{ rowCount }}</label>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
