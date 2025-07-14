@@ -50,8 +50,18 @@ export class AccountVoucherService {
     );
   }
   deleteVoucher(voucherID: number, companyID: number = 2): Observable<any> {
-  return this.http.delete(
-    `${environment.apiBaseUrl}vouchers/delete?voucherID=${voucherID}&companyID=${companyID}`
-  );
-}
+    return this.http.delete(
+      `${environment.apiBaseUrl}vouchers/delete?voucherID=${voucherID}&companyID=${companyID}`
+    );
+  }
+  getVoucherSeries(companyID: number, voucherTypeID: number): Observable<any> {
+    const params = new HttpParams()
+      .set('companyID', companyID.toString())
+      .set('VoucherTypeID', voucherTypeID.toString());
+
+    return this.http.get(
+      `${environment.apiBaseUrl}voucherSeries/getvoucherseries`,
+      { params }
+    );
+  }
 }

@@ -5,6 +5,7 @@ import { ToastrMessage } from '../../utils/services/toastrmessage.service';
 import { NoRecordFoundImageComponent } from '../common/no-record-found-image.component';
 import { AppIsLoadingComponent } from '../common/app-is-loading.component';
 import { AgGridModule } from 'ag-grid-angular';
+import { FormsModule } from '@angular/forms';
 import { ToastrModule } from 'ngx-toastr';
 import moment from 'moment';
 
@@ -13,6 +14,7 @@ import moment from 'moment';
   templateUrl: './account-voucher.component.html',
   imports: [
     CommonModule,
+    FormsModule,
     NoRecordFoundImageComponent,
     AppIsLoadingComponent,
     AgGridModule,
@@ -23,8 +25,9 @@ import moment from 'moment';
 export class AccountVoucherComponent implements OnInit {
   gridApiAccountingTransactions: any;
   gridRowDataAccountingTransactions = [];
+  voucherSeriesList: any[] = [];
   rowCount: number = 0;
-  gridColumnDefsAccountingTransactions = [
+  gridColumnDefsAccountingTransactions: any[] = [
     {
       headerName: 'Voucher Date',
       field: 'VoucherDate',
@@ -34,9 +37,7 @@ export class AccountVoucherComponent implements OnInit {
       sort: 'asc',
       filter: true,
       valueFormatter: (params: any) => {
-        return params.value
-          ? moment(params.value).format('YYYY-MM-DD')
-          : '';
+        return params.value ? moment(params.value).format('YYYY-MM-DD') : '';
       },
     },
     {
@@ -78,7 +79,9 @@ export class AccountVoucherComponent implements OnInit {
     toDate: new Date(),
     voucherTypeId: undefined as number | undefined,
     voucherNumber: undefined as string | undefined,
+    voucherSeriesId: undefined as number | undefined,
   };
+
   isGetAllVouchersCallComplete: boolean = false;
 
   constructor(
@@ -94,8 +97,10 @@ export class AccountVoucherComponent implements OnInit {
     this.isLoading = true;
     this.accountVoucherService.getVoucherTypes().subscribe({
       next: (result) => {
-        if (result && result.VoucherType?.length) {
+        if (result?.VoucherType?.length) {
           this.voucherTypes = result.VoucherType;
+          this.search.voucherTypeId = this.voucherTypes[0].VoucherTypeID;
+          this.onVoucherTypeChange(this.search.voucherTypeId);
         }
         this.isLoading = false;
       },
@@ -106,6 +111,32 @@ export class AccountVoucherComponent implements OnInit {
     });
   }
 
+  onVoucherTypeChange(voucherTypeId: number | undefined) {
+    console.log('Selected VoucherTypeID:', voucherTypeId);
+
+    if (!voucherTypeId) return;
+
+    this.voucherSeriesList = [];
+    this.search.voucherSeriesId = undefined;
+
+    this.accountVoucherService.getVoucherSeries(2, voucherTypeId).subscribe({
+      next: (result) => {
+        console.log('Voucher series result:', result);
+        if (result?.VoucherSeries?.length) {
+          this.voucherSeriesList = result.VoucherSeries;
+
+          if (result.VoucherSeries.length === 1) {
+            this.search.voucherSeriesId =
+              result.VoucherSeries[0].VoucherSeriesID;
+          }
+        }
+      },
+      error: (error) => {
+        console.error('Voucher Series Load Failed:', error);
+        this.toastrMessage.showWarning('Failed to fetch voucher series.');
+      },
+    });
+  }
   getAllVouchers() {
     if (!this.search.voucherTypeId) {
       this.toastrMessage.showWarning('Please select a voucher type.');
@@ -116,7 +147,9 @@ export class AccountVoucherComponent implements OnInit {
       return;
     }
     if (this.search.fromDate > this.search.toDate) {
-      this.toastrMessage.showWarning('To Date should not be less than From Date.');
+      this.toastrMessage.showWarning(
+        'To Date should not be less than From Date.'
+      );
       return;
     }
 
@@ -127,8 +160,8 @@ export class AccountVoucherComponent implements OnInit {
     const params: any = {
       companyID: 2,
       voucherTypeID: this.search.voucherTypeId,
-      fromDate: moment(this.search.fromDate).format('YYYY-MM-DD'),
-      toDate: moment(this.search.toDate).format('YYYY-MM-DD'),
+      // fromDate: moment(this.search.fromDate).format('YYYY-MM-DD'),
+      // toDate: moment(this.search.toDate).format('YYYY-MM-DD'),
     };
     if (this.search.voucherNumber) {
       params.voucherNumber = this.search.voucherNumber;
