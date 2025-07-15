@@ -25,13 +25,46 @@ import moment from 'moment';
 export class AccountVoucherComponent implements OnInit {
   gridApiAccountingTransactions: any;
   gridRowDataAccountingTransactions = [];
+  gridRowDataLedgerDetails: any[] = [];
   voucherSeriesList: any[] = [];
   rowCount: number = 0;
+  gridColumnDefsLedgerDetails: any[] = [
+    {
+      headerName: 'Sr. No.',
+      valueGetter: 'node.rowIndex + 1',
+      width: 100,
+    },
+    {
+      headerName: 'Ledger Name',
+      field: 'LedgerName',
+      width: 200,
+      sortable: true,
+      filter: true,
+    },
+    {
+      headerName: 'Debit',
+      field: 'Debit',
+      width: 180,
+      type: 'rightAligned',
+      valueFormatter: (params: any) => {
+        return params.value ? params.value.toFixed(2) : '0.00';
+      },
+    },
+    {
+      headerName: 'Credit',
+      field: 'Credit',
+      width: 180,
+      type: 'rightAligned',
+      valueFormatter: (params: any) => {
+        return params.value ? params.value.toFixed(2) : '0.00';
+      },
+    },
+  ];
   gridColumnDefsAccountingTransactions: any[] = [
     {
       headerName: 'Voucher Date',
       field: 'VoucherDate',
-      width: 220,
+      width: 180,
       sortable: true,
       sortingOrder: ['asc', 'desc'],
       sort: 'asc',
@@ -43,15 +76,27 @@ export class AccountVoucherComponent implements OnInit {
     {
       headerName: 'Voucher No',
       field: 'VoucherNo',
-      width: 190,
+      width: 150,
       sortable: true,
       sortingOrder: ['asc', 'desc'],
       filter: true,
     },
     {
-      headerName: 'Voucher Type',
+      headerName: 'Amount',
+      field: 'NewAmount',
+      width: 100,
+      type: 'rightAligned',
+      sortable: true,
+      sortingOrder: ['asc', 'desc'],
+      filter: true,
+      valueFormatter: (params: any) => {
+        return params.value ? params.value.toFixed(2) : '';
+      },
+    },
+    {
+      headerName: 'Voucher',
       field: 'VoucherTypeID',
-      width: 200,
+      width: 120,
       sortable: true,
       sortingOrder: ['asc', 'desc'],
       filter: true,
@@ -65,7 +110,7 @@ export class AccountVoucherComponent implements OnInit {
     {
       headerName: 'Remarks',
       field: 'Narration1',
-      width: 260,
+      width: 180,
       sortable: true,
       sortingOrder: ['asc', 'desc'],
       filter: true,
