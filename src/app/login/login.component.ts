@@ -16,7 +16,7 @@ import { environment } from '../../environments/environment';
 export class LoginComponent implements OnInit {
   selectedCompany: number | null = null;
   companies: any[] = [];
-  selectedCompanyID: string = '';
+  selectedCompanyId: string = '';
   password: string = '';
   username: string = '';
 
@@ -40,23 +40,22 @@ export class LoginComponent implements OnInit {
   }
 
   onCompanySelect() {
-    console.log('Selected Company:', this.selectedCompanyID);
+    console.log('Selected Company:', this.selectedCompanyId);
   }
 
   loginUser(username: string, password: string) {
     const loginData = {
-      companyID: this.selectedCompanyID,
+      companyId: this.selectedCompanyId,
       username: this.username,
       password: this.password,
     };  
-    console.log("HELLO LOGIN ",`${environment.authBaseUrl}login`)
     // this.http.post(`${environment.authBaseUrl}/login`, loginData).subscribe(
     this.http.post(`http://localhost:8800/auth/login`, loginData).subscribe(
       (response: any) => {
         if (response.token) {
           this.authService.setToken(response.token);
           this.authService.login();
-          this.globalService.setCompanyID(Number(this.selectedCompanyID));
+          this.globalService.setCompanyId(Number(this.selectedCompanyId));
         } else {
           alert('Login failed: No token received');
         }

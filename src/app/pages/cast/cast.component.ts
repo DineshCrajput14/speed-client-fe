@@ -14,26 +14,26 @@ import { Router } from '@angular/router';
 export class CastComponent implements OnInit {
   castData: any[] = [];
   showAddCastForm = false;
-  companyID: number = 0;
+  companyId: number = 0;
   castID: number = 0;
   isEditMode = false;
   selectedCast: any = null;
   constructor(private http: HttpClient, private globalservice: GlobalService, private router: Router) { }
 
   ngOnInit(): void {
-    this.companyID = Number(this.globalservice.getCompanyID()) || 0;
+    this.companyId = Number(this.globalservice.getCompanyId()) || 0;
 
     setTimeout(() => {
-      if (this.companyID > 0) {
+      if (this.companyId > 0) {
         this.loadAllCastData();
       } else {
-        console.log("Invalid Company ID", this.companyID);
+        console.log("Invalid Company ID", this.companyId);
       }
     })
   }
 
   loadAllCastData() {
-    if (this.companyID === 0) return;
+    if (this.companyId === 0) return;
     // const url = `http://localhost:8800/api/cast/getAll?companyID=${this.companyID}`;
     // this.http.get<any>(url, { headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' } }).subscribe({
     // // this.http.get<any>(url).subscribe({
@@ -47,7 +47,7 @@ export class CastComponent implements OnInit {
     //   }
 
     // })
-    const url = `http://localhost:8800/api/cast/getAll?companyID=${this.companyID}`;
+    const url = `http://localhost:8800/api/cast/getAll?companyId=${this.companyId}`;
     this.http.get<any>(url).subscribe({
       next: (response) => {
         // console.warn("HELLO No cast data received.",response);
@@ -67,7 +67,7 @@ export class CastComponent implements OnInit {
   }
 
   exitComponent() {
-    this.router.navigate(['']);  // Redirects to home
+    this.router.navigate(['']);  
   }
 
   onCastAdded() {
@@ -80,13 +80,9 @@ export class CastComponent implements OnInit {
   }
 
 
-  deleteCity(castID: number) {
+  deleteCity(castId: number) {
 
   }
 
 }
-// openModal(cast :any, editMode:boolean){
-//   // this.selectedCast=cast ?{...cast} : {cast :null},castname :''}
-//   this.selectedCity= city ? { ...city } : { CityID: null, CityName: '' };
 
-// }

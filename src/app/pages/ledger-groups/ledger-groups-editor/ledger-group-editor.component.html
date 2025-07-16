@@ -71,9 +71,9 @@
               >
               <select
                 id="category"
-                name="CategoryID"
+                name="CategoryId"
                 class="form-select"
-                [(ngModel)]="ledgerGroup.CategoryID"
+                [(ngModel)]="ledgerGroup.CategoryId"
                 #categoryId="ngModel"
                 required
                 [ngClass]="{
@@ -85,7 +85,7 @@
                 <option [ngValue]="''">Select Category</option>
                 <option
                   *ngFor="let category of categoryList"
-                  [ngValue]="category.CategoryID"
+                  [ngValue]="category.CategoryId"
                 >
                   {{ category.CategoryName }}
                 </option>

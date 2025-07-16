@@ -17,8 +17,6 @@ import {
 import { CommonModule } from '@angular/common';
 import { Ledger, LedgersService } from '../ledgers.service';
 
-
-
 @Component({
   selector: 'app-ledgers-editor',
   templateUrl: './ledgers-editor.component.html',
@@ -78,20 +76,20 @@ export class LedgersEditorComponent implements OnInit, OnChanges {
     this.getCities();
   }
 
-  getLedgerGroups(): void {
+  getLedgerGroups() {
     this.service
       .getLedgerGroups()
       .toPromise()
       .then((data) => {
         this.ledgerGroups = data.ledgerGroup || [];
         if (!this.isEditMode && this.ledgerGroups.length > 0) {
-          this.form.patchValue({ parentGroup: this.ledgerGroups[0].GroupID });
+          this.form.patchValue({ parentGroup: this.ledgerGroups[0].GroupId });
         }
         this.tryPatchEdit();
       });
   }
 
-  getLedgerModes(): void {
+  getLedgerModes() {
     this.service
       .getLedgerModes()
       .toPromise()
@@ -99,14 +97,14 @@ export class LedgersEditorComponent implements OnInit, OnChanges {
         this.ledgerModes = data.LedgerMode || [];
         if (!this.isEditMode && this.ledgerModes.length > 0) {
           this.form.patchValue({
-            openingBalanceMode: this.ledgerModes[0].LedgerModeID,
+            openingBalanceMode: this.ledgerModes[0].LedgerModeId,
           });
         }
         this.tryPatchEdit();
       });
   }
 
-  getLedgerStatus(): void {
+  getLedgerStatus() {
     this.service
       .getLedgerStatus()
       .toPromise()
@@ -114,21 +112,21 @@ export class LedgersEditorComponent implements OnInit, OnChanges {
         this.ledgerStatusList = data.LedgerStatusd || [];
         if (!this.isEditMode && this.ledgerStatusList.length > 0) {
           this.form.patchValue({
-            ledgerStatus: this.ledgerStatusList[0].LedgerStatusID,
+            ledgerStatus: this.ledgerStatusList[0].LedgerStatusId,
           });
         }
         this.tryPatchEdit();
       });
   }
 
-  getCities(): void {
+  getCities() {
     this.service
       .getCities()
       .toPromise()
       .then((data) => {
         this.cities = data.cities || [];
         if (!this.isEditMode && this.cities.length > 0) {
-          this.form.patchValue({ city: this.cities[0].CityID });
+          this.form.patchValue({ city: this.cities[0].CityId });
         }
         this.tryPatchEdit();
       });
@@ -142,7 +140,7 @@ export class LedgersEditorComponent implements OnInit, OnChanges {
     }
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
+  ngOnChanges(changes: SimpleChanges) {
     if (changes['selectedEntry'] && this.selectedEntry && this.isEditMode) {
       this.saveFormForEdit();
     }
@@ -152,14 +150,14 @@ export class LedgersEditorComponent implements OnInit, OnChanges {
     const e = this.selectedEntry;
     if (!e) return;
 
-    const matchedCity = this.getCityNameByID(e.CityID) || e.City || '';
+    const matchedCity = this.getCityNameById(e.CityId) || e.City || '';
     this.form.patchValue({
       ledgerName: e.ledgerName || e.LedgerName,
       printName: e.printName || e.PrintName,
-      parentGroup: e.parentID || e.ParentID,
-      ledgerStatus: Number(e.ledgerStatusID || e.LedgerStatusID || 1),
+      parentGroup: e.parentId || e.ParentId,
+      ledgerStatus: Number(e.ledgerStatusId || e.LedgerStatusId || 1),
       openingBalance: e.openingAmt || e.OpeningAmt,
-      openingBalanceMode: Number(this.selectedEntry?.ModeID || 2),
+      openingBalanceMode: Number(this.selectedEntry?.ModeId || 2),
       city: matchedCity,
       contactPerson: e.ContactPersonName || e.ContactPerson,
       address: e.address1 || e.Address1 || e.Address,
@@ -171,7 +169,7 @@ export class LedgersEditorComponent implements OnInit, OnChanges {
       cell: e.Mobile || e.Cell,
       email: e.email || '',
       gstNo: e.gstno || e.GSTNO || '',
-      tranMode: e.TransactionModeID || e.TranMode || 1,
+      tranMode: e.TransactionModeId || e.TranMode || 1,
       tin: e.tin || '',
       pan: e.pan || '',
       saccode: e.saccode || '',
@@ -184,27 +182,27 @@ export class LedgersEditorComponent implements OnInit, OnChanges {
     });
   }
 
-  getCityNameByID(id: number): string | undefined {
-    const city = this.cities.find((c) => c.CityID === Number(id));
+  getCityNameById(Id: number): string | undefined {
+    const city = this.cities.find((c) => c.CityId === Number(Id));
     return city?.CityName;
   }
 
-  saveLedgers(): void {
+  saveLedgers() {
     if (this.form.invalid) return;
 
     const formValue = this.form.value;
 
     const payload = {
-      companyID: 2,
-      ledgerID:
-        this.isEditMode && this.selectedEntry?.LedgerID
-          ? Number(this.selectedEntry.LedgerID)
+      companyId: 2,
+      ledgerId:
+        this.isEditMode && this.selectedEntry?.LedgerId
+          ? Number(this.selectedEntry.LedgerId)
           : undefined,
 
       ledgerName: formValue.ledgerName?.trim(),
       printName: formValue.printName?.trim(),
-      parentID: Number(formValue.parentGroup),
-      ledgerStatusID: Number(formValue.ledgerStatus) || 1,
+      parentId: Number(formValue.parentGroup),
+      ledgerStatusId: Number(formValue.ledgerStatus) || 1,
       gstno: formValue.gstNo?.trim(),
       address1: formValue.address?.trim(),
       address2: formValue.address2?.trim(),
@@ -218,9 +216,9 @@ export class LedgersEditorComponent implements OnInit, OnChanges {
       email: formValue.email?.trim(),
       tin: formValue.tin?.trim(),
       pan: formValue.pan?.trim(),
-      ModeID: Number(formValue.openingBalanceMode),
+      ModeId: Number(formValue.openingBalanceMode),
       disabled: !!formValue.disabled,
-      TransactionModeID: Number(formValue.tranMode),
+      TransactionModeId: Number(formValue.tranMode),
       saccode: formValue.saccode?.trim(),
       adharCardNo: formValue.adharCardNo?.trim(),
       ifscCode: formValue.ifscCode?.trim(),

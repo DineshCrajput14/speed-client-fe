@@ -93,7 +93,7 @@ gridColumnDefsLedger: ColDef[] = [
 
 
   getLedgerNameById(id: number): string {
-    const ledger = this.ledgers.find((l) => l.LedgerID === id);
+    const ledger = this.ledgers.find((l) => l.LedgerId === id);
     return ledger ? ledger.LedgerName : '-';
   }
 

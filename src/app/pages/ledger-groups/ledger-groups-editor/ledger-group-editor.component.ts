@@ -33,17 +33,17 @@ import { GlobalService } from '../../../utils/services/global.service';
 export class LedgerGroupEditorComponent implements OnInit {
   @ViewChild('f') form!: NgForm;
   @Input() formState: 'NEW' | 'EDIT' = 'NEW';
-  @Input() companyID: number = 0;
+  @Input() companyId: number = 0;
   @Input() editLedgerGroupId!: number;
 
   isLoading = false;
   dataChanged = false;
 
   ledgerGroup = {
-    LedgerGroupID: 0,
+    LedgerGroupId: 0,
     LedgerGroupName: '',
     ParentName: '',
-    CategoryID: '',
+    CategoryId: '',
     Protected: 0,
   };
 
@@ -72,13 +72,13 @@ export class LedgerGroupEditorComponent implements OnInit {
   }
 
   getCategoriesAndParents() {
-    if (this.companyID) {
+    if (this.companyId) {
       this.ledgerGroupsService
-        .getLedgerCategories(this.companyID)
+        .getLedgerCategories(this.companyId)
         .subscribe((res) => {
           this.categoryList = res?.Groups || [];
           this.ledgerGroupsService
-            .getAllFromApi(this.companyID)
+            .getAllFromApi(this.companyId)
             .subscribe((res) => {
               this.parentGroups = res?.Groups || [];
             });
@@ -86,17 +86,17 @@ export class LedgerGroupEditorComponent implements OnInit {
     }
   }
 
-  getLedgerGroup(id: number) {
+  getLedgerGroup(Id: number) {
     this.isLoading = true;
-    this.ledgerGroupsService.getGroupById(id, this.companyID).subscribe({
+    this.ledgerGroupsService.getGroupById(Id, this.companyId).subscribe({
       next: (result) => {
         const group = result.ledgerGroup?.[0];
         if (group) {
           this.ledgerGroup = {
-            LedgerGroupID: group.groupid,
+            LedgerGroupId: group.groupId,
             LedgerGroupName: group.GroupName || '',
             ParentName: group.Gname || '',
-            CategoryID: group.CategoryID || '',
+            CategoryId: group.CategoryId || '',
             Protected: 0,
           };
         }
@@ -130,18 +130,18 @@ export class LedgerGroupEditorComponent implements OnInit {
     const data = {
       LedgerGroupName: this.ledgerGroup.LedgerGroupName,
       GroupDesc: this.ledgerGroup.LedgerGroupName,
-      ParentID: this.getParentIdByName(this.ledgerGroup.ParentName),
-      CategoryID: this.ledgerGroup.CategoryID,
+      ParentId: this.getParentIdByName(this.ledgerGroup.ParentName),
+      CategoryId: this.ledgerGroup.CategoryId,
       Protected: this.ledgerGroup.Protected || 0,
     };
 
     const request =
       this.formState === 'EDIT' && this.editLedgerGroupId
         ? this.ledgerGroupsService.updateGroup(
-            { ...data, LedgerGroupID: this.editLedgerGroupId },
-            this.companyID
+            { ...data, LedgerGroupId: this.editLedgerGroupId },
+            this.companyId
           )
-        : this.ledgerGroupsService.saveGroup(data, this.companyID);
+        : this.ledgerGroupsService.saveGroup(data, this.companyId);
 
     request.subscribe({
       next: () => {
@@ -169,7 +169,7 @@ export class LedgerGroupEditorComponent implements OnInit {
 
   getParentIdByName(name: string): number {
     const parent = this.parentGroups.find((g) => g.GroupName === name);
-    return parent ? parent.GroupID : 0;
+    return parent ? parent.GroupId : 0;
   }
 
   @HostListener('document:keydown.escape', ['$event'])

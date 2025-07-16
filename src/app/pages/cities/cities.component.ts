@@ -13,7 +13,7 @@ import { Router } from '@angular/router';
 })
 export class CitiesComponent implements OnInit {
   cityData: any[] = [];
-  companyID: number = 0;
+  companyId: number = 0;
   selectedCity: any = null;
   isEditMode = false;
   showModal: boolean = false;
@@ -25,15 +25,15 @@ export class CitiesComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.companyID = Number(this.globalservice.getCompanyID()) || 0;
-    if (this.companyID > 0) {
+    this.companyId = Number(this.globalservice.getCompanyId()) || 0;
+    if (this.companyId > 0) {
       this.loadcitydata();
     }
   }
 
   loadcitydata(): void {
-    if (this.companyID === 0) return;
-    const url = `http://localhost:8800/api/city/getAll?companyID=${this.companyID}`;
+    if (this.companyId === 0) return;
+    const url = `http://localhost:8800/api/city/getAll?companyId=${this.companyId}`;
     this.http.get<any>(url).subscribe({
       next: (response) => {
         this.cityData = response.cities;
@@ -46,7 +46,7 @@ export class CitiesComponent implements OnInit {
   }
 
   openModal(city: any, editMode: boolean) {
-    this.selectedCity = city ? { ...city } : { CityID: null, CityName: '' };
+    this.selectedCity = city ? { ...city } : { CityId: null, CityName: '' };
     this.isEditMode = editMode;
     this.showModal = true;
   }
@@ -64,12 +64,12 @@ export class CitiesComponent implements OnInit {
     this.router.navigate(['']);
   }
 
-  deleteCity(cityID: number) {
+  deleteCity(cityId: number) {
     if (!confirm('Are you sure you want to delete this city?')) {
       return;
     }
     const url = `http://localhost:8800/api/city/Delete`;
-    const requestBody = { companyID: this.companyID, cityID: cityID };
+    const requestBody = { companyId: this.companyId, cityId: cityId };
     this.http.delete(url, { body: requestBody }).subscribe({
       next: () => {
         alert('City deleted successfully!');

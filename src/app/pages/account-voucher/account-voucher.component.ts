@@ -95,14 +95,14 @@ export class AccountVoucherComponent implements OnInit {
     },
     {
       headerName: 'Voucher',
-      field: 'VoucherTypeID',
+      field: 'VoucherTypeId',
       width: 120,
       sortable: true,
       sortingOrder: ['asc', 'desc'],
       filter: true,
       valueFormatter: (params: any) => {
         const type = this.voucherTypes.find(
-          (t: any) => t.VoucherTypeID === params.value
+          (t: any) => t.VoucherTypeId === params.value
         );
         return type ? type.VoucherName : '';
       },
@@ -144,7 +144,7 @@ export class AccountVoucherComponent implements OnInit {
       next: (result) => {
         if (result?.VoucherType?.length) {
           this.voucherTypes = result.VoucherType;
-          this.search.voucherTypeId = this.voucherTypes[0].VoucherTypeID;
+          this.search.voucherTypeId = this.voucherTypes[0].VoucherTypeId;
           this.onVoucherTypeChange(this.search.voucherTypeId);
         }
         this.isLoading = false;
@@ -156,32 +156,35 @@ export class AccountVoucherComponent implements OnInit {
     });
   }
 
-  onVoucherTypeChange(voucherTypeId: number | undefined) {
-    console.log('Selected VoucherTypeID:', voucherTypeId);
+  onVoucherTypeChange(voucherTypeId: any) {
+    const parsedId = Number(voucherTypeId);
 
-    if (!voucherTypeId) return;
+    if (!parsedId || isNaN(parsedId)) {
+      console.warn('Invalid voucherTypeId on dropdown select:', voucherTypeId);
+      return;
+    }
 
     this.voucherSeriesList = [];
     this.search.voucherSeriesId = undefined;
 
-    this.accountVoucherService.getVoucherSeries(2, voucherTypeId).subscribe({
+    this.accountVoucherService.getVoucherSeries(2, parsedId).subscribe({
       next: (result) => {
-        console.log('Voucher series result:', result);
         if (result?.VoucherSeries?.length) {
           this.voucherSeriesList = result.VoucherSeries;
 
           if (result.VoucherSeries.length === 1) {
             this.search.voucherSeriesId =
-              result.VoucherSeries[0].VoucherSeriesID;
+              result.VoucherSeries[0].VoucherSeriesId;
           }
         }
       },
       error: (error) => {
-        console.error('Voucher Series Load Failed:', error);
+        console.error('Voucher Series API failed:', error);
         this.toastrMessage.showWarning('Failed to fetch voucher series.');
       },
     });
   }
+
   getAllVouchers() {
     if (!this.search.voucherTypeId) {
       this.toastrMessage.showWarning('Please select a voucher type.');
@@ -204,7 +207,7 @@ export class AccountVoucherComponent implements OnInit {
 
     const params: any = {
       companyID: 2,
-      voucherTypeID: this.search.voucherTypeId,
+      voucherTypeId: this.search.voucherTypeId,
       // fromDate: moment(this.search.fromDate).format('YYYY-MM-DD'),
       // toDate: moment(this.search.toDate).format('YYYY-MM-DD'),
     };

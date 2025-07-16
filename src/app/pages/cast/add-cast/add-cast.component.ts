@@ -8,7 +8,7 @@ import { Component,Input, OnInit,output ,EventEmitter,OnChanges,SimpleChange} fr
 })
 export class AddCastComponent implements OnInit {
 
-  @Input() cast: any = { CastID: null, CastName: '' };
+  @Input() cast: any = { CastId: null, CastName: '' };
 
   ngOnInit(): void {
     

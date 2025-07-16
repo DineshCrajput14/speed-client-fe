@@ -74,12 +74,30 @@ export class AccountVoucherEditorComponent implements OnInit {
   onChangeType() {
     this.transactionSubTypes = [];
     this.search.voucherSubtypeId = undefined;
-    // If you have subtypes, fetch here
   }
 
   onChangeSubtype() {
-    // If you have prefix/suffix logic, handle here
-    // Example: this.showTransactionNumber = true;
+    this.showTransactionNumber = false;
+    this.search.voucherNumber = undefined;
+
+    if (this.search.voucherSubtypeId) {
+      this.accountVoucherService
+        .getVoucherSeries(2, this.search.voucherSubtypeId)
+        .subscribe({
+          next: (result) => {
+            if (result && result.VoucherSeries?.length) {
+              this.showTransactionNumber = true;
+            } else {
+              this.toastrMessage.showWarning(
+                'No voucher series found for the selected type.'
+              );
+            }
+          },
+          error: (error) => {
+            this.errorHandlingService.errors(error);
+          },
+        });
+    }
   }
 
   newAccountingTransactionRow() {

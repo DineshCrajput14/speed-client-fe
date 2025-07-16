@@ -42,7 +42,7 @@ export class LedgerGroupsComponent implements OnInit {
   onClose = new Subject<boolean>();
   ledgerGroups: any[] = [];
   globalservice: any;
-  companyID: number = 2;
+  companyId: number = 2;
 
   defaultColDef = { resizable: true };
 
@@ -99,8 +99,8 @@ export class LedgerGroupsComponent implements OnInit {
     this.isLoading = true;
     this.rowCount = 0;
     this.ledgerGroups = [];
-    const companyID = 2;
-    this.ledgerGroupsService.getAll(companyID).subscribe({
+    const companyId = 2;
+    this.ledgerGroupsService.getAll(companyId).subscribe({
       next: (result) => {
         if (Array.isArray(result) && result.length) {
           this.ledgerGroups = result;
@@ -143,9 +143,9 @@ export class LedgerGroupsComponent implements OnInit {
       keyboard: false,
       class: 'modal-md',
       initialState: {
-        editLedgerGroupId: data.GroupID,
+        editLedgerGroupId: data.GroupId,
         formState: 'EDIT',
-        companyID: 2,
+        companyId: 2,
       },
     });
     if (bsModalRef.content && bsModalRef.content.onClose) {
@@ -166,7 +166,7 @@ export class LedgerGroupsComponent implements OnInit {
       class: 'modal-md',
       initialState: {
         formState: 'NEW',
-        companyID: 2,
+        companyId: 2,
       },
     });
     if (bsModalRef.content && bsModalRef.content.onClose) {
@@ -181,10 +181,9 @@ export class LedgerGroupsComponent implements OnInit {
 
   deleteLedgerGroupModal(data: any) {
     const name = data?.LedgerGroupName ?? 'this group';
-    const groupId = data?.LedgerGroupID ?? data?.GroupID;
+    const groupId = data?.LedgerGroupId ?? data?.GroupId;
 
     if (!groupId) {
-      console.error('Group ID is missing.');
       return;
     }
 
@@ -202,7 +201,7 @@ export class LedgerGroupsComponent implements OnInit {
     bsModalRef.content?.onClose?.subscribe({
       next: (resultConfirm: boolean) => {
         if (resultConfirm) {
-          this.ledgerGroupsService.delete(groupId, this.companyID).subscribe({
+          this.ledgerGroupsService.delete(groupId, this.companyId).subscribe({
             next: () => {
               this.getLedgerGroups();
               this.toastrMessage.showSuccessMessage('Ledger Group Deleted');

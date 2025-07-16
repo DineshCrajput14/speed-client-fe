@@ -7,27 +7,27 @@ import { environment } from '../../../environments/environment';
 export class AccountVoucherService {
   constructor(private http: HttpClient) {}
 
-  getVoucherTypes(companyID: number = 2): Observable<any> {
+  getVoucherTypes(companyId: number = 2): Observable<any> {
     return this.http.get(
-      `${environment.apiBaseUrl}misc/getVoucherType?companyID=${companyID}`
+      `${environment.apiBaseUrl}misc/getVoucherType?companyId=${companyId}`
     );
   }
 
   getAllVouchers(params: {
-    companyID?: number;
-    voucherTypeID?: number;
+    companyId?: number;
+    voucherTypeId?: number;
     fromDate?: string;
     toDate?: string;
     voucherNumber?: string;
   }): Observable<any> {
     let httpParams = new HttpParams().set(
-      'companyID',
-      params.companyID?.toString() || '2'
+      'companyId',
+      params.companyId?.toString() || '2'
     );
-    if (params.voucherTypeID)
+    if (params.voucherTypeId)
       httpParams = httpParams.set(
-        'voucherTypeID',
-        params.voucherTypeID.toString()
+        'voucherTypeId',
+        params.voucherTypeId.toString()
       );
     if (params.fromDate)
       httpParams = httpParams.set('fromDate', params.fromDate);
@@ -44,20 +44,20 @@ export class AccountVoucherService {
     return this.http.post(`${environment.apiBaseUrl}vouchers/save`, payload);
   }
 
-  getVoucherById(voucherID: number, companyID: number = 2): Observable<any> {
+  getVoucherById(voucherId: number, companyId: number = 2): Observable<any> {
     return this.http.get(
-      `${environment.apiBaseUrl}vouchers/get?voucherID=${voucherID}&companyID=${companyID}`
+      `${environment.apiBaseUrl}vouchers/get?voucherId=${voucherId}&companyId=${companyId}`
     );
   }
-  deleteVoucher(voucherID: number, companyID: number = 2): Observable<any> {
+  deleteVoucher(voucherId: number, companyId: number = 2): Observable<any> {
     return this.http.delete(
-      `${environment.apiBaseUrl}vouchers/delete?voucherID=${voucherID}&companyID=${companyID}`
+      `${environment.apiBaseUrl}vouchers/delete?voucherId=${voucherId}&companyId=${companyId}`
     );
   }
-  getVoucherSeries(companyID: number, voucherTypeID: number): Observable<any> {
+  getVoucherSeries(companyId: number, voucherTypeId: number): Observable<any> {
     const params = new HttpParams()
-      .set('companyID', companyID.toString())
-      .set('VoucherTypeID', voucherTypeID.toString());
+      .set('companyId', companyId.toString())
+      .set('voucherTypeId', voucherTypeId.toString());
 
     return this.http.get(
       `${environment.apiBaseUrl}voucherSeries/getvoucherseries`,

@@ -6,7 +6,7 @@ import { GlobalService } from '../../utils/services/global.service';
 import { environment } from '../../../environments/environment';
 
 export interface LedgerGroup {
-  LedgerGroupID: number;
+  LedgerGroupId: number;
   LedgerGroupName: string;
   ParentName: string;
   Category: string;
@@ -26,70 +26,70 @@ export class LedgerGroupsService {
     this.http = http;
   }
 
-  getAll(companyID: number): Observable<LedgerGroup[]> {
+  getAll(companyId: number): Observable<LedgerGroup[]> {
     return this.http
-      .get<any>(`${this.baseUrl}ledgerGroup/getAll?companyID=${companyID}`)
+      .get<any>(`${this.baseUrl}ledgerGroup/getAll?companyId=${companyId}`)
       .pipe(map((res) => res.Groups || []));
   }
 
   add(group: LedgerGroup): Observable<any> {
-    group.LedgerGroupID = this.idCounter++;
+    group.LedgerGroupId = this.idCounter++;
     this.ledgerGroups.push({ ...group });
     return of({ success: true });
   }
 
-  getGroupById(id: number, companyID: number) {
+  getGroupById(Id: number, companyId: number) {
     const params = new HttpParams()
-      .set('companyID', companyID.toString())
-      .set('GroupID', id.toString());
+      .set('companyId', companyId.toString())
+      .set('GroupId', Id.toString());
 
     return this.http.get<any>(`${this.baseUrl}ledgerGroup/showledgerGroup`, {
       params,
     });
   }
 
-  delete(id: number, companyID: number) {
+  delete(Id: number, companyId: number) {
     const params = new HttpParams()
-      .set('companyID', companyID.toString())
-      .set('groupID', id.toString());
+      .set('companyId', companyId.toString())
+      .set('groupId', Id.toString());
 
     return this.http.delete<any>(`${this.baseUrl}ledgerGroup/delete`, {
       params,
     });
   }
 
-  getAllFromApi(companyID: number) {
+  getAllFromApi(companyId: number) {
     return this.http.get<any>(
-      `${this.baseUrl}ledgerGroup/getAll?companyID=${companyID}`
+      `${this.baseUrl}ledgerGroup/getAll?companyId=${companyId}`
     );
   }
 
-  getLedgerCategories(companyID: number) {
+  getLedgerCategories(companyId: number) {
     return this.http.get<any>(
-      `${this.baseUrl}misc/getLedgerCategories?companyID=${companyID}`
+      `${this.baseUrl}misc/getLedgerCategories?companyId=${companyId}`
     );
   }
 
-  updateGroup(group: any, companyID: number) {
+  updateGroup(group: any, companyId: number) {
     const params = new HttpParams()
-      .set('companyID', companyID)
-      .set('groupID', group.LedgerGroupID)
+      .set('companyId', companyId)
+      .set('groupId', group.LedgerGroupId)
       .set('Groupname', group.LedgerGroupName)
       .set('groupdesc', group.GroupDesc || group.LedgerGroupName)
-      .set('parentid', group.ParentID)
-      .set('CategoryID', group.CategoryID)
+      .set('parentId', group.ParentId)
+      .set('CategoryId', group.CategoryId)
       .set('Protected', group.Protected || '0');
 
     return this.http.put(`${this.baseUrl}ledgerGroup/update`, {}, { params });
   }
 
-  saveGroup(data: any, companyID: number) {
+  saveGroup(data: any, companyId: number) {
     const params = new HttpParams()
-      .set('companyID', String(companyID))
+      .set('companyId', String(companyId))
       .set('Groupname', data.LedgerGroupName)
       .set('groupdesc', data.GroupDesc)
-      .set('parentid', String(data.ParentID))
-      .set('CategoryID', String(data.CategoryID))
+      .set('parentId', String(data.ParentId))
+      .set('CategoryId', String(data.CategoryId))
       .set('Protected', '0');
 
     return this.http.post(`${this.baseUrl}ledgerGroup/save`, {}, { params });

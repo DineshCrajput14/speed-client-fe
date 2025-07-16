@@ -4,20 +4,20 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class GlobalService {
-  private companyID: number | null = null;
+  private companyId: number | null = null;
   constructor() {}
 
-  setCompanyID(companyID: number) {
-    this.companyID = companyID;
-    localStorage.setItem('companyID', companyID.toString());
+  setCompanyId(companyId: number) {
+    this.companyId = companyId;
+    localStorage.setItem('companyId', companyId.toString());
   }
-  getCompanyID(): Number | null {
-    const storedCompanyID = localStorage.getItem('companyID');
-    return storedCompanyID ? parseInt(storedCompanyID, 10) : this.companyID;
+  getCompanyId(): Number | null {
+    const storedCompanyId = localStorage.getItem('companyId');
+    return storedCompanyId ? parseInt(storedCompanyId, 10) : this.companyId;
   }
 
-  clearCompanyID() {
-    this.companyID = null;
-    localStorage.removeItem('companyID');
+  clearCompanyId() {
+    this.companyId = null;
+    localStorage.removeItem('companyId');
   }
 }

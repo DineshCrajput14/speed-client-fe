@@ -22,7 +22,7 @@
         <div class="col-md-6">
           <label class="form-label">Parent Group</label>
           <select formControlName="parentGroup" class="form-select">
-            <option *ngFor="let group of ledgerGroups" [value]="group.GroupID">
+            <option *ngFor="let group of ledgerGroups" [value]="group.GroupId">
               {{ group.GroupName }}
             </option>
           </select>
@@ -32,7 +32,7 @@
           <select formControlName="ledgerStatus" class="form-select">
             <option
               *ngFor="let status of ledgerStatusList"
-              [value]="status.LedgerStatusID"
+              [value]="status.LedgerStatusId"
             >
               {{ status.LedgerStatus }}
             </option>
@@ -53,7 +53,7 @@
           <select formControlName="openingBalanceMode" class="form-select">
             <option
               *ngFor="let mode of ledgerModes"
-              [value]="mode.LedgerModeID"
+              [value]="mode.LedgerModeId"
             >
               {{ mode.LedgerMode }}
             </option>
