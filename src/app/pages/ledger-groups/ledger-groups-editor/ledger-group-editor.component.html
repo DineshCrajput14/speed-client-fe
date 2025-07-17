@@ -26,7 +26,7 @@
                 class="form-control"
                 id="ledgerGroupName"
                 name="LedgerGroupName"
-                [(ngModel)]="ledgerGroup.LedgerGroupName"
+                [(ngModel)]="ledgerGroup.ledgerGroupName"
                 #ledgerGroupName="ngModel"
                 required
                 maxlength="255"
@@ -54,14 +54,14 @@
                 id="parentName"
                 class="form-control"
                 name="ParentName"
-                [(ngModel)]="ledgerGroup.ParentName"
+                [(ngModel)]="ledgerGroup.parentName"
               >
                 <option value="">Select Parent Group</option>
                 <option
                   *ngFor="let group of parentGroups"
                   [value]="group.GroupName"
                 >
-                  {{ group.GroupName }}
+                  {{ group.groupName }}
                 </option>
               </select>
             </div>
@@ -73,7 +73,7 @@
                 id="category"
                 name="CategoryId"
                 class="form-select"
-                [(ngModel)]="ledgerGroup.CategoryId"
+                [(ngModel)]="ledgerGroup.categoryId"
                 #categoryId="ngModel"
                 required
                 [ngClass]="{
@@ -85,9 +85,9 @@
                 <option [ngValue]="''">Select Category</option>
                 <option
                   *ngFor="let category of categoryList"
-                  [ngValue]="category.CategoryId"
+                  [ngValue]="category.categoryId"
                 >
-                  {{ category.CategoryName }}
+                  {{ category.categoryName }}
                 </option>
               </select>
               <div

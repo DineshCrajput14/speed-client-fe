@@ -28,6 +28,18 @@ export class AccountVoucherComponent implements OnInit {
   gridRowDataLedgerDetails: any[] = [];
   voucherSeriesList: any[] = [];
   rowCount: number = 0;
+  voucherTypes: any[] = [];
+  isLoading: boolean = false;
+  search = {
+    fromDate: new Date(),
+    toDate: new Date(),
+    voucherTypeId: undefined as number | undefined,
+    voucherNumber: undefined as string | undefined,
+    voucherSeriesId: undefined as number | undefined,
+  };
+
+  isGetAllVouchersCallComplete: boolean = false;
+
   gridColumnDefsLedgerDetails: any[] = [
     {
       headerName: 'Sr. No.',
@@ -36,14 +48,14 @@ export class AccountVoucherComponent implements OnInit {
     },
     {
       headerName: 'Ledger Name',
-      field: 'LedgerName',
+      field: 'ledgerName',
       width: 200,
       sortable: true,
       filter: true,
     },
     {
       headerName: 'Debit',
-      field: 'Debit',
+      field: 'debit',
       width: 180,
       type: 'rightAligned',
       valueFormatter: (params: any) => {
@@ -52,7 +64,7 @@ export class AccountVoucherComponent implements OnInit {
     },
     {
       headerName: 'Credit',
-      field: 'Credit',
+      field: 'credit',
       width: 180,
       type: 'rightAligned',
       valueFormatter: (params: any) => {
@@ -63,7 +75,7 @@ export class AccountVoucherComponent implements OnInit {
   gridColumnDefsAccountingTransactions: any[] = [
     {
       headerName: 'Voucher Date',
-      field: 'VoucherDate',
+      field: 'voucherDate',
       width: 180,
       sortable: true,
       sortingOrder: ['asc', 'desc'],
@@ -75,7 +87,7 @@ export class AccountVoucherComponent implements OnInit {
     },
     {
       headerName: 'Voucher No',
-      field: 'VoucherNo',
+      field: 'voucherNo',
       width: 150,
       sortable: true,
       sortingOrder: ['asc', 'desc'],
@@ -83,7 +95,7 @@ export class AccountVoucherComponent implements OnInit {
     },
     {
       headerName: 'Amount',
-      field: 'NewAmount',
+      field: 'newAmount',
       width: 100,
       type: 'rightAligned',
       sortable: true,
@@ -95,7 +107,7 @@ export class AccountVoucherComponent implements OnInit {
     },
     {
       headerName: 'Voucher',
-      field: 'VoucherTypeId',
+      field: 'voucherType',
       width: 120,
       sortable: true,
       sortingOrder: ['asc', 'desc'],
@@ -109,25 +121,13 @@ export class AccountVoucherComponent implements OnInit {
     },
     {
       headerName: 'Remarks',
-      field: 'Narration1',
+      field: 'narration1',
       width: 180,
       sortable: true,
       sortingOrder: ['asc', 'desc'],
       filter: true,
     },
   ];
-
-  voucherTypes: any[] = [];
-  isLoading: boolean = false;
-  search = {
-    fromDate: new Date(),
-    toDate: new Date(),
-    voucherTypeId: undefined as number | undefined,
-    voucherNumber: undefined as string | undefined,
-    voucherSeriesId: undefined as number | undefined,
-  };
-
-  isGetAllVouchersCallComplete: boolean = false;
 
   constructor(
     private accountVoucherService: AccountVoucherService,
@@ -142,9 +142,9 @@ export class AccountVoucherComponent implements OnInit {
     this.isLoading = true;
     this.accountVoucherService.getVoucherTypes().subscribe({
       next: (result) => {
-        if (result?.VoucherType?.length) {
-          this.voucherTypes = result.VoucherType;
-          this.search.voucherTypeId = this.voucherTypes[0].VoucherTypeId;
+        if (result?.voucherType?.length) {
+          this.voucherTypes = result.voucherType;
+          this.search.voucherTypeId = this.voucherTypes[0].voucherTypeId;
           this.onVoucherTypeChange(this.search.voucherTypeId);
         }
         this.isLoading = false;
@@ -169,14 +169,15 @@ export class AccountVoucherComponent implements OnInit {
 
     this.accountVoucherService.getVoucherSeries(2, parsedId).subscribe({
       next: (result) => {
-        if (result?.VoucherSeries?.length) {
-          this.voucherSeriesList = result.VoucherSeries;
+        if (result?.voucherSeries?.length) {
+          this.voucherSeriesList = result.voucherSeries;
 
-          if (result.VoucherSeries.length === 1) {
+          if (result.voucherSeries.length === 1) {
             this.search.voucherSeriesId =
-              result.VoucherSeries[0].VoucherSeriesId;
+              result.voucherSeries[0].voucherSeriesId;
           }
         }
+        this.getAllVouchers();
       },
       error: (error) => {
         console.error('Voucher Series API failed:', error);
@@ -206,10 +207,10 @@ export class AccountVoucherComponent implements OnInit {
     this.rowCount = 0;
 
     const params: any = {
-      companyID: 2,
+      companyId: 2,
       voucherTypeId: this.search.voucherTypeId,
-      // fromDate: moment(this.search.fromDate).format('YYYY-MM-DD'),
-      // toDate: moment(this.search.toDate).format('YYYY-MM-DD'),
+      fromDate: moment(this.search.fromDate).format('YYYY-MM-DD'),
+      toDate: moment(this.search.toDate).format('YYYY-MM-DD'),
     };
     if (this.search.voucherNumber) {
       params.voucherNumber = this.search.voucherNumber;

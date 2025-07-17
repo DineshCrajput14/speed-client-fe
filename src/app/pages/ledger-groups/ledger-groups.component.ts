@@ -3,7 +3,6 @@ import { Title } from '@angular/platform-browser';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { Subject } from 'rxjs';
 import { LedgerGroupsService } from './ledger-groups.service';
-import { LedgerGroupEditorComponent } from './ledger-groups-editor/ledger-group-editor.component';
 import { GridApi, ModuleRegistry } from 'ag-grid-community';
 import { ClientSideRowModelModule } from 'ag-grid-community';
 import { ToastrMessage } from '../../utils/services/toastrmessage.service';
@@ -19,6 +18,8 @@ import { AgGridModule } from 'ag-grid-angular';
 import { ColDef } from 'ag-grid-community';
 import type { GridReadyEvent } from 'ag-grid-community';
 import { ToastrModule } from 'ngx-toastr';
+import { LedgerGroupEditorComponent } from './ledger-groups-editor/ledger-group-editor.component';
+
 
 ModuleRegistry.registerModules([ClientSideRowModelModule]);
 
@@ -41,7 +42,7 @@ export class LedgerGroupsComponent implements OnInit {
   rowCount = 0;
   onClose = new Subject<boolean>();
   ledgerGroups: any[] = [];
-  globalservice: any;
+  globalService: any;
   companyId: number = 2;
 
   defaultColDef = { resizable: true };
@@ -49,7 +50,7 @@ export class LedgerGroupsComponent implements OnInit {
   gridColumnDefsLedgerGroups: ColDef[] = [
     {
       headerName: 'Ledger Group Name',
-      field: 'GroupName',
+      field: 'groupName',
       width: 350,
       sortable: true,
       sort: 'asc',
@@ -57,14 +58,14 @@ export class LedgerGroupsComponent implements OnInit {
     },
     {
       headerName: 'Category',
-      field: 'CategoryName',
+      field: 'categoryName',
       width: 280,
       sortable: true,
       filter: true,
     },
     {
       headerName: 'Parent Group',
-      field: 'ParentGroupName',
+      field: 'parentGroupName',
       width: 280,
       sortable: true,
       filter: true,
@@ -128,9 +129,9 @@ export class LedgerGroupsComponent implements OnInit {
     this.gridApi.forEachNodeAfterFilterAndSort((row: any, index: number) => {
       excelFileRecord.push({
         'Sr No.': index + 1,
-        'Ledger Group Name': row.data.GroupName,
-        Category: row.data.CategoryName,
-        'Parent Group': row.data.ParentGroupName,
+        'Ledger Group Name': row.data.groupName,
+        Category: row.data.categoryName,
+        'Parent Group': row.data.parentGroupName,
       });
     });
     this.excelService.exportAsExcelFile(excelFileRecord, 'ledger-groups');
@@ -143,7 +144,7 @@ export class LedgerGroupsComponent implements OnInit {
       keyboard: false,
       class: 'modal-md',
       initialState: {
-        editLedgerGroupId: data.GroupId,
+        editLedgerGroupId: data.groupId,
         formState: 'EDIT',
         companyId: 2,
       },
@@ -180,8 +181,8 @@ export class LedgerGroupsComponent implements OnInit {
   }
 
   deleteLedgerGroupModal(data: any) {
-    const name = data?.LedgerGroupName ?? 'this group';
-    const groupId = data?.LedgerGroupId ?? data?.GroupId;
+    const name = data?.ledgerGroupName ?? 'this group';
+    const groupId = data?.ledgerGroupId ?? data?.groupId;
 
     if (!groupId) {
       return;
@@ -193,7 +194,7 @@ export class LedgerGroupsComponent implements OnInit {
       keyboard: false,
       class: 'modal-md',
       initialState: {
-        message: `Do you want to remove the ledger group <b>"${name}"</b>?`,
+        message: `Do you want to remove the ledger group?`,
         name: name,
       },
     });

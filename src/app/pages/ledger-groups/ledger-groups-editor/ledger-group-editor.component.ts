@@ -40,11 +40,11 @@ export class LedgerGroupEditorComponent implements OnInit {
   dataChanged = false;
 
   ledgerGroup = {
-    LedgerGroupId: 0,
-    LedgerGroupName: '',
-    ParentName: '',
-    CategoryId: '',
-    Protected: 0,
+    ledgerGroupId: 0,
+    ledgerGroupName: '',
+    parentName: '',
+    categoryId: '',
+    protected: 0,
   };
 
   parentGroups: any[] = [];
@@ -80,7 +80,7 @@ export class LedgerGroupEditorComponent implements OnInit {
           this.ledgerGroupsService
             .getAllFromApi(this.companyId)
             .subscribe((res) => {
-              this.parentGroups = res?.Groups || [];
+              this.parentGroups = res?.groups || [];
             });
         });
     }
@@ -93,11 +93,11 @@ export class LedgerGroupEditorComponent implements OnInit {
         const group = result.ledgerGroup?.[0];
         if (group) {
           this.ledgerGroup = {
-            LedgerGroupId: group.groupId,
-            LedgerGroupName: group.GroupName || '',
-            ParentName: group.Gname || '',
-            CategoryId: group.CategoryId || '',
-            Protected: 0,
+            ledgerGroupId: group.groupId,
+            ledgerGroupName: group.groupName || '',
+            parentName: group.parentName || '',
+            categoryId: group.categoryId || '',
+            protected: 0,
           };
         }
         this.isLoading = false;
@@ -128,17 +128,17 @@ export class LedgerGroupEditorComponent implements OnInit {
     this.dataChanged = true;
 
     const data = {
-      LedgerGroupName: this.ledgerGroup.LedgerGroupName,
-      GroupDesc: this.ledgerGroup.LedgerGroupName,
-      ParentId: this.getParentIdByName(this.ledgerGroup.ParentName),
-      CategoryId: this.ledgerGroup.CategoryId,
-      Protected: this.ledgerGroup.Protected || 0,
+      ledgerGroupName: this.ledgerGroup.ledgerGroupName,
+      groupDesc: this.ledgerGroup.ledgerGroupName,
+      parentId: this.getParentIdByName(this.ledgerGroup.parentName),
+      categoryId: this.ledgerGroup.categoryId,
+      Protected: this.ledgerGroup.protected || 0,
     };
 
     const request =
       this.formState === 'EDIT' && this.editLedgerGroupId
         ? this.ledgerGroupsService.updateGroup(
-            { ...data, LedgerGroupId: this.editLedgerGroupId },
+            { ...data, ledgerGroupId: this.editLedgerGroupId },
             this.companyId
           )
         : this.ledgerGroupsService.saveGroup(data, this.companyId);
@@ -168,8 +168,8 @@ export class LedgerGroupEditorComponent implements OnInit {
   }
 
   getParentIdByName(name: string): number {
-    const parent = this.parentGroups.find((g) => g.GroupName === name);
-    return parent ? parent.GroupId : 0;
+    const parent = this.parentGroups.find((res) => res.groupName === name);
+    return parent ? parent.groupId : 0;
   }
 
   @HostListener('document:keydown.escape', ['$event'])

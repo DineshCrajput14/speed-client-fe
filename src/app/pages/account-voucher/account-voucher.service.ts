@@ -60,7 +60,7 @@ export class AccountVoucherService {
       .set('voucherTypeId', voucherTypeId.toString());
 
     return this.http.get(
-      `${environment.apiBaseUrl}voucherSeries/getvoucherseries`,
+      `${environment.apiBaseUrl}voucherSeries/getVoucherSeries`,
       { params }
     );
   }

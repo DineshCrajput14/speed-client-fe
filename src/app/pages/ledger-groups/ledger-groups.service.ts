@@ -6,11 +6,11 @@ import { GlobalService } from '../../utils/services/global.service';
 import { environment } from '../../../environments/environment';
 
 export interface LedgerGroup {
-  LedgerGroupId: number;
-  LedgerGroupName: string;
-  ParentName: string;
-  Category: string;
-  Protected: number;
+  ledgerGroupId: number;
+  ledgerGroupName: string;
+  parentName: string;
+  category: string;
+  protected: number;
 }
 
 @Injectable({
@@ -32,8 +32,8 @@ export class LedgerGroupsService {
       .pipe(map((res) => res.Groups || []));
   }
 
-  add(group: LedgerGroup): Observable<any> {
-    group.LedgerGroupId = this.idCounter++;
+  add(group: ledgerGroup): Observable<any> {
+    group.ledgerGroupId = this.idCounter++;
     this.ledgerGroups.push({ ...group });
     return of({ success: true });
   }
@@ -41,7 +41,7 @@ export class LedgerGroupsService {
   getGroupById(Id: number, companyId: number) {
     const params = new HttpParams()
       .set('companyId', companyId.toString())
-      .set('GroupId', Id.toString());
+      .set('groupId', Id.toString());
 
     return this.http.get<any>(`${this.baseUrl}ledgerGroup/showledgerGroup`, {
       params,
@@ -73,12 +73,12 @@ export class LedgerGroupsService {
   updateGroup(group: any, companyId: number) {
     const params = new HttpParams()
       .set('companyId', companyId)
-      .set('groupId', group.LedgerGroupId)
-      .set('Groupname', group.LedgerGroupName)
-      .set('groupdesc', group.GroupDesc || group.LedgerGroupName)
+      .set('groupId', group.ledgerGroupId)
+      .set('goupname', group.ledgerGroupName)
+      .set('groupdesc', group.GroupDesc || group.ledgerGroupName)
       .set('parentId', group.ParentId)
-      .set('CategoryId', group.CategoryId)
-      .set('Protected', group.Protected || '0');
+      .set('ctegoryId', group.categoryId)
+      .set('potected', group.potected || '0');
 
     return this.http.put(`${this.baseUrl}ledgerGroup/update`, {}, { params });
   }
@@ -86,8 +86,8 @@ export class LedgerGroupsService {
   saveGroup(data: any, companyId: number) {
     const params = new HttpParams()
       .set('companyId', String(companyId))
-      .set('Groupname', data.LedgerGroupName)
-      .set('groupdesc', data.GroupDesc)
+      .set('Groupname', data.ldgerGroupName)
+      .set('groupdesc', data.goupDesc)
       .set('parentId', String(data.ParentId))
       .set('CategoryId', String(data.CategoryId))
       .set('Protected', '0');

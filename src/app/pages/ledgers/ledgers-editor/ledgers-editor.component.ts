@@ -94,10 +94,10 @@ export class LedgersEditorComponent implements OnInit, OnChanges {
       .getLedgerModes()
       .toPromise()
       .then((data) => {
-        this.ledgerModes = data.LedgerMode || [];
+        this.ledgerModes = data.ledgerMode || [];
         if (!this.isEditMode && this.ledgerModes.length > 0) {
           this.form.patchValue({
-            openingBalanceMode: this.ledgerModes[0].LedgerModeId,
+            openingBalanceMode: this.ledgerModes[0].ledgerModeId,
           });
         }
         this.tryPatchEdit();
@@ -109,7 +109,7 @@ export class LedgersEditorComponent implements OnInit, OnChanges {
       .getLedgerStatus()
       .toPromise()
       .then((data) => {
-        this.ledgerStatusList = data.LedgerStatusd || [];
+        this.ledgerStatusList = data.ledgerStatusId || [];
         if (!this.isEditMode && this.ledgerStatusList.length > 0) {
           this.form.patchValue({
             ledgerStatus: this.ledgerStatusList[0].LedgerStatusId,

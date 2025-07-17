@@ -79,7 +79,7 @@ export class LedgersService {
 
   getLedgerStatus(companyId: number = 2): Observable<any> {
     return this.http.get<any>(
-      `http://localhost:8800/api/misc/getLedgerGstStatus?companyID=${companyId}`
+      `http://localhost:8800/api/misc/getLedgerGstStatus?companyId=${companyId}`
     );
   }
 

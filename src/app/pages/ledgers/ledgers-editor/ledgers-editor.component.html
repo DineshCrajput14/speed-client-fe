@@ -23,7 +23,7 @@
           <label class="form-label">Parent Group</label>
           <select formControlName="parentGroup" class="form-select">
             <option *ngFor="let group of ledgerGroups" [value]="group.GroupId">
-              {{ group.GroupName }}
+              {{ group.groupName }}
             </option>
           </select>
         </div>
@@ -34,7 +34,7 @@
               *ngFor="let status of ledgerStatusList"
               [value]="status.LedgerStatusId"
             >
-              {{ status.LedgerStatus }}
+              {{ status.ledgerStatus }}
             </option>
           </select>
         </div>
@@ -55,7 +55,7 @@
               *ngFor="let mode of ledgerModes"
               [value]="mode.LedgerModeId"
             >
-              {{ mode.LedgerMode }}
+              {{ mode.ledgerMode }}
             </option>
           </select>
         </div>
@@ -64,8 +64,8 @@
           <div class="col-md-6">
             <label class="form-label">City/Village</label>
             <select class="form-select" formControlName="city">
-              <option *ngFor="let c of cities" [value]="c.CityName">
-                {{ c.CityName }}
+              <option *ngFor="let city of cities" [value]="city.cityName">
+                {{ city.cityName }}
               </option>
             </select>
           </div>

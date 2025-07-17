@@ -59,8 +59,8 @@ export class AccountVoucherEditorComponent implements OnInit {
     this.isLoading = true;
     this.accountVoucherService.getVoucherTypes().subscribe({
       next: (result) => {
-        if (result && result.VoucherType?.length) {
-          this.transactionTypes = result.VoucherType;
+        if (result && result.voucherType?.length) {
+          this.transactionTypes = result.voucherType;
         }
         this.isLoading = false;
       },
@@ -85,7 +85,7 @@ export class AccountVoucherEditorComponent implements OnInit {
         .getVoucherSeries(2, this.search.voucherSubtypeId)
         .subscribe({
           next: (result) => {
-            if (result && result.VoucherSeries?.length) {
+            if (result && result.voucherSeries?.length) {
               this.showTransactionNumber = true;
             } else {
               this.toastrMessage.showWarning(

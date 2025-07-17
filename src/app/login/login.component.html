@@ -54,8 +54,8 @@
             background-color: #f8fafc;
           "
         >
-          <option *ngFor="let company of companies" [value]="company.CompanyId">
-            {{ company.CompanyName }}
+          <option *ngFor="let company of companies" [value]="company.companyId">
+            {{ company.companyName }}
           </option>
         </select>
       </div>
@@ -75,7 +75,7 @@
           type="text"
           id="username"
           name="username"
-          [(ngModel)]="username"
+          [(ngModel)]="userName"
           placeholder="Enter username"
           style="
             width: 100%;
@@ -118,7 +118,7 @@
       >
         <button
           type="button"
-          (click)="loginUser(username, password)"
+          (click)="loginUser(userName, password)"
           style="
             padding: 12px 20px;
             background-color: #2563eb;

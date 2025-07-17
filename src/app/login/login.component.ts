@@ -18,7 +18,7 @@ export class LoginComponent implements OnInit {
   companies: any[] = [];
   selectedCompanyId: string = '';
   password: string = '';
-  username: string = '';
+  userName: string = '';
 
   constructor(
     private http: HttpClient,
@@ -34,7 +34,6 @@ export class LoginComponent implements OnInit {
     this.authService.getloadCompanies().subscribe((res: any) => {
       if (res && res.data) {
         this.companies = res.data;
-        console.log('Companies:', this.companies);
       }
     });
   }
@@ -46,7 +45,7 @@ export class LoginComponent implements OnInit {
   loginUser(username: string, password: string) {
     const loginData = {
       companyId: this.selectedCompanyId,
-      username: this.username,
+      userName: this.userName,
       password: this.password,
     };  
     // this.http.post(`${environment.authBaseUrl}/login`, loginData).subscribe(

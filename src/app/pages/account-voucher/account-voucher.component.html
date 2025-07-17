@@ -32,7 +32,7 @@
                   *ngFor="let type of voucherTypes"
                   [ngValue]="type.VoucherTypeId"
                 >
-                  {{ type.VoucherName }}
+                  {{ type.voucherName }}
                 </option>
               </select>
               <div
@@ -147,21 +147,6 @@
               [masterName]="'Account Voucher'"
               [isImportFunctional]="false"
             ></app-no-record-found-image>
-          </div>
-        </div>
-      </div>
-      <div
-        class="row display-info-message"
-        *ngIf="!isLoading && !search.voucherTypeId"
-      >
-        <div class="col-12 mt-6">
-          <div class="d-flex justify-content-center align-items-center">
-            <div class="card">
-              <div class="card-status-start bg-primary"></div>
-              <div class="card-body">
-                <span>Please select a type.</span>
-              </div>
-            </div>
           </div>
         </div>
       </div>
