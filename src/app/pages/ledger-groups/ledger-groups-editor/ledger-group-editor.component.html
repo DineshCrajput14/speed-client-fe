@@ -25,8 +25,8 @@
                 type="text"
                 class="form-control"
                 id="ledgerGroupName"
-                name="LedgerGroupName"
-                [(ngModel)]="ledgerGroup.ledgerGroupName"
+                name="ledgerGroupName"
+                [(ngModel)]="ledgerGroup.groupName"
                 #ledgerGroupName="ngModel"
                 required
                 maxlength="255"
@@ -53,14 +53,12 @@
               <select
                 id="parentName"
                 class="form-control"
-                name="ParentName"
-                [(ngModel)]="ledgerGroup.parentName"
+                name="parentId"
+                [(ngModel)]="ledgerGroup.parentId"
+                (change)="onParentGroupChange()"
               >
                 <option value="">Select Parent Group</option>
-                <option
-                  *ngFor="let group of parentGroups"
-                  [value]="group.GroupName"
-                >
+                <option *ngFor="let group of groups" [value]="group.groupId">
                   {{ group.groupName }}
                 </option>
               </select>
@@ -70,34 +68,18 @@
                 >Category:</label
               >
               <select
-                id="category"
-                name="CategoryId"
-                class="form-select"
+                id="categoryId"
+                class="form-control"
+                name="categoryId"
                 [(ngModel)]="ledgerGroup.categoryId"
-                #categoryId="ngModel"
                 required
-                [ngClass]="{
-                  'is-invalid':
-                    categoryId.invalid &&
-                    (categoryId.touched || categoryId.dirty)
-                }"
+                #categoryId="ngModel"
               >
-                <option [ngValue]="''">Select Category</option>
-                <option
-                  *ngFor="let category of categoryList"
-                  [ngValue]="category.categoryId"
-                >
-                  {{ category.categoryName }}
+                <option value="">Select Category</option>
+                <option *ngFor="let cat of categories" [value]="cat.categoryId">
+                  {{ cat.categoryName }}
                 </option>
               </select>
-              <div
-                class="invalid-feedback"
-                *ngIf="
-                  categoryId.invalid && (categoryId.touched || categoryId.dirty)
-                "
-              >
-                Please select a category.
-              </div>
             </div>
           </div>
         </div>

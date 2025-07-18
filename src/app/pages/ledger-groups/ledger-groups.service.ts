@@ -29,10 +29,10 @@ export class LedgerGroupsService {
   getAll(companyId: number): Observable<LedgerGroup[]> {
     return this.http
       .get<any>(`${this.baseUrl}ledgerGroup/getAll?companyId=${companyId}`)
-      .pipe(map((res) => res.Groups || []));
+      .pipe(map((res) => res.groups || []));
   }
 
-  add(group: ledgerGroup): Observable<any> {
+  add(group: LedgerGroup): Observable<any> {
     group.ledgerGroupId = this.idCounter++;
     this.ledgerGroups.push({ ...group });
     return of({ success: true });
@@ -64,7 +64,7 @@ export class LedgerGroupsService {
     );
   }
 
-  getLedgerCategories(companyId: number) {
+  getCategories(companyId: number) {
     return this.http.get<any>(
       `${this.baseUrl}misc/getLedgerCategories?companyId=${companyId}`
     );
@@ -72,13 +72,13 @@ export class LedgerGroupsService {
 
   updateGroup(group: any, companyId: number) {
     const params = new HttpParams()
-      .set('companyId', companyId)
-      .set('groupId', group.ledgerGroupId)
-      .set('goupname', group.ledgerGroupName)
-      .set('groupdesc', group.GroupDesc || group.ledgerGroupName)
-      .set('parentId', group.ParentId)
-      .set('ctegoryId', group.categoryId)
-      .set('potected', group.potected || '0');
+      .set('companyId', String(companyId))
+      .set('groupId', String(group.groupId))
+      .set('groupName', group.groupName)
+      .set('groupDesc', group.groupDesc || group.groupName)
+      .set('parentId', String(group.parentId))
+      .set('categoryId', String(group.categoryId))
+      .set('protected', String(group.protected || '0'));
 
     return this.http.put(`${this.baseUrl}ledgerGroup/update`, {}, { params });
   }
@@ -86,11 +86,11 @@ export class LedgerGroupsService {
   saveGroup(data: any, companyId: number) {
     const params = new HttpParams()
       .set('companyId', String(companyId))
-      .set('Groupname', data.ldgerGroupName)
-      .set('groupdesc', data.goupDesc)
-      .set('parentId', String(data.ParentId))
-      .set('CategoryId', String(data.CategoryId))
-      .set('Protected', '0');
+      .set('groupName', data.groupName)
+      .set('groupdesc', data.groupDesc)
+      .set('parentId', String(data.parentId))
+      .set('categoryId', String(data.categoryId))
+      .set('protected', '0');
 
     return this.http.post(`${this.baseUrl}ledgerGroup/save`, {}, { params });
   }

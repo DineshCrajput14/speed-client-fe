@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { Subject } from 'rxjs';
@@ -20,7 +20,6 @@ import type { GridReadyEvent } from 'ag-grid-community';
 import { ToastrModule } from 'ngx-toastr';
 import { LedgerGroupEditorComponent } from './ledger-groups-editor/ledger-group-editor.component';
 
-
 ModuleRegistry.registerModules([ClientSideRowModelModule]);
 
 @Component({
@@ -37,6 +36,8 @@ ModuleRegistry.registerModules([ClientSideRowModelModule]);
   ],
 })
 export class LedgerGroupsComponent implements OnInit {
+  showInfo = false;
+  infoMessage = '';
   isLoading = false;
   gridApi!: GridApi;
   rowCount = 0;
@@ -65,7 +66,7 @@ export class LedgerGroupsComponent implements OnInit {
     },
     {
       headerName: 'Parent Group',
-      field: 'parentGroupName',
+      field: 'parentName',
       width: 280,
       sortable: true,
       filter: true,
@@ -104,7 +105,14 @@ export class LedgerGroupsComponent implements OnInit {
     this.ledgerGroupsService.getAll(companyId).subscribe({
       next: (result) => {
         if (Array.isArray(result) && result.length) {
-          this.ledgerGroups = result;
+          this.ledgerGroups = result.map((group: any) => {
+            return {
+              ...group,
+              categoryName:
+                group.categoryName || group?.category?.categoryName || '',
+              parentName: group.parentName || group?.parent?.groupName || '',
+            };
+          });
           this.rowCount = this.ledgerGroups.length;
         }
         this.isLoading = false;
@@ -116,6 +124,9 @@ export class LedgerGroupsComponent implements OnInit {
     });
   }
 
+  closeInfoModal() {
+    this.showInfo = false;
+  }
   onGridReady(params: GridReadyEvent) {
     this.gridApi = params.api;
   }
@@ -131,13 +142,37 @@ export class LedgerGroupsComponent implements OnInit {
         'Sr No.': index + 1,
         'Ledger Group Name': row.data.groupName,
         Category: row.data.categoryName,
-        'Parent Group': row.data.parentGroupName,
+        'Parent Group': row.data.parentName,
       });
     });
     this.excelService.exportAsExcelFile(excelFileRecord, 'ledger-groups');
   }
 
+  showInfoModals(message: string) {
+    this.infoMessage = message;
+    this.showInfo = true;
+  }
+  closeInfoModals() {
+    this.showInfo = false;
+  }
+  showInfoModal(message: string) {
+    this.modalService.show(DeleteModalComponent, {
+      animated: true,
+      backdrop: 'static',
+      keyboard: false,
+      class: 'modal-md',
+      initialState: {
+        message,
+      },
+    });
+  }
   editLedgerGroupModal(data: any) {
+    if (data.protected === 1) {
+      this.showInfoModals(
+        'This Is A System Protected Group, And Required For Basic Functionality. So It Cannot Be Edited.'
+      );
+      return;
+    }
     const bsModalRef = this.modalService.show(LedgerGroupEditorComponent, {
       animated: true,
       backdrop: 'static',
@@ -181,7 +216,12 @@ export class LedgerGroupsComponent implements OnInit {
   }
 
   deleteLedgerGroupModal(data: any) {
-    const name = data?.ledgerGroupName ?? 'this group';
+    if (data.protected === 1) {
+      this.showInfoModals(
+        'This Is A System Protected Group, And Required For Basic Functionality. So It Cannot Be Removed.'
+      );
+      return;
+    }
     const groupId = data?.ledgerGroupId ?? data?.groupId;
 
     if (!groupId) {
@@ -195,7 +235,6 @@ export class LedgerGroupsComponent implements OnInit {
       class: 'modal-md',
       initialState: {
         message: `Do you want to remove the ledger group?`,
-        name: name,
       },
     });
 
@@ -212,8 +251,6 @@ export class LedgerGroupsComponent implements OnInit {
               this.errorHandlingService.errors(error);
             },
           });
-        } else {
-          console.log('User cancelled deletion.');
         }
       },
     });

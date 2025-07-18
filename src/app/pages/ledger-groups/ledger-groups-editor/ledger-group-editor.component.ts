@@ -32,6 +32,7 @@ import { GlobalService } from '../../../utils/services/global.service';
 })
 export class LedgerGroupEditorComponent implements OnInit {
   @ViewChild('f') form!: NgForm;
+
   @Input() formState: 'NEW' | 'EDIT' = 'NEW';
   @Input() companyId: number = 0;
   @Input() editLedgerGroupId!: number;
@@ -40,15 +41,16 @@ export class LedgerGroupEditorComponent implements OnInit {
   dataChanged = false;
 
   ledgerGroup = {
-    ledgerGroupId: 0,
-    ledgerGroupName: '',
+    groupId: 0,
+    groupName: '',
     parentName: '',
+    parentId: '',
+    categoryName: '',
     categoryId: '',
     protected: 0,
   };
-
-  parentGroups: any[] = [];
-  categoryList: any[] = [];
+  groups: any[] = [];
+  categories: any[] = [];
   onClose = new Subject<boolean>();
 
   constructor(
@@ -61,29 +63,49 @@ export class LedgerGroupEditorComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.getCategoriesAndParents();
-    if (this.formState === 'EDIT' && this.editLedgerGroupId) {
-      this.getLedgerGroup(this.editLedgerGroupId);
-    }
+    this.getCategoriesAndGroups().then(() => {
+      if (this.formState === 'EDIT' && this.editLedgerGroupId) {
+        this.getLedgerGroup(this.editLedgerGroupId);
+      } else {
+        this.ledgerGroup.parentId = '';
+      }
+    });
   }
 
   get isEditMode() {
     return this.formState === 'EDIT';
   }
-
-  getCategoriesAndParents() {
-    if (this.companyId) {
-      this.ledgerGroupsService
-        .getLedgerCategories(this.companyId)
-        .subscribe((res) => {
-          this.categoryList = res?.Groups || [];
-          this.ledgerGroupsService
-            .getAllFromApi(this.companyId)
-            .subscribe((res) => {
-              this.parentGroups = res?.groups || [];
-            });
-        });
+  onParentGroupChange() {
+    const selectedParent = this.groups.find(
+      (g) => g.groupId == this.ledgerGroup.parentId
+    );
+    if (selectedParent && selectedParent.categoryName) {
+      const cat = this.categories.find(
+        (c) => c.categoryName === selectedParent.categoryName
+      );
+      if (cat) {
+        this.ledgerGroup.categoryId = cat.categoryId;
+      }
     }
+  }
+  getCategoriesAndGroups(): Promise<void> {
+    return new Promise((resolve) => {
+      if (this.companyId) {
+        this.ledgerGroupsService
+          .getCategories(this.companyId)
+          .subscribe((res) => {
+            this.categories = res?.categories || [];
+            this.ledgerGroupsService
+              .getAllFromApi(this.companyId)
+              .subscribe((res) => {
+                this.groups = res?.groups || [];
+                resolve();
+              });
+          });
+      } else {
+        resolve();
+      }
+    });
   }
 
   getLedgerGroup(Id: number) {
@@ -92,10 +114,17 @@ export class LedgerGroupEditorComponent implements OnInit {
       next: (result) => {
         const group = result.ledgerGroup?.[0];
         if (group) {
+          const parent = this.groups.find(
+            (g) =>
+              g.groupName.trim().toLowerCase() ===
+              (group.parentName || '').trim().toLowerCase()
+          );
           this.ledgerGroup = {
-            ledgerGroupId: group.groupId,
-            ledgerGroupName: group.groupName || '',
+            groupId: group.groupId,
+            groupName: group.groupName || '',
             parentName: group.parentName || '',
+            parentId: parent ? parent.groupId : '', // <-- yahi fix hai!
+            categoryName: group.categoryName || '',
             categoryId: group.categoryId || '',
             protected: 0,
           };
@@ -108,7 +137,6 @@ export class LedgerGroupEditorComponent implements OnInit {
       },
     });
   }
-
   save() {
     this.saveLedgerGroup(true);
   }
@@ -128,17 +156,18 @@ export class LedgerGroupEditorComponent implements OnInit {
     this.dataChanged = true;
 
     const data = {
-      ledgerGroupName: this.ledgerGroup.ledgerGroupName,
-      groupDesc: this.ledgerGroup.ledgerGroupName,
-      parentId: this.getParentIdByName(this.ledgerGroup.parentName),
+      groupId: this.ledgerGroup.groupId,
+      groupName: this.ledgerGroup.groupName,
+      groupDesc: this.ledgerGroup.groupName,
+      parentId: this.ledgerGroup.parentId,
       categoryId: this.ledgerGroup.categoryId,
-      Protected: this.ledgerGroup.protected || 0,
+      protected: this.ledgerGroup.protected || 0,
     };
 
     const request =
       this.formState === 'EDIT' && this.editLedgerGroupId
         ? this.ledgerGroupsService.updateGroup(
-            { ...data, ledgerGroupId: this.editLedgerGroupId },
+            { ...data, groupId: this.editLedgerGroupId },
             this.companyId
           )
         : this.ledgerGroupsService.saveGroup(data, this.companyId);
@@ -156,7 +185,13 @@ export class LedgerGroupEditorComponent implements OnInit {
         } else {
           this.formState = 'NEW';
           this.toastrMessage.showSuccessMessage('Ledger Group Added');
-          this.form.resetForm();
+          this.form.resetForm({
+            groupName: '',
+            parentName: '',
+            categoryId: '',
+            protected: 0,
+          });
+
           this.isLoading = false;
         }
       },
@@ -166,9 +201,8 @@ export class LedgerGroupEditorComponent implements OnInit {
       },
     });
   }
-
   getParentIdByName(name: string): number {
-    const parent = this.parentGroups.find((res) => res.groupName === name);
+    const parent = this.groups.find((res) => res.groupName === name);
     return parent ? parent.groupId : 0;
   }
 
