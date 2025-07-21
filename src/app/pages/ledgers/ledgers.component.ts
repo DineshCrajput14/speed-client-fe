@@ -36,7 +36,7 @@ export class LedgersComponent implements OnInit {
 gridColumnDefsLedger: ColDef[] = [
     {
       headerName: 'Ledger Name',
-      field: 'LedgerName',
+      field: 'ledgerName',
       width: 150,
       sortable: true,
       sort: 'asc',
@@ -44,7 +44,7 @@ gridColumnDefsLedger: ColDef[] = [
     },
     {
       headerName: 'Parent Group',
-      field: 'GroupName',
+      field: 'groupName',
       width: 140,
       sortable: true,
       filter: true,
@@ -93,7 +93,7 @@ gridColumnDefsLedger: ColDef[] = [
 
 
   getLedgerNameById(id: number): string {
-    const ledger = this.ledgers.find((l) => l.LedgerID === id);
+    const ledger = this.ledgers.find((l) => l.LedgerId === id);
     return ledger ? ledger.LedgerName : '-';
   }
 

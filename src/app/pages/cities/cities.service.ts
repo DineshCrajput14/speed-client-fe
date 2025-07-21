@@ -9,18 +9,18 @@ import { environment } from '../../../environments/environment';
 })
 export class CitiesService {
   private apiBaseUrl = environment.authBaseUrl;
-  private companyID: number = 0;
+  private companyId: number = 0;
 
   constructor(private http: HttpClient) {}
 
-  loadCityData(companyID: number): Observable<any> {
-    this.companyID = companyID;
+  loadCityData(companyId: number): Observable<any> {
+    this.companyId = companyId;
 
     // if (this.companyID === 0) {
     //   return;
     // }
 
-    const url = `${this.apiBaseUrl}/city/getAll?companyID=${this.companyID}`;
+    const url = `${this.apiBaseUrl}/city/getAll?companyId=${this.companyId}`;
 
     // Optionally, add authorization headers if needed (like for JWT)
     const token = localStorage.getItem('authToken');
@@ -29,13 +29,13 @@ export class CitiesService {
     return this.http.get<any>(url, { headers });
   }
 
-  deleteCity(cityID: number): Observable<any> {
+  deleteCity(cityId: number): Observable<any> {
     // if (this.companyID === 0) {
     //   return;
     // }
 
     const url = `${this.apiBaseUrl}/city/Delete`;
-    const requestBody = { companyID: this.companyID, cityID: cityID };
+    const requestBody = { companyId: this.companyId, cityId: cityId };
 
     const token = localStorage.getItem('authToken');
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);

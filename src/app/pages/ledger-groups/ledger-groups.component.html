@@ -35,7 +35,6 @@
           (filterChanged)="onFilterChanged($event)"
         >
         </ag-grid-angular>
-
         <div *ngIf="ledgerGroups?.length" class="ms-1 fw-bold">
           <label>Total records: {{ ledgerGroups.length }}</label>
         </div>
@@ -62,3 +61,50 @@
     </div>
   </div>
 </section>
+<div
+  class="modal fade show"
+  tabindex="-1"
+  [ngStyle]="{
+    display: showInfo ? 'block' : 'none',
+    background: 'rgba(0,0,0,0.5)'
+  }"
+  *ngIf="showInfo"
+  style="
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1050;
+  "
+>
+  <div
+    class="modal-dialog modal-dialog-centered modal-md"
+    style="
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    "
+  >
+    <div class="modal-content shadow-lg">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title w-100 text-center" style="font-weight: 600">
+          Information
+        </h5>
+      </div>
+      <div class="modal-body text-center">
+        <p class="mb-0" style="font-size: 1.1rem">{{ infoMessage }}</p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center pt-0">
+        <button
+          class="btn w-100"
+          data-bs-dismiss="modal"
+          (click)="closeInfoModals()"
+        >
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

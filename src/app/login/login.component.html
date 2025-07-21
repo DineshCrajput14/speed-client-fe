@@ -28,9 +28,7 @@
     >
       Welcome to Witty
     </h2>
-
     <form>
-      <!-- Organisation Dropdown -->
       <div style="margin-bottom: 20px">
         <label
           for="organisation"
@@ -46,7 +44,7 @@
         <select
           id="organisation"
           name="organisation"
-          [(ngModel)]="selectedCompanyID"
+          [(ngModel)]="selectedCompanyId"
           (change)="onCompanySelect()"
           style="
             width: 100%;
@@ -56,14 +54,13 @@
             background-color: #f8fafc;
           "
         >
-          <option value="">Select Organisation</option>
-          <option *ngFor="let company of companies" [value]="company.CompanyID">
-            {{ company.CompanyName }}
+          <option value="" disabled selected>Select Organisation</option>
+          <option *ngFor="let company of companies" [value]="company.companyId">
+            {{ company.companyName }}
           </option>
         </select>
       </div>
 
-      <!-- Username -->
       <div style="margin-bottom: 20px">
         <label
           for="username"
@@ -80,7 +77,7 @@
           type="text"
           id="username"
           name="username"
-          [(ngModel)]="username"
+          [(ngModel)]="userName"
           placeholder="Enter username"
           style="
             width: 100%;
@@ -91,8 +88,6 @@
           "
         />
       </div>
-
-      <!-- Password -->
       <div style="margin-bottom: 25px">
         <label
           for="password"
@@ -120,14 +115,12 @@
           "
         />
       </div>
-
-      <!-- Buttons -->
       <div
         style="display: flex; justify-content: space-between; margin-top: 25px"
       >
         <button
           type="button"
-          (click)="loginUser(username, password)"
+          (click)="loginUser(userName, password)"
           style="
             padding: 12px 20px;
             background-color: #2563eb;

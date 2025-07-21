@@ -3,31 +3,31 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface Ledger {
-  LedgerID: number;
+  LedgerId: number;
   LedgerName: string;
 }
 
 export interface LedgerEntry {
-  id: number;
+  Id: number;
   voucherType: string;
   voucherDate: string;
   voucherNo: string;
-  ledgerID?: number;
+  ledgerId?: number;
 }
 
 interface LedgerPayload {
-  companyID: number;
+  companyId: number;
   ledgerName: string;
   printName: string;
-  ledgerStatusID: any;
+  ledgerStatusId: any;
   gstno: string;
   address: string;
   city: string;
   mode: number;
   openingAmt: number;
   enabled: number;
-  ledgerID?: number;
-  parentID?: number;
+  ledgerId?: number;
+  parentId?: number;
 }
 @Injectable({
   providedIn: 'root',
@@ -37,15 +37,15 @@ export class LedgersService {
 
   constructor(private http: HttpClient) {}
 
-  getLedgerList(companyID: number = 2): Observable<Ledger[]> {
+  getLedgerList(companyId: number = 2): Observable<Ledger[]> {
     return this.http.get<Ledger[]>(
-      `${this.baseUrl}/getall?companyID=${companyID}`
+      `${this.baseUrl}/getall?companyId=${companyId}`
     );
   }
 
-  getAll(companyID: number = 2): Observable<LedgerEntry[]> {
+  getAll(companyId: number = 2): Observable<LedgerEntry[]> {
     return this.http.get<LedgerEntry[]>(
-      `${this.baseUrl}/getall?companyID=${companyID}`
+      `${this.baseUrl}/getall?companyId=${companyId}`
     );
   }
 
@@ -57,35 +57,35 @@ export class LedgersService {
     return this.http.put(`${this.baseUrl}/update`, data);
   }
 
-  delete(ledgerID: number) {
+  delete(ledgerId: number) {
     const body = {
-      companyID: 2,
-      ledgerID: ledgerID,
+      companyId: 2,
+      ledgerId: ledgerId,
     };
     return this.http.request('delete', `${this.baseUrl}/delete`, { body });
   }
 
-  getLedgerGroups(companyID: number = 2): Observable<any> {
+  getLedgerGroups(companyId: number = 2): Observable<any> {
     return this.http.get<any>(
-      `http://localhost:8800/api/ledgerGroup/showledgerGroup?companyID=${companyID}`
+      `http://localhost:8800/api/ledgerGroup/showledgerGroup?companyId=${companyId}`
     );
   }
 
-  getLedgerModes(companyID: number = 2): Observable<any> {
+  getLedgerModes(companyId: number = 2): Observable<any> {
     return this.http.get<any>(
-      `http://localhost:8800/api/misc/getLedgerMode?companyID=${companyID}`
+      `http://localhost:8800/api/misc/getLedgerMode?companyId=${companyId}`
     );
   }
 
-  getLedgerStatus(companyID: number = 2): Observable<any> {
+  getLedgerStatus(companyId: number = 2): Observable<any> {
     return this.http.get<any>(
-      `http://localhost:8800/api/misc/getLedgerGstStatus?companyID=${companyID}`
+      `http://localhost:8800/api/misc/getLedgerGstStatus?companyId=${companyId}`
     );
   }
 
-  getCities(companyID: number = 2): Observable<any> {
+  getCities(companyId: number = 2): Observable<any> {
     return this.http.get<any>(
-      `http://localhost:8800/api/city/getAll?companyID=${companyID}`
+      `http://localhost:8800/api/city/getAll?companyId=${companyId}`
     );
   }
 }

@@ -6,11 +6,11 @@ import { GlobalService } from '../../utils/services/global.service';
 import { environment } from '../../../environments/environment';
 
 export interface LedgerGroup {
-  LedgerGroupID: number;
-  LedgerGroupName: string;
-  ParentName: string;
-  Category: string;
-  Protected: number;
+  ledgerGroupId: number;
+  ledgerGroupName: string;
+  parentName: string;
+  category: string;
+  protected: number;
 }
 
 @Injectable({
@@ -26,71 +26,71 @@ export class LedgerGroupsService {
     this.http = http;
   }
 
-  getAll(companyID: number): Observable<LedgerGroup[]> {
+  getAll(companyId: number): Observable<LedgerGroup[]> {
     return this.http
-      .get<any>(`${this.baseUrl}ledgerGroup/getAll?companyID=${companyID}`)
-      .pipe(map((res) => res.Groups || []));
+      .get<any>(`${this.baseUrl}ledgerGroup/getAll?companyId=${companyId}`)
+      .pipe(map((res) => res.groups || []));
   }
 
   add(group: LedgerGroup): Observable<any> {
-    group.LedgerGroupID = this.idCounter++;
+    group.ledgerGroupId = this.idCounter++;
     this.ledgerGroups.push({ ...group });
     return of({ success: true });
   }
 
-  getGroupById(id: number, companyID: number) {
+  getGroupById(Id: number, companyId: number) {
     const params = new HttpParams()
-      .set('companyID', companyID.toString())
-      .set('GroupID', id.toString());
+      .set('companyId', companyId.toString())
+      .set('groupId', Id.toString());
 
     return this.http.get<any>(`${this.baseUrl}ledgerGroup/showledgerGroup`, {
       params,
     });
   }
 
-  delete(id: number, companyID: number) {
+  delete(Id: number, companyId: number) {
     const params = new HttpParams()
-      .set('companyID', companyID.toString())
-      .set('groupID', id.toString());
+      .set('companyId', companyId.toString())
+      .set('groupId', Id.toString());
 
     return this.http.delete<any>(`${this.baseUrl}ledgerGroup/delete`, {
       params,
     });
   }
 
-  getAllFromApi(companyID: number) {
+  getAllFromApi(companyId: number) {
     return this.http.get<any>(
-      `${this.baseUrl}ledgerGroup/getAll?companyID=${companyID}`
+      `${this.baseUrl}ledgerGroup/getAll?companyId=${companyId}`
     );
   }
 
-  getLedgerCategories(companyID: number) {
+  getCategories(companyId: number) {
     return this.http.get<any>(
-      `${this.baseUrl}misc/getLedgerCategories?companyID=${companyID}`
+      `${this.baseUrl}misc/getLedgerCategories?companyId=${companyId}`
     );
   }
 
-  updateGroup(group: any, companyID: number) {
+  updateGroup(group: any, companyId: number) {
     const params = new HttpParams()
-      .set('companyID', companyID)
-      .set('groupID', group.LedgerGroupID)
-      .set('Groupname', group.LedgerGroupName)
-      .set('groupdesc', group.GroupDesc || group.LedgerGroupName)
-      .set('parentid', group.ParentID)
-      .set('CategoryID', group.CategoryID)
-      .set('Protected', group.Protected || '0');
+      .set('companyId', String(companyId))
+      .set('groupId', String(group.groupId))
+      .set('groupName', group.groupName)
+      .set('groupDesc', group.groupDesc || group.groupName)
+      .set('parentId', String(group.parentId))
+      .set('categoryId', String(group.categoryId))
+      .set('protected', String(group.protected || '0'));
 
     return this.http.put(`${this.baseUrl}ledgerGroup/update`, {}, { params });
   }
 
-  saveGroup(data: any, companyID: number) {
+  saveGroup(data: any, companyId: number) {
     const params = new HttpParams()
-      .set('companyID', String(companyID))
-      .set('Groupname', data.LedgerGroupName)
-      .set('groupdesc', data.GroupDesc)
-      .set('parentid', String(data.ParentID))
-      .set('CategoryID', String(data.CategoryID))
-      .set('Protected', '0');
+      .set('companyId', String(companyId))
+      .set('groupName', data.groupName)
+      .set('groupdesc', data.groupDesc)
+      .set('parentId', String(data.parentId))
+      .set('categoryId', String(data.categoryId))
+      .set('protected', '0');
 
     return this.http.post(`${this.baseUrl}ledgerGroup/save`, {}, { params });
   }

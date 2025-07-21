@@ -3,13 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
-
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
   private isAuthenticated = false;
-  private apiUrl = 'http://localhost:8800/api/Companies'; 
+  private apiUrl = 'http://localhost:8800/api/companies';
 
   constructor(private http: HttpClient) {}
 

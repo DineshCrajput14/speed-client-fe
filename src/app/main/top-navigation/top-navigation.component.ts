@@ -10,12 +10,9 @@ import { AuthService } from '../../utils/services/auth.service';
   styleUrls: ['./top-navigation.component.css'],
 })
 export class TopNavigationComponent {
-  hideMenuBar() {
-    throw new Error('Method not implemented.');
-  }
   role: any;
   userName: string = '';
   constructor(public authService: AuthService) { }
-  ngOnInit(): void { }
+  ngOnInit() { }
 
 }

@@ -28,9 +28,9 @@ export class DeleteModalComponent implements OnInit, OnDestroy {
     private renderer: Renderer2
   ) {}
 
-  ngOnInit(): void {}
+  ngOnInit() {}
 
-  ngOnDestroy(): void {
+  ngOnDestroy() {
     const modalCount = document.getElementsByClassName('modal').length;
     if (modalCount > (this.isConfirm ? 1 : 0)) {
       this.renderer.addClass(document.body, 'modal-open');
@@ -38,7 +38,7 @@ export class DeleteModalComponent implements OnInit, OnDestroy {
   }
 
   @HostListener('document:keydown', ['$event'])
-  handleKeyDown(event: KeyboardEvent): void {
+  handleKeyDown(event: KeyboardEvent) {
     switch (event.code) {
       case 'Enter':
       case 'KeyY':
@@ -51,13 +51,13 @@ export class DeleteModalComponent implements OnInit, OnDestroy {
     }
   }
 
-  decline(): void {
+  decline() {
     this.isConfirm = false;
     this.onClose.next(false);
     this.bsModalRef.hide();
   }
 
-  confirm(): void {
+  confirm() {
     if (!navigator.onLine) {
       this.toastrMessage.showOfflineMessage();
     }
