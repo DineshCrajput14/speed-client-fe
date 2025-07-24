@@ -51,25 +51,25 @@ export class AccountVoucherEditorComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.getVoucherTypes();
+    // this.getVoucherTypes();
     this.newAccountingTransactionRow();
   }
 
-  getVoucherTypes() {
-    this.isLoading = true;
-    this.accountVoucherService.getVoucherTypes().subscribe({
-      next: (result) => {
-        if (result && result.voucherType?.length) {
-          this.transactionTypes = result.voucherType;
-        }
-        this.isLoading = false;
-      },
-      error: (error) => {
-        this.isLoading = false;
-        this.errorHandlingService.errors(error);
-      },
-    });
-  }
+  // getVoucherTypes() {
+  //   this.isLoading = true;
+  //   this.accountVoucherService.getVoucherTypes().subscribe({
+  //     next: (result) => {
+  //       if (result && result.voucherType?.length) {
+  //         this.transactionTypes = result.voucherType;
+  //       }
+  //       this.isLoading = false;
+  //     },
+  //     error: (error) => {
+  //       this.isLoading = false;
+  //       this.errorHandlingService.errors(error);
+  //     },
+  //   });
+  // }
 
   onChangeType() {
     this.transactionSubTypes = [];
