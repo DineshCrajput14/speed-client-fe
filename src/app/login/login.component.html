@@ -54,11 +54,13 @@
             background-color: #f8fafc;
           "
         >
+          <option value="" disabled selected>Select Organisation</option>
           <option *ngFor="let company of companies" [value]="company.companyId">
             {{ company.companyName }}
           </option>
         </select>
       </div>
+
       <div style="margin-bottom: 20px">
         <label
           for="username"

@@ -1,0 +1,97 @@
+diff a/src/app/login/login.component.html b/src/app/login/login.component.html	(rejected hunks)
+@@ -29,16 +29,9 @@
+       Welcome to Witty
+     </h2>
+     <form>
+-      <div style="margin-bottom: 20px">
+-        <label
+-          for="organisation"
+-          style="
+-            display: block;
+-            margin-bottom: 8px;
+-            color: #374151;
+-            font-weight: 500;
+-          "
+-        >
++      <!-- Organisation Dropdown -->
++      <div style="margin-bottom: 20px;">
++        <label for="organisation" style="display: block; margin-bottom: 8px; color: #374151; font-weight: 500;">
+           Organisation
+         </label>
+         <select
+@@ -54,21 +47,15 @@
+             background-color: #f8fafc;
+           "
+         >
+-          <option *ngFor="let company of companies" [value]="company.companyId">
+-            {{ company.companyName }}
++          <option *ngFor="let company of companies" [value]="company.CompanyID">
++            {{ company.CompanyName }}
+           </option>
+         </select>
+       </div>
+-      <div style="margin-bottom: 20px">
+-        <label
+-          for="username"
+-          style="
+-            display: block;
+-            margin-bottom: 8px;
+-            color: #374151;
+-            font-weight: 500;
+-          "
+-        >
++
++      <!-- Username -->
++      <div style="margin-bottom: 20px;">
++        <label for="username" style="display: block; margin-bottom: 8px; color: #374151; font-weight: 500;">
+           User Name
+         </label>
+         <input
+@@ -86,16 +73,10 @@
+           "
+         />
+       </div>
+-      <div style="margin-bottom: 25px">
+-        <label
+-          for="password"
+-          style="
+-            display: block;
+-            margin-bottom: 8px;
+-            color: #374151;
+-            font-weight: 500;
+-          "
+-        >
++
++      <!-- Password -->
++      <div style="margin-bottom: 25px;">
++        <label for="password" style="display: block; margin-bottom: 8px; color: #374151; font-weight: 500;">
+           Password
+         </label>
+         <input
+@@ -113,21 +94,13 @@
+           "
+         />
+       </div>
+-      <div
+-        style="display: flex; justify-content: space-between; margin-top: 25px"
+-      >
++
++      <!-- Buttons -->
++      <div style="display: flex; justify-content: space-between; margin-top: 25px;">
+         <button
+           type="button"
+-          (click)="loginUser(userName, password)"
+-          style="
+-            padding: 12px 20px;
+-            background-color: #2563eb;
+-            color: white;
+-            font-weight: 500;
+-            border: none;
+-            border-radius: 6px;
+-            cursor: pointer;
+-          "
++          (click)="loginUser(username, password)"
++          style="padding: 12px 20px; background-color: #2563EB; color: white; font-weight: 500; border: none; border-radius: 6px; cursor: pointer;"
+         >
+           Login
+         </button>
