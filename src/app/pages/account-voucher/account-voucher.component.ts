@@ -8,6 +8,7 @@ import { AgGridModule } from 'ag-grid-angular';
 import { FormsModule } from '@angular/forms';
 import { ToastrModule } from 'ngx-toastr';
 import moment from 'moment';
+import { EditDeleteRendererComponent } from '../common/renderer/edit-delete-rendered.component';
 
 @Component({
   selector: 'app-account-voucher',
@@ -132,13 +133,16 @@ export class AccountVoucherComponent implements OnInit {
         return type ? type.VoucherName : '';
       },
     },
-    {
-      headerName: 'Action',
-      width: 100,
-      type: 'rightAligned',
-      sortable: true,
-      sortingOrder: ['asc', 'desc'],
-    },
+     {
+          headerName: 'Action',
+          field: 'Action',
+          width: 280,
+          cellRenderer: EditDeleteRendererComponent,
+          cellRendererParams: {
+            // onEdit: this.editAccountVoucherModal.bind(this),
+            // onDelete: this.deleteAccountVoucherModal.bind(this),
+          },
+        },
   ];
 
   constructor(
