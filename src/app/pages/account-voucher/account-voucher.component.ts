@@ -121,7 +121,7 @@ export class AccountVoucherComponent implements OnInit {
     },
     {
       headerName: 'Voucher',
-      field: 'voucherType',
+      field: 'voucherTypeId',
       width: 120,
       sortable: true,
       sortingOrder: ['asc', 'desc'],
@@ -133,16 +133,16 @@ export class AccountVoucherComponent implements OnInit {
         return type ? type.VoucherName : '';
       },
     },
-     {
-          headerName: 'Action',
-          field: 'Action',
-          width: 280,
-          cellRenderer: EditDeleteRendererComponent,
-          cellRendererParams: {
-            // onEdit: this.editAccountVoucherModal.bind(this),
-            // onDelete: this.deleteAccountVoucherModal.bind(this),
-          },
-        },
+    {
+      headerName: 'Action',
+      field: 'Action',
+      width: 280,
+      cellRenderer: EditDeleteRendererComponent,
+      cellRendererParams: {
+        // onEdit: this.editAccountVoucherModal.bind(this),
+        // onDelete: this.deleteAccountVoucherModal.bind(this),
+      },
+    },
   ];
 
   constructor(
