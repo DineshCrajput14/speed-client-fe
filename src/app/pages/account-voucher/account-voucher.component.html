@@ -162,6 +162,7 @@
             [columnDefs]="gridColumnDefsAccountingTransactions"
             (gridReady)="onGridReadyAccountingTransactions($event)"
             (filterChanged)="onFilterChanged($event)"
+              (rowClicked)="onVoucherClicked($event)"
             [rowData]="gridRowDataAccountingTransactions"
             columnHoverHighlight="true"
             [defaultColDef]="{ resizable: true }"

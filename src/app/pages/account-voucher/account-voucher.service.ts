@@ -12,7 +12,6 @@ export class AccountVoucherService {
       `${environment.apiBaseUrl}misc/getVoucherType?companyId=${companyId}`
     );
   }
-
   getAllVouchers(params: {
     companyId?: number;
     voucherTypeId?: number;
@@ -64,4 +63,11 @@ export class AccountVoucherService {
       { params }
     );
   }
+getVoucherDetails(companyId: number, voucherId: number) {
+  return this.http.get(
+    `/api/vouchers/getVoucherDetails?companyId=${companyId}&voucherId=${voucherId}`
+  );
 }
+
+}
+
