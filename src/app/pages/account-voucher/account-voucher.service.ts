@@ -63,11 +63,9 @@ export class AccountVoucherService {
       { params }
     );
   }
-getVoucherDetails(companyId: number, voucherId: number) {
-  return this.http.get(
-    `/api/vouchers/getVoucherDetails?companyId=${companyId}&voucherId=${voucherId}`
-  );
+  getVoucherDetails(companyId: number, voucherId: number): Observable<any> {
+    return this.http.get(
+      `${environment.apiBaseUrl}vouchers/getVoucherDetails?companyId=${companyId}&voucherId=${voucherId}`
+    );
+  }
 }
-
-}
-

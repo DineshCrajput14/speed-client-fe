@@ -24,23 +24,25 @@ import moment from 'moment';
 })
 export class AccountVoucherComponent implements OnInit {
   gridApiAccountingTransactions: any;
+  gridApiDataLedgerDetails: any;
   gridRowDataAccountingTransactions = [];
   gridRowDataLedgerDetails: any[] = [];
   voucherSeriesList: any[] = [];
   rowCount: number = 0;
   voucherTypes: any[] = [];
+  rowCountAccountingTransactions: number = 0;
+  rowCountLedgerDetails: number = 0;
+
   isLoading: boolean = false;
+  details: any[] = [];
 
-details: any[] = [];
+  companyId: number = 2;
 
-// isLoading: boolean = false;
-companyId: number = 2; // Replace with dynamic ID if needed
-// search = {
-//   voucherTypeId: null
-// };
+  today: string = moment().format('YYYY-MM-DD');
+
   search = {
-    fromDate: new Date(),
-    toDate: new Date(),
+    fromDate: '',
+    toDate: '',
     voucherTypeId: undefined as number | undefined,
     voucherNumber: undefined as string | undefined,
     voucherSeriesId: undefined as number | undefined,
@@ -48,42 +50,42 @@ companyId: number = 2; // Replace with dynamic ID if needed
 
   isGetAllVouchersCallComplete: boolean = false;
 
- gridColumnDefsLedgerDetails: any[] = [
-  {
-    headerName: 'Sr. No.',
-    valueGetter: 'node.rowIndex + 1',
-    width: 100,
-  },
-  {
-    headerName: 'Ledger Name',
-    field: 'ledgerName',
-    width: 200,
-    sortable: true,
-    filter: true,
-  },
-  {
-    headerName: 'Debit',
-    width: 180,
-    type: 'rightAligned',
-    valueGetter: (params: any) => {
-      return params.data.acctType === 1 ? params.data.amount : 0;
+  gridColumnDefsLedgerDetails: any[] = [
+    {
+      headerName: 'Sr. No.',
+      valueGetter: (params: any) =>
+        params.node ? params.node.rowIndex + 1 : '',
+      width: 100,
     },
-    valueFormatter: (params: any) => {
-      return params.value ? params.value.toFixed(2) : '0.00';
+    {
+      headerName: 'Ledger Name',
+      field: 'ledgerName',
+      width: 150,
+      sortable: true,
+      filter: true,
     },
-  },
-  {
-    headerName: 'Credit',
-    width: 180,
-    type: 'rightAligned',
-    valueGetter: (params: any) => {
-      return params.data.acctType === 2 ? params.data.amount : 0;
+    {
+      headerName: 'Debit',
+      field: 'debit',
+      width: 150,
+      type: 'rightAligned',
+      valueFormatter: (params: any) =>
+        params.value ? params.value.toFixed(2) : '0.00',
     },
-    valueFormatter: (params: any) => {
-      return params.value ? params.value.toFixed(2) : '0.00';
+    {
+      headerName: 'Credit',
+      field: 'credit',
+      width: 150,
+      type: 'rightAligned',
+      valueFormatter: (params: any) =>
+        params.value ? params.value.toFixed(2) : '0.00',
     },
-  },
-];
+    {
+      headerName: 'Narration',
+      field: 'narration',
+      width: 150,
+    },
+  ];
 
   gridColumnDefsAccountingTransactions: any[] = [
     {
@@ -94,9 +96,8 @@ companyId: number = 2; // Replace with dynamic ID if needed
       sortingOrder: ['asc', 'desc'],
       sort: 'asc',
       filter: true,
-      valueFormatter: (params: any) => {
-        return params.value ? moment(params.value).format('YYYY-MM-DD') : '';
-      },
+      valueFormatter: (params: any) =>
+        params.value ? moment(params.value).format('DD-MM-YYYY') : '',
     },
     {
       headerName: 'Voucher No',
@@ -114,9 +115,8 @@ companyId: number = 2; // Replace with dynamic ID if needed
       sortable: true,
       sortingOrder: ['asc', 'desc'],
       filter: true,
-      valueFormatter: (params: any) => {
-        return params.value ? params.value.toFixed(2) : '';
-      },
+      valueFormatter: (params: any) =>
+        params.value ? params.value.toFixed(2) : '',
     },
     {
       headerName: 'Voucher',
@@ -133,12 +133,11 @@ companyId: number = 2; // Replace with dynamic ID if needed
       },
     },
     {
-      headerName: 'Remarks',
-      field: 'narration1',
-      width: 180,
+      headerName: 'Action',
+      width: 100,
+      type: 'rightAligned',
       sortable: true,
       sortingOrder: ['asc', 'desc'],
-      filter: true,
     },
   ];
 
@@ -148,94 +147,96 @@ companyId: number = 2; // Replace with dynamic ID if needed
   ) {}
 
   ngOnInit() {
+    this.search.fromDate = this.today;
+    this.search.toDate = this.today;
     this.getVoucherTypes();
   }
 
   getVoucherTypes() {
-  this.isLoading = true;
-  this.accountVoucherService.getVoucherTypes().subscribe({
-    next: (result) => {
-      if (result?.voucherType?.length) {
-        this.voucherTypes = result.voucherType;
-        this.search.voucherTypeId = this.voucherTypes[0].VoucherTypeId;
-        this.getAllVouchers(); // You can define this method to load vouchers in a list/grid
-      }
-      this.isLoading = false;
-    },
-    error: () => {
-      this.isLoading = false;
-      this.toastrMessage.showWarning('Failed to fetch voucher types.');
-    },
-  });
-}
-
-onVoucherClicked(event: any) {
-  const voucherId = event.data?.voucherId;
-  if (voucherId) {
-    this.getVoucherDetails(voucherId);
-  } else {
-    this.toastrMessage.showWarning('Voucher ID not found.');
-  }
-}
-
-
-getVoucherDetails(voucherId: number) {
-  this.accountVoucherService.getVoucherDetails(this.companyId, voucherId).subscribe({
-    next: (response: any) => {
-      this.details = response?.details ?? [];
-
-      this.gridRowDataLedgerDetails = this.details.map((item: any) => ({
-        ledgerName: item.ledgerName,
-        debit: item.acctType === 1 ? item.amount : 0,
-        credit: item.acctType === 2 ? item.amount : 0,
-        narration: item.shNarration
-      }));
-console.log("Voucher details:", this.gridRowDataLedgerDetails); 
-      this.rowCount = this.gridRowDataLedgerDetails.length;
-    },
-    error: (err) => {
-      this.toastrMessage.showWarning('Failed to load voucher details.');
-      console.error('Error fetching voucher details:', err);
-    }
-  });
-}
-
-  onVoucherTypeChange(voucherTypeId: any) {
-    const parsedId = Number(voucherTypeId);
-
-    if (!parsedId || isNaN(parsedId)) {
-      return;
-    }
-
-    this.voucherSeriesList = [];
-    this.search.voucherSeriesId = undefined;
-
-    this.accountVoucherService.getVoucherSeries(2, parsedId).subscribe({
+    this.isLoading = true;
+    this.accountVoucherService.getVoucherTypes().subscribe({
       next: (result) => {
-        if (result?.voucherSeries?.length) {
-          this.voucherSeriesList = result.voucherSeries;
-          if (result.voucherSeries.length === 1) {
-            this.search.voucherSeriesId =
-              result.voucherSeries[0].voucherSeriesId;
-          }
+        if (result?.voucherType?.length) {
+          this.voucherTypes = result.voucherType;
+          this.search.voucherTypeId = this.voucherTypes[0].VoucherTypeId;
+          this.getAllVouchers();
         }
-        this.getAllVouchers();
+        this.isLoading = false;
       },
-      error: (error) => {
-        this.toastrMessage.showWarning('Failed to fetch voucher series.');
+      error: () => {
+        this.isLoading = false;
+        this.toastrMessage.showWarning('Failed to fetch voucher types.');
       },
     });
   }
 
+  onVoucherClicked(event: any) {
+    const voucherId = event.data?.voucherId;
+    if (voucherId) {
+      this.getVoucherDetails(voucherId);
+    } else {
+      this.toastrMessage.showWarning('Voucher ID not found.');
+    }
+  }
+
+  getVoucherDetails(voucherId: number) {
+    this.rowCount = 0;
+    this.gridRowDataLedgerDetails = [];
+
+    this.accountVoucherService
+      .getVoucherDetails(this.companyId, voucherId)
+      .subscribe({
+        next: (response: any) => {
+          this.details = response?.details ?? [];
+
+          this.gridRowDataLedgerDetails = this.details.map((item: any) => ({
+            ledgerName: item.ledgerName,
+            debit: item.acctType === 2 ? item.amount : 0,
+            credit: item.acctType === 1 ? item.amount : 0,
+            narration: item.shNarration,
+          }));
+
+          this.rowCount = this.gridRowDataLedgerDetails.length;
+        },
+        error: (err) => {
+          this.toastrMessage.showWarning('Failed to load voucher details.');
+          console.error('Error fetching voucher details:', err);
+        },
+      });
+  }
+
+  onVoucherTypeChange(voucherTypeId: any) {
+    const parsedId = Number(voucherTypeId);
+    if (!parsedId || isNaN(parsedId)) return;
+
+    this.voucherSeriesList = [];
+    this.search.voucherSeriesId = undefined;
+
+    this.accountVoucherService
+      .getVoucherSeries(this.companyId, parsedId)
+      .subscribe({
+        next: (result) => {
+          if (result?.voucherSeries?.length) {
+            this.voucherSeriesList = result.voucherSeries;
+            if (result.voucherSeries.length === 1) {
+              this.search.voucherSeriesId =
+                result.voucherSeries[0].voucherSeriesId;
+            }
+          }
+          this.getAllVouchers();
+        },
+        error: () => {
+          this.toastrMessage.showWarning('Failed to fetch voucher series.');
+        },
+      });
+  }
+
   getAllVouchers() {
-    // if (!this.search.voucherTypeId) {
-    //   this.toastrMessage.showWarning('Please select a voucher type.');
-    //   return;
-    // }
     if (!this.search.fromDate || !this.search.toDate) {
       this.toastrMessage.showWarning('Please select valid dates.');
       return;
     }
+
     if (this.search.fromDate > this.search.toDate) {
       this.toastrMessage.showWarning(
         'To Date should not be less than From Date.'
@@ -248,23 +249,23 @@ console.log("Voucher details:", this.gridRowDataLedgerDetails);
     this.rowCount = 0;
 
     const params: any = {
-      companyId: 2,
+      companyId: this.companyId,
       voucherTypeId: this.search.voucherTypeId,
-      fromDate: moment(this.search.fromDate).format('YYYY-MM-DD'),
-      toDate: moment(this.search.toDate).format('YYYY-MM-DD'),
+      fromDate: this.search.fromDate,
+      toDate: this.search.toDate,
     };
+
     if (this.search.voucherNumber) {
       params.voucherNumber = this.search.voucherNumber;
     }
 
     this.accountVoucherService.getAllVouchers(params).subscribe({
       next: (result) => {
-        if (result && result.Vouchers?.length) {
-          // Make sure each row has voucherTypeId field
+        if (result?.Vouchers?.length) {
           this.gridRowDataAccountingTransactions = result.Vouchers.map(
             (v: any) => ({
               ...v,
-              voucherTypeId: v.voucherTypeId || v.VoucherTypeId, // normalize field
+              voucherTypeId: v.voucherTypeId || v.VoucherTypeId,
             })
           );
           this.rowCount = result.Vouchers.length;
@@ -286,6 +287,9 @@ console.log("Voucher details:", this.gridRowDataLedgerDetails);
     this.gridApiAccountingTransactions = params.api;
   }
 
+  onLedgerGridReady(params: any) {
+    this.gridApiDataLedgerDetails = params.api;
+  }
   onFilterChanged(params: any) {
     this.rowCount = params.api?.getDisplayedRowCount();
   }
