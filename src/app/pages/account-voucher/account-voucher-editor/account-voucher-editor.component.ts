@@ -1,75 +1,67 @@
 import {
   Component,
   OnInit,
-  HostListener,
   ViewChild,
   ElementRef,
-  ViewEncapsulation,
+  HostListener,
+  Input,
 } from '@angular/core';
+import { FormsModule, NgForm } from '@angular/forms';
 import { BsModalRef } from 'ngx-bootstrap/modal';
+import { CommonModule } from '@angular/common';
 import { Subject } from 'rxjs';
-import { NgForm } from '@angular/forms';
 import { AccountVoucherService } from '../account-voucher.service';
 import { ToastrMessage } from '../../../utils/services/toastrmessage.service';
 import { ErrorHandlingService } from '../../../utils/services/error-handling.service';
+import { AppIsLoadingComponent } from '../../common/app-is-loading.component';
+import { AgGridModule } from 'ag-grid-angular';
+import { ToastrModule } from 'ngx-toastr';
 import moment from 'moment';
 
 @Component({
   selector: 'app-account-voucher-editor',
-  templateUrl: './account-voucher.editor.component.html',
-  styleUrls: ['./account-voucher.editor.component.scss'],
-  encapsulation: ViewEncapsulation.None,
+  templateUrl: './account-voucher-editor.component.html',
+  standalone: true,
+  imports: [FormsModule, AppIsLoadingComponent, AgGridModule, ToastrModule,CommonModule],
 })
 export class AccountVoucherEditorComponent implements OnInit {
   @ViewChild('f') form!: NgForm;
-  @ViewChild('transactionDatePicker') transactionDatePicker: any;
+  @Input() companyId: number = 0;
   accountingTransactionDetails: any[] = [];
-  isLoading: boolean = false;
-  formState: string = '';
+  isLoading = false;
+  formState: 'NEW' | 'EDIT' = 'NEW';
   onClose = new Subject<boolean>();
-  crDrList = ['Dr', 'Cr'];
-  accounts: any[] = [];
+
   transactionTypes: any[] = [];
   transactionSubTypes: any[] = [];
-  showTransactionNumber: boolean = false;
-  noAccountRecordsFound: boolean = false;
+  crDrList = ['Dr', 'Cr'];
+  showTransactionNumber = false;
 
   search = {
     voucherTypeId: undefined as number | undefined,
     voucherSubtypeId: undefined as number | undefined,
     transactionDate: new Date(),
-    voucherNumber: undefined as number | undefined,
+    voucherNumber: undefined as string | undefined,
     remarks: undefined as string | undefined,
   };
+  toastrMessage: any;
+  errorHandlingService: any;
 
   constructor(
     public bsModalRef: BsModalRef,
-    private toastrMessage: ToastrMessage,
-    private errorHandlingService: ErrorHandlingService,
     private accountVoucherService: AccountVoucherService,
+    private toastr: ToastrMessage,
+    private errorHandler: ErrorHandlingService,
     private el: ElementRef
   ) {}
 
   ngOnInit() {
-    // this.getVoucherTypes();
     this.newAccountingTransactionRow();
+    if (this.formState === 'EDIT') {
+      // Load existing voucher data into search & accountingTransactionDetails
+      // You'd call service.getVoucherById and populate fields
+    }
   }
-
-  // getVoucherTypes() {
-  //   this.isLoading = true;
-  //   this.accountVoucherService.getVoucherTypes().subscribe({
-  //     next: (result) => {
-  //       if (result && result.voucherType?.length) {
-  //         this.transactionTypes = result.voucherType;
-  //       }
-  //       this.isLoading = false;
-  //     },
-  //     error: (error) => {
-  //       this.isLoading = false;
-  //       this.errorHandlingService.errors(error);
-  //     },
-  //   });
-  // }
 
   onChangeType() {
     this.transactionSubTypes = [];
@@ -103,12 +95,21 @@ export class AccountVoucherEditorComponent implements OnInit {
   newAccountingTransactionRow() {
     this.accountingTransactionDetails.push({
       crDr: 'Dr',
-      amount: undefined,
       accountId: undefined,
+      amount: undefined,
       remarks: '',
     });
   }
 
+  // removeAccountingTransactionRow(row: any) {
+  //   if (
+  //     this.accountingTransactionDetails.length > 1 &&
+  //     this.accountingTransactionDetails.includes(row)
+  //   ) {
+  //     this.accountingTransactionDetails =
+  //       this.accountingTransactionDetails.filter((r) => r !== row);
+  //   }
+  // }
   removeAccountingTransactionRow(item: any) {
     const index = this.accountingTransactionDetails.indexOf(item);
     if (index !== -1 && this.accountingTransactionDetails.length > 1) {
@@ -116,11 +117,11 @@ export class AccountVoucherEditorComponent implements OnInit {
     }
   }
 
-  handleKeyDown(event: KeyboardEvent) {
-    if (event.key === 'Tab' && this.transactionDatePicker) {
-      this.transactionDatePicker.hide();
-    }
-  }
+  // handleKeyDown(event: KeyboardEvent) {
+  //   if (event.key === 'Tab' && this.transactionDatePicker) {
+  //     this.transactionDatePicker.hide();
+  //   }
+  // }
 
   save() {
     if (!this.form || this.form.invalid) {
@@ -186,26 +187,19 @@ export class AccountVoucherEditorComponent implements OnInit {
     });
   }
 
+  cancel() {
+    if (this.isLoading) return;
+    this.bsModalRef.hide();
+  }
+
   scrollToFirstInvalidInputControl() {
-    const firstInvalidControl: HTMLElement =
+    const invalidControl: HTMLElement =
       this.el.nativeElement.querySelector('form .ng-invalid');
-    if (firstInvalidControl) {
-      firstInvalidControl.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center',
-      });
-    }
+    if (invalidControl) invalidControl.scrollIntoView({ behavior: 'smooth' });
   }
 
   @HostListener('document:keydown.escape', ['$event'])
-  onKeyEscape() {
+  onKeyEscape(event: KeyboardEvent) {
     this.cancel();
-  }
-
-  cancel() {
-    if (this.isLoading) {
-      return;
-    }
-    this.bsModalRef.hide();
   }
 }

@@ -9,6 +9,10 @@ import { FormsModule } from '@angular/forms';
 import { ToastrModule } from 'ngx-toastr';
 import moment from 'moment';
 import { EditDeleteRendererComponent } from '../common/renderer/edit-delete-rendered.component';
+import { AccountVoucherEditorComponent } from './account-voucher-editor/account-voucher-editor.component';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { DeleteModalComponent } from '../common/delete-modal/delete-modal.component';
+import { ErrorHandlingService } from '../../utils/services/error-handling.service';
 
 @Component({
   selector: 'app-account-voucher',
@@ -24,6 +28,7 @@ import { EditDeleteRendererComponent } from '../common/renderer/edit-delete-rend
   standalone: true,
 })
 export class AccountVoucherComponent implements OnInit {
+
   gridApiAccountingTransactions: any;
   gridApiDataLedgerDetails: any;
   gridRowDataAccountingTransactions = [];
@@ -139,15 +144,17 @@ export class AccountVoucherComponent implements OnInit {
       width: 280,
       cellRenderer: EditDeleteRendererComponent,
       cellRendererParams: {
-        // onEdit: this.editAccountVoucherModal.bind(this),
-        // onDelete: this.deleteAccountVoucherModal.bind(this),
+        onEdit: this.editAccountVoucherModal.bind(this),
+        onDelete: this.deleteAccountVoucherModal.bind(this),
       },
     },
   ];
 
   constructor(
     private accountVoucherService: AccountVoucherService,
-    private toastrMessage: ToastrMessage
+    private toastrMessage: ToastrMessage,
+      private errorHandlingService: ErrorHandlingService,
+    private modalService: BsModalService
   ) {}
 
   ngOnInit() {
@@ -286,7 +293,94 @@ export class AccountVoucherComponent implements OnInit {
       },
     });
   }
+  newAccountVoucherModal() {
+    const bsModalRef = this.modalService.show(AccountVoucherEditorComponent, {
+      animated: true,
+      backdrop: 'static',
+      keyboard: false,
+      class: 'modal-md',
+      initialState: {
+        formState: 'NEW',
+        companyId: 2,
+      },
+    });
 
+    if (bsModalRef.content?.onClose) {
+      const subscription = bsModalRef.content.onClose.subscribe({
+        next: (result: boolean) => {
+          if (result) this.getAllVouchers();
+          subscription.unsubscribe();
+        },
+      });
+    }
+  }
+
+  editAccountVoucherModal(data: any) {
+    const bsModalRef = this.modalService.show(AccountVoucherEditorComponent, {
+      animated: true,
+      backdrop: 'static',
+      keyboard: false,
+      class: 'modal-md',
+      initialState: {
+        formState: 'EDIT',
+        companyId: this.companyId,
+        // editVoucherId: data.voucherId,
+      },
+    });
+
+    if (bsModalRef.content?.onClose) {
+      const subscription = bsModalRef.content.onClose.subscribe({
+        next: (result: boolean) => {
+          if (result) this.getAllVouchers();
+          subscription.unsubscribe();
+        },
+      });
+    }
+  }
+
+deleteAccountVoucherModal(data: any) {
+  const bsModalRef = this.modalService.show(DeleteModalComponent, {
+    animated: true,
+    backdrop: 'static',
+    keyboard: false,
+    class: 'modal-md',
+    initialState: {
+      message: `Do you want to delete this voucher?`,
+    },
+  });
+
+  bsModalRef.content?.onClose?.subscribe({
+    next: (confirm: boolean) => {
+      if (confirm) {
+        this.accountVoucherService
+          .deleteVoucher(data.voucherId, this.companyId)  
+          .subscribe({
+            next: () => {
+              this.toastrMessage.showSuccessMessage('Voucher Deleted');
+              this.getAllVouchers();
+            },
+            error: (error) => {
+              this.errorHandlingService.errors(error);
+            },
+          });
+      }
+    },
+  });
+}
+
+
+  // exportVouchersToExcel() {
+  //   let rows: any[] = [];
+  //   this.gridApi.forEachNodeAfterFilterAndSort((row: any, index: number) => {
+  //     rows.push({
+  //       'Sr No.': index + 1,
+  //       'Voucher No': row.data.voucherNo,
+  //       Date: row.data.voucherDate,
+  //       Narration: row.data.narration,
+  //     });
+  //   });
+  //   this.excelService.exportAsExcelFile(rows, 'account-vouchers');
+  // }
   onGridReadyAccountingTransactions(params: any) {
     this.gridApiAccountingTransactions = params.api;
   }
