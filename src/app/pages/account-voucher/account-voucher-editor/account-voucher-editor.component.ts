@@ -5,6 +5,7 @@ import {
   ElementRef,
   HostListener,
   Input,
+  input,
 } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { BsModalRef } from 'ngx-bootstrap/modal';
@@ -22,11 +23,12 @@ import moment from 'moment';
   selector: 'app-account-voucher-editor',
   templateUrl: './account-voucher-editor.component.html',
   standalone: true,
-  imports: [FormsModule, AppIsLoadingComponent, AgGridModule, ToastrModule,CommonModule],
+  imports: [FormsModule, AppIsLoadingComponent, AgGridModule, ToastrModule, CommonModule],
 })
 export class AccountVoucherEditorComponent implements OnInit {
   @ViewChild('f') form!: NgForm;
   @Input() companyId: number = 0;
+  @Input() editVoucherId: number | null = null;
   accountingTransactionDetails: any[] = [];
   isLoading = false;
   formState: 'NEW' | 'EDIT' = 'NEW';
@@ -35,7 +37,7 @@ export class AccountVoucherEditorComponent implements OnInit {
   transactionTypes: any[] = [];
   transactionSubTypes: any[] = [];
   crDrList = ['Dr', 'Cr'];
-  showTransactionNumber = false;
+  showTransactionNumber = true;
 
   search = {
     voucherTypeId: undefined as number | undefined,
@@ -46,6 +48,7 @@ export class AccountVoucherEditorComponent implements OnInit {
   };
   toastrMessage: any;
   errorHandlingService: any;
+  voucherService: any;
 
   constructor(
     public bsModalRef: BsModalRef,
@@ -53,15 +56,81 @@ export class AccountVoucherEditorComponent implements OnInit {
     private toastr: ToastrMessage,
     private errorHandler: ErrorHandlingService,
     private el: ElementRef
-  ) {}
+  ) { }
 
   ngOnInit() {
-    this.newAccountingTransactionRow();
-    if (this.formState === 'EDIT') {
-      // Load existing voucher data into search & accountingTransactionDetails
-      // You'd call service.getVoucherById and populate fields
+
+    if (this.formState === 'EDIT' && this.editVoucherId) {
+      this.loadVoucherForEdit(this.editVoucherId);
+
+      this.loadVoucherTypes(() => {
+        this.loadVoucherForEdit(this.editVoucherId!);
+      });
+
+    } else {
+      this.newAccountingTransactionRow();
+      this.search.transactionDate = this.todayDate();
     }
   }
+
+  todayDate(): Date {
+    return new Date();
+  }
+
+
+
+  loadVoucherTypes(callback?: () => void) {
+    this.accountVoucherService.getVoucherTypes(this.companyId).subscribe({
+      next: (res: any) => {
+        this.transactionTypes = res.voucherType;
+
+        if (this.formState !== 'EDIT') {
+          this.search.voucherTypeId = this.transactionTypes[0]?.voucherTypeId;
+          this.onChangeType();
+        }
+
+        if (callback) callback(); // call after types are loaded
+      },
+      error: () => {
+        // this.toastr.showError("Failed to load voucher types");
+      }
+    });
+  }
+
+
+loadVoucherForEdit(voucherId: number): void {
+  this.isLoading = true;
+
+  this.accountVoucherService.getVoucherDetails(this.companyId, voucherId).subscribe({
+    next: (response: any) => {
+      this.isLoading = false;
+      console.log("Voucher Data:", response);
+
+      const v = response.voucher; // extract from response.voucher
+
+      this.search.voucherTypeId =Number( v.voucherTypeId);
+      // this.search.voucherSubtypeId = null; 
+      this.search.transactionDate = v.voucherDate ? v.voucherDate.substring(0, 10) : '';
+
+      this.search.voucherNumber = v.voucherNo; 
+      this.search.remarks = v.narration1; 
+      console.log("voucherTypeId", v.voucherTypeId); 
+      console.log("voucherDate", v.voucherDate);
+      this.accountingTransactionDetails = response.details.map((txn: any) => ({
+        crDr: txn.acctType === 1 ? 'Dr' : 'Cr',
+        accountId: txn.ledgerName, 
+        amount: Math.abs(txn.amount),
+        remarks: txn.shNarration,
+      }));
+    },
+    error: (err: any) => {
+      this.isLoading = false;
+      this.errorHandlingService.errors(err);
+    }
+  });
+}
+
+
 
   onChangeType() {
     this.transactionSubTypes = [];
