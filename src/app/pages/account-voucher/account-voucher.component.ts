@@ -28,7 +28,6 @@ import { ErrorHandlingService } from '../../utils/services/error-handling.servic
   standalone: true,
 })
 export class AccountVoucherComponent implements OnInit {
-
   gridApiAccountingTransactions: any;
   gridApiDataLedgerDetails: any;
   gridRowDataAccountingTransactions = [];
@@ -38,13 +37,11 @@ export class AccountVoucherComponent implements OnInit {
   voucherTypes: any[] = [];
   rowCountAccountingTransactions: number = 0;
   rowCountLedgerDetails: number = 0;
- 
 
   isLoading: boolean = false;
   details: any[] = [];
 
   companyId: number = 2;
-
 
   today: string = moment().format('YYYY-MM-DD');
 
@@ -152,11 +149,10 @@ export class AccountVoucherComponent implements OnInit {
     },
   ];
 
-
   constructor(
     private accountVoucherService: AccountVoucherService,
     private toastrMessage: ToastrMessage,
-      private errorHandlingService: ErrorHandlingService,
+    private errorHandlingService: ErrorHandlingService,
     private modalService: BsModalService
   ) {}
 
@@ -319,12 +315,11 @@ export class AccountVoucherComponent implements OnInit {
   }
 
   editAccountVoucherModal(data: any) {
-   
     const bsModalRef = this.modalService.show(AccountVoucherEditorComponent, {
       animated: true,
       backdrop: 'static',
       keyboard: false,
-      class: 'modal-md',
+      class: 'modal-xl',
       initialState: {
         formState: 'EDIT',
         companyId: this.companyId,
@@ -342,36 +337,35 @@ export class AccountVoucherComponent implements OnInit {
     }
   }
 
-deleteAccountVoucherModal(data: any) {
-  const bsModalRef = this.modalService.show(DeleteModalComponent, {
-    animated: true,
-    backdrop: 'static',
-    keyboard: false,
-    class: 'modal-md',
-    initialState: {
-      message: `Do you want to delete this voucher?`,
-    },
-  });
+  deleteAccountVoucherModal(data: any) {
+    const bsModalRef = this.modalService.show(DeleteModalComponent, {
+      animated: true,
+      backdrop: 'static',
+      keyboard: false,
+      class: 'modal-md',
+      initialState: {
+        message: `Do you want to delete this voucher?`,
+      },
+    });
 
-  bsModalRef.content?.onClose?.subscribe({
-    next: (confirm: boolean) => {
-      if (confirm) {
-        this.accountVoucherService
-          .deleteVoucher(data.voucherId, this.companyId)  
-          .subscribe({
-            next: () => {
-              this.toastrMessage.showSuccessMessage('Voucher Deleted');
-              this.getAllVouchers();
-            },
-            error: (error) => {
-              this.errorHandlingService.errors(error);
-            },
-          });
-      }
-    },
-  });
-}
-
+    bsModalRef.content?.onClose?.subscribe({
+      next: (confirm: boolean) => {
+        if (confirm) {
+          this.accountVoucherService
+            .deleteVoucher(data.voucherId, this.companyId)
+            .subscribe({
+              next: () => {
+                this.toastrMessage.showSuccessMessage('Voucher Deleted');
+                this.getAllVouchers();
+              },
+              error: (error) => {
+                this.errorHandlingService.errors(error);
+              },
+            });
+        }
+      },
+    });
+  }
 
   // exportVouchersToExcel() {
   //   let rows: any[] = [];
