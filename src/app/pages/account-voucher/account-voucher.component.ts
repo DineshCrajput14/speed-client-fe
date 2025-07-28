@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { AccountVoucherService } from './account-voucher.service';
 import { CommonModule } from '@angular/common';
 import { ToastrMessage } from '../../utils/services/toastrmessage.service';
@@ -38,11 +38,13 @@ export class AccountVoucherComponent implements OnInit {
   voucherTypes: any[] = [];
   rowCountAccountingTransactions: number = 0;
   rowCountLedgerDetails: number = 0;
+ 
 
   isLoading: boolean = false;
   details: any[] = [];
 
   companyId: number = 2;
+
 
   today: string = moment().format('YYYY-MM-DD');
 
@@ -149,6 +151,7 @@ export class AccountVoucherComponent implements OnInit {
       },
     },
   ];
+
 
   constructor(
     private accountVoucherService: AccountVoucherService,
@@ -316,6 +319,7 @@ export class AccountVoucherComponent implements OnInit {
   }
 
   editAccountVoucherModal(data: any) {
+   
     const bsModalRef = this.modalService.show(AccountVoucherEditorComponent, {
       animated: true,
       backdrop: 'static',
@@ -324,7 +328,7 @@ export class AccountVoucherComponent implements OnInit {
       initialState: {
         formState: 'EDIT',
         companyId: this.companyId,
-        // editVoucherId: data.voucherId,
+        editVoucherId: data.voucherId,
       },
     });
 
