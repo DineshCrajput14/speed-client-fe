@@ -89,10 +89,10 @@ export class AccountVoucherEditorComponent implements OnInit {
           this.onChangeType();
         }
 
-        if (callback) callback(); // call after types are loaded
+        if (callback) callback(); 
       },
       error: () => {
-        // this.toastr.showError("Failed to load voucher types");
+       this.toastrMessage.showWarning("Failed to load voucher types");
       }
     });
   }
@@ -106,7 +106,7 @@ loadVoucherForEdit(voucherId: number): void {
       this.isLoading = false;
       console.log("Voucher Data:", response);
 
-      const v = response.voucher; // extract from response.voucher
+      const v = response.voucher; 
 
       this.search.voucherTypeId =Number( v.voucherTypeId);
       // this.search.voucherSubtypeId = null; 
