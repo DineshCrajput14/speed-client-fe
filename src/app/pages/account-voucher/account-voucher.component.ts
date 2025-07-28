@@ -297,7 +297,7 @@ export class AccountVoucherComponent implements OnInit {
       animated: true,
       backdrop: 'static',
       keyboard: false,
-      class: 'modal-md',
+      class: 'modal-xl',
       initialState: {
         formState: 'NEW',
         companyId: 2,

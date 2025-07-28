@@ -17,7 +17,7 @@ export interface LedgerEntry {
   selector: 'app-ledgers',
   templateUrl: './ledgers.component.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, LedgersEditorComponent,AgGridModule ],
+  imports: [CommonModule, FormsModule, LedgersEditorComponent, AgGridModule],
 })
 export class LedgersComponent implements OnInit {
   isLoading = false;
@@ -32,8 +32,7 @@ export class LedgersComponent implements OnInit {
   isEditMode = false;
   defaultColDef = { resizable: true };
 
-
-gridColumnDefsLedger: ColDef[] = [
+  gridColumnDefsLedger: ColDef[] = [
     {
       headerName: 'Ledger Name',
       field: 'ledgerName',
@@ -55,7 +54,7 @@ gridColumnDefsLedger: ColDef[] = [
       width: 140,
       cellRenderer: EditDeleteRendererComponent,
       cellRendererParams: {
-        onEdit: this.openModalFromLedger.bind(this),   
+        onEdit: this.openModalFromLedger.bind(this),
         onDelete: this.deleteLedger.bind(this),
       },
     },
@@ -81,22 +80,18 @@ gridColumnDefsLedger: ColDef[] = [
     });
   }
 
+  onGridReady(params: GridReadyEvent) {
+    this.gridApi = params.api;
+  }
 
-   onGridReady(params: GridReadyEvent) {
-      this.gridApi = params.api;
-    }
-  
-    onFilterChanged(params: { api: GridApi }) {
-      this.rowCount = params.api?.getDisplayedRowCount();
-    }
-
-
+  onFilterChanged(params: { api: GridApi }) {
+    this.rowCount = params.api?.getDisplayedRowCount();
+  }
 
   getLedgerNameById(id: number): string {
     const ledger = this.ledgers.find((l) => l.LedgerId === id);
     return ledger ? ledger.LedgerName : '-';
   }
-
 
   openModalFromLedger(ledger: any) {
     this.selectedEntry = ledger;
