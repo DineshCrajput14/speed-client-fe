@@ -107,7 +107,7 @@ export class AccountVoucherComponent implements OnInit {
     {
       headerName: 'Voucher No',
       field: 'voucherNo',
-      width: 150,
+      width: 120,
       sortable: true,
       sortingOrder: ['asc', 'desc'],
       filter: true,
@@ -126,7 +126,7 @@ export class AccountVoucherComponent implements OnInit {
     {
       headerName: 'Voucher',
       field: 'voucherTypeId',
-      width: 120,
+      width: 100,
       sortable: true,
       sortingOrder: ['asc', 'desc'],
       filter: true,
@@ -140,7 +140,7 @@ export class AccountVoucherComponent implements OnInit {
     {
       headerName: 'Action',
       field: 'Action',
-      width: 280,
+      width: 200,
       cellRenderer: EditDeleteRendererComponent,
       cellRendererParams: {
         onEdit: this.editAccountVoucherModal.bind(this),
@@ -292,7 +292,7 @@ export class AccountVoucherComponent implements OnInit {
       },
     });
   }
-  
+
   newAccountVoucherModal() {
     const bsModalRef = this.modalService.show(AccountVoucherEditorComponent, {
       animated: true,
