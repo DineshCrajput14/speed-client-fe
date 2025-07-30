@@ -31,11 +31,8 @@
               <span class="nav-link-title text-dark">Dashboard</span>
             </a>
           </li>
-          <li
-            class="nav-item dropdown"
-            routerLinkActive="active"
-            #hrTransactions
-          >
+
+          <li class="nav-item dropdown">
             <a
               class="nav-link dropdown-toggle"
               data-bs-toggle="dropdown"
@@ -70,9 +67,9 @@
                   <path d="M12 9l0 3"></path>
                 </svg>
               </span>
-              <span class="nav-link-title"> Master </span>
+              <span class="nav-link-title ms-2"> Master </span>
             </a>
-            <div class="dropdown-menu" #hrTransactionsMenu>
+            <div class="dropdown-menu">
               <div class="dropdown-menu-columns">
                 <div class="dropdown-menu-column">
                   <a
@@ -116,10 +113,10 @@
               </div>
             </div>
           </li>
-          <li class="nav-item dropdown" routerLinkActive="active">
+
+          <li class="nav-item dropdown">
             <a
               class="nav-link dropdown-toggle"
-              [routerLink]="['/SalesReport']"
               data-bs-toggle="dropdown"
               data-bs-auto-close="outside"
               role="button"
@@ -145,9 +142,9 @@
                   <line x1="11" y1="15" x2="13" y2="15" />
                 </svg>
               </span>
-              <span class="nav-link-title ms-2">Transaction</span>
+              <span class="nav-link-title">Transaction</span>
             </a>
-            <div class="dropdown-menu">
+            <div class="dropdown-menu" #hrTransactions>
               <div class="dropdown-menu-columns">
                 <div class="dropdown-menu-column">
                   <a
@@ -162,7 +159,8 @@
               </div>
             </div>
           </li>
-          <li class="nav-item dropdown" routerLinkActive="active">
+
+          <li class="nav-item dropdown">
             <a
               class="nav-link dropdown-toggle"
               [routerLink]="['/SalesReport']"
