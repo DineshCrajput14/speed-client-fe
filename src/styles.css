@@ -30,3 +30,6 @@
 .dropdown-submenu:hover > .dropdown-menu {
   display: block;
 }
+body {
+  overflow-x: hidden;
+}

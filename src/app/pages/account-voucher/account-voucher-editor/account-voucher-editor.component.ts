@@ -23,7 +23,13 @@ import moment from 'moment';
   selector: 'app-account-voucher-editor',
   templateUrl: './account-voucher-editor.component.html',
   standalone: true,
-  imports: [FormsModule, AppIsLoadingComponent, AgGridModule, ToastrModule, CommonModule],
+  imports: [
+    FormsModule,
+    AppIsLoadingComponent,
+    AgGridModule,
+    ToastrModule,
+    CommonModule,
+  ],
 })
 export class AccountVoucherEditorComponent implements OnInit {
   @ViewChild('f') form!: NgForm;
@@ -56,17 +62,15 @@ export class AccountVoucherEditorComponent implements OnInit {
     private toastr: ToastrMessage,
     private errorHandler: ErrorHandlingService,
     private el: ElementRef
-  ) { }
+  ) {}
 
   ngOnInit() {
-
     if (this.formState === 'EDIT' && this.editVoucherId) {
-      this.loadVoucherForEdit(this.editVoucherId);
+      this.accountVoucherForEdit(this.editVoucherId);
 
-      this.loadVoucherTypes(() => {
-        this.loadVoucherForEdit(this.editVoucherId!);
+      this.accountVoucherTypes(() => {
+        this.accountVoucherForEdit(this.editVoucherId!);
       });
-
     } else {
       this.newAccountingTransactionRow();
       this.search.transactionDate = this.todayDate();
@@ -77,9 +81,7 @@ export class AccountVoucherEditorComponent implements OnInit {
     return new Date();
   }
 
-
-
-  loadVoucherTypes(callback?: () => void) {
+  accountVoucherTypes(callback?: () => void) {
     this.accountVoucherService.getVoucherTypes(this.companyId).subscribe({
       next: (res: any) => {
         this.transactionTypes = res.voucherType;
@@ -89,49 +91,50 @@ export class AccountVoucherEditorComponent implements OnInit {
           this.onChangeType();
         }
 
-        if (callback) callback(); 
+        if (callback) callback();
       },
       error: () => {
-       this.toastrMessage.showWarning("Failed to load voucher types");
-      }
+        this.toastrMessage.showWarning('Failed to load voucher types');
+      },
     });
   }
 
+  accountVoucherForEdit(voucherId: number): void {
+    this.isLoading = true;
 
-loadVoucherForEdit(voucherId: number): void {
-  this.isLoading = true;
+    this.accountVoucherService
+      .getVoucherDetails(this.companyId, voucherId)
+      .subscribe({
+        next: (response: any) => {
+          this.isLoading = false;
+          console.log('Voucher Data:', response);
 
-  this.accountVoucherService.getVoucherDetails(this.companyId, voucherId).subscribe({
-    next: (response: any) => {
-      this.isLoading = false;
-      console.log("Voucher Data:", response);
+          const v = response.voucher;
 
-      const v = response.voucher; 
+          this.search.voucherTypeId = Number(v.voucherTypeId);
+          this.search.transactionDate = v.voucherDate
+            ? v.voucherDate.substring(0, 10)
+            : '';
 
-      this.search.voucherTypeId =Number( v.voucherTypeId);
-      // this.search.voucherSubtypeId = null; 
-      this.search.transactionDate = v.voucherDate ? v.voucherDate.substring(0, 10) : '';
-
-      this.search.voucherNumber = v.voucherNo; 
-      this.search.remarks = v.narration1; 
-      console.log("voucherTypeId", v.voucherTypeId); 
-      console.log("voucherDate", v.voucherDate);
-      this.accountingTransactionDetails = response.details.map((txn: any) => ({
-        crDr: txn.acctType === 1 ? 'Dr' : 'Cr',
-        accountId: txn.ledgerName, 
-        amount: Math.abs(txn.amount),
-        remarks: txn.shNarration,
-      }));
-    },
-    error: (err: any) => {
-      this.isLoading = false;
-      this.errorHandlingService.errors(err);
-    }
-  });
-}
-
-
-
+          this.search.voucherNumber = v.voucherNo;
+          this.search.remarks = v.narration1;
+          console.log('voucherTypeId', v.voucherTypeId);
+          console.log('voucherDate', v.voucherDate);
+          this.accountingTransactionDetails = response.details.map(
+            (txn: any) => ({
+              crDr: txn.acctType === 1 ? 'Dr' : 'Cr',
+              accountId: txn.ledgerName,
+              amount: Math.abs(txn.amount),
+              remarks: txn.shNarration,
+            })
+          );
+        },
+        error: (err: any) => {
+          this.isLoading = false;
+          this.errorHandlingService.errors(err);
+        },
+      });
+  }
   onChangeType() {
     this.transactionSubTypes = [];
     this.search.voucherSubtypeId = undefined;
@@ -193,6 +196,20 @@ loadVoucherForEdit(voucherId: number): void {
   // }
 
   save() {
+    this.saveAccountVoucher(true);
+  }
+
+  saveAndAddMore() {
+    this.saveAccountVoucher(false);
+  }
+
+  markTouched(form: NgForm) {
+    Object.values(form.controls).forEach((control) => {
+      control?.markAsTouched();
+    });
+  }
+
+  saveAccountVoucher(p0: boolean) {
     if (!this.form || this.form.invalid) {
       this.scrollToFirstInvalidInputControl();
       return;

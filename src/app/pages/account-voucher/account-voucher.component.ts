@@ -292,6 +292,7 @@ export class AccountVoucherComponent implements OnInit {
       },
     });
   }
+  
   newAccountVoucherModal() {
     const bsModalRef = this.modalService.show(AccountVoucherEditorComponent, {
       animated: true,
@@ -367,18 +368,6 @@ export class AccountVoucherComponent implements OnInit {
     });
   }
 
-  // exportVouchersToExcel() {
-  //   let rows: any[] = [];
-  //   this.gridApi.forEachNodeAfterFilterAndSort((row: any, index: number) => {
-  //     rows.push({
-  //       'Sr No.': index + 1,
-  //       'Voucher No': row.data.voucherNo,
-  //       Date: row.data.voucherDate,
-  //       Narration: row.data.narration,
-  //     });
-  //   });
-  //   this.excelService.exportAsExcelFile(rows, 'account-vouchers');
-  // }
   onGridReadyAccountingTransactions(params: any) {
     this.gridApiAccountingTransactions = params.api;
   }

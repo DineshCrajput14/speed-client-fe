@@ -123,7 +123,7 @@ export class LedgerGroupEditorComponent implements OnInit {
             groupId: group.groupId,
             groupName: group.groupName || '',
             parentName: group.parentName || '',
-            parentId: parent ? parent.groupId : '', // <-- yahi fix hai!
+            parentId: parent ? parent.groupId : '',
             categoryName: group.categoryName || '',
             categoryId: group.categoryId || '',
             protected: 0,
@@ -141,14 +141,14 @@ export class LedgerGroupEditorComponent implements OnInit {
     this.saveLedgerGroup(true);
   }
 
+  saveAndAddMore() {
+    this.saveLedgerGroup(false);
+  }
+
   markTouched(form: NgForm) {
     Object.values(form.controls).forEach((control) => {
       control?.markAsTouched();
     });
-  }
-
-  saveAndAddMore() {
-    this.saveLedgerGroup(false);
   }
 
   saveLedgerGroup(closeTheModal: boolean) {
