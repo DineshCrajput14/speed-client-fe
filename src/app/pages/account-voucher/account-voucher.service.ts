@@ -5,8 +5,7 @@ import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class AccountVoucherService {
-
-    private baseUrl = environment.apiBaseUrl;
+  private baseUrl = environment.apiBaseUrl;
   constructor(private http: HttpClient) {}
 
   getVoucherTypes(companyId: number = 2): Observable<any> {
@@ -51,25 +50,30 @@ export class AccountVoucherService {
       `${this.baseUrl}vouchers/get?voucherId=${voucherId}&companyId=${companyId}`
     );
   }
- deleteVoucher(voucherId: number, companyId: number = 2): Observable<any> {
-  return this.http.delete(
-    `${this.baseUrl}vouchers/delete?voucherId=${voucherId}&companyId=${companyId}`
-  );
-}
+  deleteVoucher(voucherId: number, companyId: number = 2): Observable<any> {
+    return this.http.delete(
+      `${this.baseUrl}vouchers/delete?voucherId=${voucherId}&companyId=${companyId}`
+    );
+  }
 
   getVoucherSeries(companyId: number, voucherTypeId: number): Observable<any> {
-    const params = new HttpParams()
-      .set('companyId', companyId.toString())
-      .set('voucherTypeId', voucherTypeId.toString());
-
     return this.http.get(
-      `${this.baseUrl}voucherSeries/getVoucherSeries`,
-      { params }
+      `${this.baseUrl}voucherSeries/getvoucherseries?companyId=${companyId}&voucherTypeId=${voucherTypeId}`
     );
   }
   getVoucherDetails(companyId: number, voucherId: number): Observable<any> {
     return this.http.get(
       `${this.baseUrl}vouchers/getVoucherDetails?companyId=${companyId}&voucherId=${voucherId}`
+    );
+  }
+  getVoucherloadSeries(companyId: number, voucherTypeId: number) {
+    return this.http.get(
+      `${this.baseUrl}voucherSeries/getvoucherLoadSeries?companyId=${companyId}&voucherTypeId=${voucherTypeId}`
+    );
+  }
+  loadLedgers(companyId: number, voucherTypeId: number, mode: number) {
+    return this.http.get(
+      `${this.baseUrl}ledger/loadLedgers?companyId=${companyId}&voucherTypeId=${voucherTypeId}&mode=${mode}`
     );
   }
 }

@@ -26,11 +26,11 @@
                 [(ngModel)]="search.voucherTypeId"
                 required
                 #voucherType="ngModel"
-                (ngModelChange)="onVoucherTypeChange($event)"
+                (ngModelChange)="loadVoucherSeries($event)"
               >
                 <option
                   *ngFor="let type of voucherTypes"
-                  [ngValue]="type.VoucherTypeId"
+                  [value]="type.VoucherTypeId"
                 >
                   {{ type.voucherName }}
                 </option>
@@ -52,34 +52,34 @@
           <div class="form-group row">
             <label
               class="col-sm-5 text-end col-form-label required"
-              for="voucherType"
+              for="voucherSeries"
               >Voucher Series:</label
             >
             <div class="col-sm-7">
               <select
                 class="form-select"
-                name="voucherType"
-                id="voucherType"
-                [(ngModel)]="search.voucherTypeId"
+                name="voucherSeries"
+                id="voucherSeries"
+                [(ngModel)]="search.voucherSeriesId"
                 required
-                #voucherType="ngModel"
-                (ngModelChange)="onVoucherTypeChange($event)"
+                #voucherSeries="ngModel"
               >
                 <option
-                  *ngFor="let type of voucherTypes"
-                  [ngValue]="type.VoucherTypeId"
+                  *ngFor="let series of voucherSeriesList"
+                  [value]="series.voucherSeriesId"
                 >
-                  {{ type.voucherName }}
+                  {{ series.vSname }}
                 </option>
               </select>
               <div
                 *ngIf="
-                  voucherType.invalid && (f.submitted || voucherType.touched)
+                  voucherSeries.invalid &&
+                  (f.submitted || voucherSeries.touched)
                 "
                 class="invalid-feedback text-break"
               >
-                <div *ngIf="voucherType?.errors?.['required']">
-                  Please select a valid type.
+                <div *ngIf="voucherSeries?.errors?.['required']">
+                  Please select a valid series.
                 </div>
               </div>
             </div>

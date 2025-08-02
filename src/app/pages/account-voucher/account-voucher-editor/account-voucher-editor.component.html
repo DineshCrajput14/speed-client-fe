@@ -1,5 +1,5 @@
 <div class="modal-content">
-  <form #f="ngForm" novalidate (ngSubmit)="save()">
+      <form #f="ngForm" (ngSubmit)="f.valid && save()"></form>
     <div class="modal-header">
       <h5 class="modal-title">
         <i class="fa fa-file-invoice"></i>
@@ -13,24 +13,10 @@
         [disabled]="isLoading"
       ></button>
     </div>
-
     <div class="modal-body">
       <app-is-loading *ngIf="isLoading"></app-is-loading>
       <div *ngIf="!isLoading">
         <div class="row">
-          <div class="col-md-4 mb-2">
-            <label>Voucher Series:</label>
-            <select
-              name="voucherSubtype"
-              [(ngModel)]="search.voucherSubtypeId"
-              (change)="onChangeSubtype()"
-              class="form-select"
-            >
-              <option *ngFor="let st of transactionSubTypes" [ngValue]="st.id">
-                {{ st.name }}
-              </option>
-            </select>
-          </div>
           <div class="col-md-4 mb-2">
             <label>Type:</label>
             <select
@@ -42,9 +28,25 @@
             >
               <option
                 *ngFor="let t of transactionTypes"
-                [ngValue]="t.voucherTypeId"
+                [ngValue]="t.VoucherTypeId"
               >
                 {{ t.voucherName }}
+              </option>
+            </select>
+          </div>
+          <div class="col-md-4 mb-2">
+            <label>Voucher Series:</label>
+            <select
+              name="voucherSubtype"
+              [(ngModel)]="search.voucherSubtypeId"
+              (change)="onChangeType()"
+              class="form-select"
+            >
+              <option
+                *ngFor="let st of transactionSubTypes"
+                [ngValue]="st.voucherSeriesId"
+              >
+                {{ st.vSname }}
               </option>
             </select>
           </div>
@@ -108,13 +110,16 @@
                     </select>
                   </td>
                   <td>
-                    <input
-                      type="text"
+                    <select
                       [(ngModel)]="row.accountId"
                       name="accountId{{ i }}"
-                      class="form-control"
+                      class="form-select"
                       required
-                    />
+                    >
+                      <option *ngFor="let l of ledgers" [value]="l.ledgerId">
+                        {{ l.displayName }}
+                      </option>
+                    </select>
                   </td>
                   <td>
                     <input
