@@ -13,6 +13,7 @@ import { AccountVoucherEditorComponent } from './account-voucher-editor/account-
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { DeleteModalComponent } from '../common/delete-modal/delete-modal.component';
 import { ErrorHandlingService } from '../../utils/services/error-handling.service';
+import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 
 @Component({
   selector: 'app-account-voucher',
@@ -23,6 +24,7 @@ import { ErrorHandlingService } from '../../utils/services/error-handling.servic
     NoRecordFoundImageComponent,
     AppIsLoadingComponent,
     AgGridModule,
+    BsDatepickerModule,
     ToastrModule,
   ],
   standalone: true,
@@ -31,7 +33,10 @@ export class AccountVoucherComponent implements OnInit {
   gridApiAccountingTransactions: any;
   gridApiDataLedgerDetails: any;
   voucherSeries: any[] = [];
-  gridRowDataAccountingTransactions = [];
+  gridRowDataAccountingTransactions: {
+    voucherId?: number;
+    [key: string]: any;
+  }[] = [];
   gridRowDataLedgerDetails: any[] = [];
   voucherSeriesList: any[] = [];
   rowCount: number = 0;
@@ -160,7 +165,7 @@ export class AccountVoucherComponent implements OnInit {
   ngOnInit() {
     this.search.fromDate = this.today;
     this.search.toDate = this.today;
-   this.loadVoucherTypes();
+    this.loadVoucherTypes();
   }
 
   getVoucherTypes() {
@@ -215,43 +220,44 @@ export class AccountVoucherComponent implements OnInit {
         },
       });
   }
- loadVoucherTypes() {
-  this.accountVoucherService.getVoucherTypes().subscribe({
-    next: (result) => {
-      if (result?.voucherType?.length) {
-        this.voucherTypes = result.voucherType;
-        this.search.voucherTypeId = this.voucherTypes[0].VoucherTypeId;
-        if (typeof this.search.voucherTypeId === 'number') {
-          this.loadVoucherSeries(this.search.voucherTypeId);
-        }
-      }
-    },
-    error: () => {
-      this.toastrMessage.showWarning('Failed to fetch voucher types.');
-    },
-  });
-}
-
-loadVoucherSeries(voucherTypeId: number) {
-  if (typeof voucherTypeId !== 'number') return;
-  this.voucherSeriesList = [];
-  this.search.voucherSeriesId = undefined;
-
-  this.accountVoucherService
-    .getVoucherloadSeries(this.companyId, voucherTypeId)
-    .subscribe({
-      next: (res: any) => {
-        console.log('Voucher Series API Response:', res); 
-        this.voucherSeriesList = res.series || [];
-        if (this.voucherSeriesList.length >= 1) {
-          this.search.voucherSeriesId = this.voucherSeriesList[0].voucherSeriesId;
+  loadVoucherTypes() {
+    this.accountVoucherService.getVoucherTypes().subscribe({
+      next: (result) => {
+        if (result?.voucherType?.length) {
+          this.voucherTypes = result.voucherType;
+          this.search.voucherTypeId = this.voucherTypes[0].VoucherTypeId;
+          if (typeof this.search.voucherTypeId === 'number') {
+            this.loadVoucherSeries(this.search.voucherTypeId);
+          }
         }
       },
       error: () => {
-        this.toastrMessage.showWarning('Failed to fetch voucher series.');
+        this.toastrMessage.showWarning('Failed to fetch voucher types.');
       },
     });
-}
+  }
+
+  loadVoucherSeries(voucherTypeId: number) {
+    if (typeof voucherTypeId !== 'number') return;
+    this.voucherSeriesList = [];
+    this.search.voucherSeriesId = undefined;
+
+    this.accountVoucherService
+      .getVoucherloadSeries(this.companyId, voucherTypeId)
+      .subscribe({
+        next: (res: any) => {
+          console.log('Voucher Series API Response:', res);
+          this.voucherSeriesList = res.series || [];
+          if (this.voucherSeriesList.length >= 1) {
+            this.search.voucherSeriesId =
+              this.voucherSeriesList[0].voucherSeriesId;
+          }
+        },
+        error: () => {
+          this.toastrMessage.showWarning('Failed to fetch voucher series.');
+        },
+      });
+  }
   // onVoucherTypeChange(voucherTypeId: any) {
   //   const parsedId = Number(voucherTypeId);
   //   if (!parsedId || isNaN(parsedId)) return;
@@ -315,10 +321,19 @@ loadVoucherSeries(voucherTypeId: number) {
               voucherTypeId: v.voucherTypeId || v.VoucherTypeId,
             })
           );
-          this.rowCount = result.Vouchers.length;
+          this.rowCountAccountingTransactions = result.Vouchers.length;
           this.isGetAllVouchersCallComplete = true;
+
+          // **Auto select first voucher**
+          const firstVoucher = this.gridRowDataAccountingTransactions[0];
+          if (firstVoucher?.voucherId) {
+            this.getVoucherDetails(firstVoucher.voucherId);
+          } else {
+            this.gridRowDataLedgerDetails = [];
+          }
         } else {
           this.isGetAllVouchersCallComplete = false;
+          this.gridRowDataLedgerDetails = [];
           this.toastrMessage.showWarning('No records found');
         }
         this.isLoading = false;
@@ -405,14 +420,23 @@ loadVoucherSeries(voucherTypeId: number) {
     });
   }
 
-  onGridReadyAccountingTransactions(params: any) {
-    this.gridApiAccountingTransactions = params.api;
-  }
+onGridReadyAccountingTransactions(params: any) {
+  this.gridApiAccountingTransactions = params.api;
+  // REMOVE this line:
+  // this.rowCountAccountingTransactions = params.api.getDisplayedRowCount();
+}
 
-  onLedgerGridReady(params: any) {
-    this.gridApiDataLedgerDetails = params.api;
-  }
+ onLedgerGridReady(params: any) {
+  this.gridApiDataLedgerDetails = params.api;
+  // REMOVE this line:
+  // this.rowCountLedgerDetails = params.api.getDisplayedRowCount();
+}
+
   onFilterChanged(params: any) {
-    this.rowCount = params.api?.getDisplayedRowCount();
+    // if (params.api === this.gridApiAccountingTransactions) {
+    //   this.rowCountAccountingTransactions = params.api.getDisplayedRowCount();
+    // } else if (params.api === this.gridApiDataLedgerDetails) {
+    //   this.rowCountLedgerDetails = params.api.getDisplayedRowCount();
+    // }
   }
 }
