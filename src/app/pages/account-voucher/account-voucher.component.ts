@@ -324,7 +324,6 @@ export class AccountVoucherComponent implements OnInit {
           this.rowCountAccountingTransactions = result.Vouchers.length;
           this.isGetAllVouchersCallComplete = true;
 
-          // **Auto select first voucher**
           const firstVoucher = this.gridRowDataAccountingTransactions[0];
           if (firstVoucher?.voucherId) {
             this.getVoucherDetails(firstVoucher.voucherId);

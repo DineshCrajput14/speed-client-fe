@@ -153,7 +153,6 @@ export class AccountVoucherEditorComponent implements OnInit {
               ? Number(foundSeries.voucherSeriesId)
               : this.transactionSubTypes[0]?.voucherSeriesId ?? undefined;
             this.loadLedgers(this.search.voucherTypeId!, () => {
-           
               this.accountingTransactionDetails = response.details.map(
                 (txn: any) => ({
                   crDr: txn.acctType === 1 ? 'Dr' : 'Cr',
@@ -248,8 +247,8 @@ export class AccountVoucherEditorComponent implements OnInit {
 
   newAccountingTransactionRow() {
     this.accountingTransactionDetails.push({
-      crDr: this.crDrList[0], // Default Cr/Dr
-      accountId: this.ledgers?.length ? this.ledgers[0].ledgerId : null, // Default Account Name
+      crDr: this.crDrList[0],
+      accountId: this.ledgers?.length ? this.ledgers[0].ledgerId : null,
       amount: null,
       remarks: '',
       trnTypeId: 1,
@@ -300,7 +299,7 @@ export class AccountVoucherEditorComponent implements OnInit {
     });
     details = this.accountingTransactionDetails.map((element, idx) => ({
       ledgerNo: idx + 1,
-      ledgerID: Number(element.accountId),
+      ledgerId: Number(element.accountId),
       amount: Number(element.amount),
       acctType: element.crDr === 'Cr' ? 2 : 1,
       shNarration: element.remarks || '',
