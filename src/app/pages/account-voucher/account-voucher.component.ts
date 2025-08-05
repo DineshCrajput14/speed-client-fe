@@ -419,17 +419,17 @@ export class AccountVoucherComponent implements OnInit {
     });
   }
 
-onGridReadyAccountingTransactions(params: any) {
-  this.gridApiAccountingTransactions = params.api;
-  // REMOVE this line:
-  // this.rowCountAccountingTransactions = params.api.getDisplayedRowCount();
-}
+  onGridReadyAccountingTransactions(params: any) {
+    this.gridApiAccountingTransactions = params.api;
+    // REMOVE this line:
+    // this.rowCountAccountingTransactions = params.api.getDisplayedRowCount();
+  }
 
- onLedgerGridReady(params: any) {
-  this.gridApiDataLedgerDetails = params.api;
-  // REMOVE this line:
-  // this.rowCountLedgerDetails = params.api.getDisplayedRowCount();
-}
+  onLedgerGridReady(params: any) {
+    this.gridApiDataLedgerDetails = params.api;
+    // REMOVE this line:
+    // this.rowCountLedgerDetails = params.api.getDisplayedRowCount();
+  }
 
   onFilterChanged(params: any) {
     // if (params.api === this.gridApiAccountingTransactions) {

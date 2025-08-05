@@ -85,7 +85,6 @@ export class AccountVoucherEditorComponent implements OnInit {
               this.transactionSubTypes[0].voucherSeriesId;
           }
           this.loadLedgers(this.search.voucherTypeId!, () => {
-            // New Mode me first ledger ko default select kar rahe hain
             this.accountingTransactionDetails = [
               {
                 crDr: 'Dr',
@@ -184,19 +183,6 @@ export class AccountVoucherEditorComponent implements OnInit {
         },
       });
   }
-
-  // loadLedgers(voucherTypeId: number) {
-  //   this.accountVoucherService.loadLedgers(this.companyId, voucherTypeId, 2)
-  //     .subscribe({
-  //       next: (res: any) => {
-  //         this.ledgers = res || [];
-  //       },
-  //       error: () => {
-  //         this.toastr.showWarning('Failed to load ledgers.');
-  //       }
-  //     });
-  // }
-
   todayDate(): Date {
     return new Date();
   }
