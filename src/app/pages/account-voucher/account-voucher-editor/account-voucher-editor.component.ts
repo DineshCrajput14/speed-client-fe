@@ -130,19 +130,20 @@ export class AccountVoucherEditorComponent implements OnInit {
     });
   }
 
-  loadVoucherDetails(voucherId: number) {
-    this.accountVoucherService
-      .getVoucherDetails(this.companyId, voucherId)
-      .subscribe({
-        next: (response: any) => {
-          const v = response.voucher;
-          this.search.voucherTypeId = Number(v.voucherTypeId);
-          this.search.transactionDate = v.voucherDate
-            ? v.voucherDate.substring(0, 10)
-            : '';
-          this.search.voucherNumber = v.voucherNo;
-          this.search.remarks = v.narration1;
+ loadVoucherDetails(voucherId: number) {
+  this.accountVoucherService
+    .getVoucherDetails(this.companyId, voucherId)
+    .subscribe({
+      next: (response: any) => {
+        const v = response.voucher;
+        this.search.voucherTypeId = Number(v.voucherTypeId);
+        this.search.transactionDate = v.voucherDate
+          ? v.voucherDate.substring(0, 10)
+          : '';
+        this.search.voucherNumber = v.voucherNo;
+        this.search.remarks = v.narration1;
 
+        this.loadLedgers(this.search.voucherTypeId!, () => {
           this.loadVoucherSeries(this.search.voucherTypeId!, () => {
             const foundSeries = this.transactionSubTypes.find(
               (s: any) =>
@@ -151,24 +152,24 @@ export class AccountVoucherEditorComponent implements OnInit {
             this.search.voucherSubtypeId = foundSeries
               ? Number(foundSeries.voucherSeriesId)
               : this.transactionSubTypes[0]?.voucherSeriesId ?? undefined;
-            this.loadLedgers(this.search.voucherTypeId!, () => {
-              this.accountingTransactionDetails = response.details.map(
-                (txn: any) => ({
-                  crDr: txn.acctType === 1 ? 'Dr' : 'Cr',
-                  accountId: txn.ledgerId,
-                  amount: Math.abs(txn.amount),
-                  remarks: txn.shNarration,
-                  trnTypeId: txn.trnTypeId || 1,
-                })
-              );
-            });
+
+            this.accountingTransactionDetails = response.details.map(
+              (txn: any) => ({
+                crDr: txn.acctType === 1 ? 'Dr' : 'Cr',
+                accountId: Number(txn.ledgerId),
+                amount: Math.abs(txn.amount),
+                remarks: txn.shNarration,
+                trnTypeId: txn.trnTypeId || 1,
+              })
+            );
           });
-        },
-        error: () => {
-          this.toastr.showWarning('Failed to load voucher details.');
-        },
-      });
-  }
+        });
+      },
+      error: () => {
+        this.toastr.showWarning('Failed to load voucher details.');
+      },
+    });
+}
 
   loadVoucherSeries(voucherTypeId: number, callback?: () => void) {
     this.accountVoucherService
@@ -290,6 +291,7 @@ export class AccountVoucherEditorComponent implements OnInit {
       acctType: element.crDr === 'Cr' ? 2 : 1,
       shNarration: element.remarks || '',
       trnTypeId: element.trnTypeId || 1,
+        ledgerName: this.ledgers.find(l => l.ledgerId === Number(element.accountId))?.ledgerName || ''
     }));
 
     if (nonZeroAmountValidationFlag) {

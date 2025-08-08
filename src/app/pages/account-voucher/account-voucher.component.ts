@@ -195,31 +195,33 @@ export class AccountVoucherComponent implements OnInit {
     }
   }
 
-  getVoucherDetails(voucherId: number) {
-    this.rowCount = 0;
-    this.gridRowDataLedgerDetails = [];
+ getVoucherDetails(voucherId: number) {
+  this.rowCount = 0;
+  this.gridRowDataLedgerDetails = [];
 
-    this.accountVoucherService
-      .getVoucherDetails(this.companyId, voucherId)
-      .subscribe({
-        next: (response: any) => {
-          this.details = response?.details ?? [];
+  this.accountVoucherService
+    .getVoucherDetails(this.companyId, voucherId)
+    .subscribe({
+      next: (response: any) => {
+        this.details = response?.details ?? [];
 
-          this.gridRowDataLedgerDetails = this.details.map((item: any) => ({
-            ledgerName: item.ledgerName,
-            debit: item.acctType === 2 ? item.amount : 0,
-            credit: item.acctType === 1 ? item.amount : 0,
-            narration: item.shNarration,
-          }));
+        this.gridRowDataLedgerDetails = this.details.map((item: any) => ({
+          accountId: item.ledgerId, 
+          ledgerName: item.ledgerName,
+          debit: item.acctType === 2 ? item.amount : 0,
+          credit: item.acctType === 1 ? item.amount : 0,
+          narration: item.shNarration,
+        }));
 
-          this.rowCount = this.gridRowDataLedgerDetails.length;
-        },
-        error: (err) => {
-          this.toastrMessage.showWarning('Failed to load voucher details.');
-          console.error('Error fetching voucher details:', err);
-        },
-      });
-  }
+        this.rowCount = this.gridRowDataLedgerDetails.length;
+      },
+      error: (err) => {
+        this.toastrMessage.showWarning('Failed to load voucher details.');
+        console.error('Error fetching voucher details:', err);
+      },
+    });
+}
+
   loadVoucherTypes() {
     this.accountVoucherService.getVoucherTypes().subscribe({
       next: (result) => {
@@ -246,7 +248,6 @@ export class AccountVoucherComponent implements OnInit {
       .getVoucherloadSeries(this.companyId, voucherTypeId)
       .subscribe({
         next: (res: any) => {
-          console.log('Voucher Series API Response:', res);
           this.voucherSeriesList = res.series || [];
           if (this.voucherSeriesList.length >= 1) {
             this.search.voucherSeriesId =
@@ -258,32 +259,6 @@ export class AccountVoucherComponent implements OnInit {
         },
       });
   }
-  // onVoucherTypeChange(voucherTypeId: any) {
-  //   const parsedId = Number(voucherTypeId);
-  //   if (!parsedId || isNaN(parsedId)) return;
-
-  //   this.voucherSeriesList = [];
-  //   this.search.voucherSeriesId = undefined;
-
-  //   this.accountVoucherService
-  //     .getVoucherSeries(this.companyId, parsedId)
-  //     .subscribe({
-  //       next: (result) => {
-  //         if (result?.voucherSeries?.length) {
-  //           this.voucherSeriesList = result.voucherSeries;
-  //           if (result.voucherSeries.length === 1) {
-  //             this.search.voucherSeriesId =
-  //               result.voucherSeries[0].voucherSeriesId;
-  //           }
-  //         }
-  //         this.getAllVouchers();
-  //       },
-  //       error: () => {
-  //         this.toastrMessage.showWarning('Failed to fetch voucher series.');
-  //       },
-  //     });
-  // }
-
   getAllVouchers() {
     if (!this.search.fromDate || !this.search.toDate) {
       this.toastrMessage.showWarning('Please select valid dates.');
@@ -421,21 +396,12 @@ export class AccountVoucherComponent implements OnInit {
 
   onGridReadyAccountingTransactions(params: any) {
     this.gridApiAccountingTransactions = params.api;
-    // REMOVE this line:
-    // this.rowCountAccountingTransactions = params.api.getDisplayedRowCount();
   }
 
   onLedgerGridReady(params: any) {
     this.gridApiDataLedgerDetails = params.api;
-    // REMOVE this line:
-    // this.rowCountLedgerDetails = params.api.getDisplayedRowCount();
   }
-
   onFilterChanged(params: any) {
-    // if (params.api === this.gridApiAccountingTransactions) {
-    //   this.rowCountAccountingTransactions = params.api.getDisplayedRowCount();
-    // } else if (params.api === this.gridApiDataLedgerDetails) {
-    //   this.rowCountLedgerDetails = params.api.getDisplayedRowCount();
-    // }
+      this.rowCount = params.api?.getDisplayedRowCount();
   }
 }

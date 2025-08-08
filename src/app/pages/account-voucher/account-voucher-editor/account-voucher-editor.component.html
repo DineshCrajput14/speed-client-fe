@@ -119,34 +119,35 @@
                       required
                     >
                       <option *ngFor="let l of ledgers" [value]="l.ledgerId">
-                        {{ l.displayName }}
+                        {{ l.ledgerName }}
                       </option>
                     </select>
                   </td>
                   <td>
                     <input
-                      *ngIf="row.crDr === 'Dr'"
                       type="number"
                       [(ngModel)]="row.amount"
                       name="amountDr{{ i }}"
                       class="form-control"
-                      required
+                      [disabled]="row.crDr !== 'Dr'"
                       min="0.01"
                       step="0.01"
+                      required
                     />
                   </td>
                   <td>
                     <input
-                      *ngIf="row.crDr === 'Cr'"
                       type="number"
                       [(ngModel)]="row.amount"
                       name="amountCr{{ i }}"
                       class="form-control"
-                      required
+                      [disabled]="row.crDr !== 'Cr'"
                       min="0.01"
                       step="0.01"
+                      required
                     />
                   </td>
+
                   <td>
                     <button
                       type="button"
