@@ -195,32 +195,32 @@ export class AccountVoucherComponent implements OnInit {
     }
   }
 
- getVoucherDetails(voucherId: number) {
-  this.rowCount = 0;
-  this.gridRowDataLedgerDetails = [];
+  getVoucherDetails(voucherId: number) {
+    this.rowCount = 0;
+    this.gridRowDataLedgerDetails = [];
 
-  this.accountVoucherService
-    .getVoucherDetails(this.companyId, voucherId)
-    .subscribe({
-      next: (response: any) => {
-        this.details = response?.details ?? [];
+    this.accountVoucherService
+      .getVoucherDetails(this.companyId, voucherId)
+      .subscribe({
+        next: (response: any) => {
+          this.details = response?.details ?? [];
 
-        this.gridRowDataLedgerDetails = this.details.map((item: any) => ({
-          accountId: item.ledgerId, 
-          ledgerName: item.ledgerName,
-          debit: item.acctType === 2 ? item.amount : 0,
-          credit: item.acctType === 1 ? item.amount : 0,
-          narration: item.shNarration,
-        }));
+          this.gridRowDataLedgerDetails = this.details.map((item: any) => ({
+            accountId: item.ledgerId,
+            ledgerName: item.ledgerName,
+            debit: item.acctType === 2 ? item.amount : 0,
+            credit: item.acctType === 1 ? item.amount : 0,
+            narration: item.shNarration,
+          }));
 
-        this.rowCount = this.gridRowDataLedgerDetails.length;
-      },
-      error: (err) => {
-        this.toastrMessage.showWarning('Failed to load voucher details.');
-        console.error('Error fetching voucher details:', err);
-      },
-    });
-}
+          this.rowCount = this.gridRowDataLedgerDetails.length;
+        },
+        error: (err) => {
+          this.toastrMessage.showWarning('Failed to load voucher details.');
+          console.error('Error fetching voucher details:', err);
+        },
+      });
+  }
 
   loadVoucherTypes() {
     this.accountVoucherService.getVoucherTypes().subscribe({
@@ -402,6 +402,6 @@ export class AccountVoucherComponent implements OnInit {
     this.gridApiDataLedgerDetails = params.api;
   }
   onFilterChanged(params: any) {
-      this.rowCount = params.api?.getDisplayedRowCount();
+    this.rowCount = params.api?.getDisplayedRowCount();
   }
 }
