@@ -53,9 +53,12 @@
             </select>
           </div>
           <div class="col-md-4 mb-2">
-            <label>Voucher Date:</label>
+            <label for="transactionDate" class="text-end required"
+              >Voucher Date:</label
+            >
             <input
               type="date"
+              id="transactionDate"
               name="transactionDate"
               [(ngModel)]="search.transactionDate"
               class="form-control"
@@ -64,11 +67,12 @@
             />
             <div
               *ngIf="transactionDate.invalid && transactionDate.touched"
-              class="invalid-feedback"
+              class="invalid-feedback text-break"
             >
-              Date is required
+              Please enter a valid date.
             </div>
           </div>
+
           <div class="col-md-4 mb-2" *ngIf="showTransactionNumber">
             <label>Voucher No:</label>
             <input
@@ -126,7 +130,7 @@
                   <td>
                     <input
                       type="number"
-                      [(ngModel)]="row.amount"
+                      [(ngModel)]="row.amountDr"
                       name="amountDr{{ i }}"
                       class="form-control"
                       [disabled]="row.crDr !== 'Dr'"
@@ -138,7 +142,7 @@
                   <td>
                     <input
                       type="number"
-                      [(ngModel)]="row.amount"
+                      [(ngModel)]="row.amountCr"
                       name="amountCr{{ i }}"
                       class="form-control"
                       [disabled]="row.crDr !== 'Cr'"

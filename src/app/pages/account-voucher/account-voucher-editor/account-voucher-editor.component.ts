@@ -48,7 +48,7 @@ export class AccountVoucherEditorComponent implements OnInit {
   search = {
     voucherTypeId: undefined as number | undefined,
     voucherSubtypeId: undefined as number | undefined,
-    transactionDate: new Date(),
+    transactionDate: '',
     voucherNumber: undefined as string | undefined,
     remarks: undefined as string | undefined,
   };
@@ -96,11 +96,17 @@ export class AccountVoucherEditorComponent implements OnInit {
                 remarks: '',
               },
             ];
-            this.search.transactionDate = this.todayDate();
+            this.search.transactionDate = new Date()
+              .toISOString()
+              .substring(0, 10);
           });
         });
       }
     });
+  }
+
+  todayDate(): Date {
+    return new Date();
   }
 
   loadLedgers(voucherTypeId: number, callback?: () => void) {
@@ -130,46 +136,52 @@ export class AccountVoucherEditorComponent implements OnInit {
     });
   }
 
- loadVoucherDetails(voucherId: number) {
-  this.accountVoucherService
-    .getVoucherDetails(this.companyId, voucherId)
-    .subscribe({
-      next: (response: any) => {
-        const v = response.voucher;
-        this.search.voucherTypeId = Number(v.voucherTypeId);
-        this.search.transactionDate = v.voucherDate
-          ? v.voucherDate.substring(0, 10)
-          : '';
-        this.search.voucherNumber = v.voucherNo;
-        this.search.remarks = v.narration1;
+  loadVoucherDetails(voucherId: number) {
+    this.accountVoucherService
+      .getVoucherDetails(this.companyId, voucherId)
+      .subscribe({
+        next: (response: any) => {
+          const v = response.voucher;
+          this.search.voucherTypeId = Number(v.voucherTypeId);
+          this.search.transactionDate = v.voucherDate
+            ? v.voucherDate.substring(0, 10)
+            : '';
+          this.search.voucherNumber = v.voucherNo;
+          this.search.remarks = v.narration1;
 
-        this.loadLedgers(this.search.voucherTypeId!, () => {
-          this.loadVoucherSeries(this.search.voucherTypeId!, () => {
-            const foundSeries = this.transactionSubTypes.find(
-              (s: any) =>
-                Number(s.voucherSeriesId) === Number(v.voucherSeriesId)
-            );
-            this.search.voucherSubtypeId = foundSeries
-              ? Number(foundSeries.voucherSeriesId)
-              : this.transactionSubTypes[0]?.voucherSeriesId ?? undefined;
+          this.loadLedgers(this.search.voucherTypeId!, () => {
+            this.loadVoucherSeries(this.search.voucherTypeId!, () => {
+              const foundSeries = this.transactionSubTypes.find(
+                (s: any) =>
+                  Number(s.voucherSeriesId) === Number(v.voucherSeriesId)
+              );
+              this.search.voucherSubtypeId = foundSeries
+                ? Number(foundSeries.voucherSeriesId)
+                : this.transactionSubTypes[0]?.voucherSeriesId ?? undefined;
+              this.accountingTransactionDetails = response.details.map(
+                (txn: any) => {
+                  const match = this.ledgers.find(
+                    (l) => l.ledgerName === txn.ledgerName
+                  );
 
-            this.accountingTransactionDetails = response.details.map(
-              (txn: any) => ({
-                crDr: txn.acctType === 1 ? 'Dr' : 'Cr',
-                accountId: Number(txn.ledgerId),
-                amount: Math.abs(txn.amount),
-                remarks: txn.shNarration,
-                trnTypeId: txn.trnTypeId || 1,
-              })
-            );
+                  return {
+                    crDr: txn.acctType === 1 ? 'Dr' : 'Cr',
+                    accountId: match ? match.ledgerId : null,
+                    amountDr: txn.acctType === 1 ? Math.abs(txn.amount) : null,
+                    amountCr: txn.acctType === 2 ? Math.abs(txn.amount) : null,
+                    remarks: txn.shNarration,
+                    trnTypeId: txn.trnTypeId || 1,
+                  };
+                }
+              );
+            });
           });
-        });
-      },
-      error: () => {
-        this.toastr.showWarning('Failed to load voucher details.');
-      },
-    });
-}
+        },
+        error: () => {
+          this.toastr.showWarning('Failed to load voucher details.');
+        },
+      });
+  }
 
   loadVoucherSeries(voucherTypeId: number, callback?: () => void) {
     this.accountVoucherService
@@ -184,9 +196,9 @@ export class AccountVoucherEditorComponent implements OnInit {
         },
       });
   }
-  todayDate(): Date {
-    return new Date();
-  }
+  // todayDate(): Date {
+  //   return new Date();
+  // }
 
   onChangeType() {
     this.transactionSubTypes = [];
@@ -262,37 +274,44 @@ export class AccountVoucherEditorComponent implements OnInit {
       control?.markAsTouched();
     });
   }
-
   saveAccountVoucher(p0: boolean) {
     // if (!this.form || this.form.invalid) {
     //   this.scrollToFirstInvalidInputControl();
     //   return;
     // }
-
     let debitAmount = 0;
     let creditAmount = 0;
     let details: any[] = [];
     let nonZeroAmountValidationFlag = false;
 
     this.accountingTransactionDetails.forEach((element, idx) => {
-      if (!element.amount || element.amount < 1) {
+      const amount =
+        element.crDr === 'Dr'
+          ? Number(element.amountDr || 0)
+          : Number(element.amountCr || 0);
+
+      if (!amount || amount < 1) {
         nonZeroAmountValidationFlag = true;
       }
+
       if (element.crDr === 'Dr') {
-        debitAmount += Number(element.amount);
+        debitAmount += amount;
       } else if (element.crDr === 'Cr') {
-        creditAmount += Number(element.amount);
+        creditAmount += amount;
       }
+
+      details.push({
+        ledgerNo: idx + 1,
+        ledgerId: Number(element.accountId),
+        amount: amount,
+        acctType: element.crDr === 'Cr' ? 2 : 1,
+        shNarration: element.remarks || '',
+        trnTypeId: element.trnTypeId || 1,
+        ledgerName:
+          this.ledgers.find((l) => l.ledgerId === Number(element.accountId))
+            ?.ledgerName || '',
+      });
     });
-    details = this.accountingTransactionDetails.map((element, idx) => ({
-      ledgerNo: idx + 1,
-      ledgerId: Number(element.accountId),
-      amount: Number(element.amount),
-      acctType: element.crDr === 'Cr' ? 2 : 1,
-      shNarration: element.remarks || '',
-      trnTypeId: element.trnTypeId || 1,
-        ledgerName: this.ledgers.find(l => l.ledgerId === Number(element.accountId))?.ledgerName || ''
-    }));
 
     if (nonZeroAmountValidationFlag) {
       this.toastr.showWarning(
@@ -343,7 +362,7 @@ export class AccountVoucherEditorComponent implements OnInit {
     this.accountVoucherService.saveVoucher(payload).subscribe({
       next: () => {
         this.isLoading = false;
-        this.toastr.showSuccessMessage('Voucher Saved');
+        this.toastr.showSuccessMessage('Account Voucher Saved');
         this.onClose.next(true);
         this.bsModalRef.hide();
       },
@@ -353,6 +372,99 @@ export class AccountVoucherEditorComponent implements OnInit {
       },
     });
   }
+
+  // saveAccountVoucher(p0: boolean) {
+  // if (!this.form || this.form.invalid) {
+  //   this.scrollToFirstInvalidInputControl();
+  //   return;
+  // }
+
+  //   let debitAmount = 0;
+  //   let creditAmount = 0;
+  //   let details: any[] = [];
+  //   let nonZeroAmountValidationFlag = false;
+
+  //   this.accountingTransactionDetails.forEach((element, idx) => {
+  //     if (!element.amount || element.amount < 1) {
+  //       nonZeroAmountValidationFlag = true;
+  //     }
+  //     if (element.crDr === 'Dr') {
+  //       debitAmount += Number(element.amount);
+  //     } else if (element.crDr === 'Cr') {
+  //       creditAmount += Number(element.amount);
+  //     }
+  //   });
+  //   details = this.accountingTransactionDetails.map((element, idx) => ({
+  //     ledgerNo: idx + 1,
+  //     ledgerId: Number(element.accountId),
+  //     amount: Number(element.amount),
+  //     acctType: element.crDr === 'Cr' ? 2 : 1,
+  //     shNarration: element.remarks || '',
+  //     trnTypeId: element.trnTypeId || 1,
+  //     ledgerName:
+  //       this.ledgers.find((l) => l.ledgerId === Number(element.accountId))
+  //         ?.ledgerName || '',
+  //   }));
+
+  //   if (nonZeroAmountValidationFlag) {
+  //     this.toastr.showWarning(
+  //       'The amount should be greater than zero in all accounting transaction items.'
+  //     );
+  //     return;
+  //   } else if (debitAmount !== creditAmount) {
+  //     this.toastr.showWarning(
+  //       'Debits and credits should always be equal to each other.'
+  //     );
+  //     return;
+  //   }
+
+  //   this.isLoading = true;
+
+  //   const payload = {
+  //     companyId: this.companyId,
+  //     voucherId: this.formState === 'EDIT' ? this.editVoucherId : 0,
+  //     Voucher: {
+  //       seriesId: Number(this.search.voucherSubtypeId),
+  //       voucherNo: this.search.voucherNumber,
+  //       voucherDate: moment(this.search.transactionDate).format(
+  //         'YYYY-MM-DDT00:00:00'
+  //       ),
+  //       voucherTypeId: Number(this.search.voucherTypeId),
+  //       posted: false,
+  //       deleted: false,
+  //       narration1: this.search.remarks || '',
+  //       narration2: '',
+  //       salesmanId: null,
+  //       auditTypeId: null,
+  //       newUserId: null,
+  //       newDate: moment().format('YYYY-MM-DDTHH:mm:ss'),
+  //       editUserId: null,
+  //       editDate: null,
+  //       brokerId: null,
+  //       voucherNoNum: null,
+  //       deleteUserId: null,
+  //       deleteDate: null,
+  //       newAmount: debitAmount,
+  //       oldAmount: 0,
+  //       gstNatureId: null,
+  //       vchecked: false,
+  //     },
+  //     details: details,
+  //   };
+
+  //   this.accountVoucherService.saveVoucher(payload).subscribe({
+  //     next: () => {
+  //       this.isLoading = false;
+  //       this.toastr.showSuccessMessage('Voucher Saved');
+  //       this.onClose.next(true);
+  //       this.bsModalRef.hide();
+  //     },
+  //     error: (error) => {
+  //       this.isLoading = false;
+  //       this.errorHandler.errors(error);
+  //     },
+  //   });
+  // }
 
   cancel() {
     if (this.isLoading) return;
