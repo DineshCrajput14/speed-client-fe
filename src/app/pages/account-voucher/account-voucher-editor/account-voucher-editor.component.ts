@@ -101,6 +101,17 @@ export class AccountVoucherEditorComponent implements OnInit {
       }
     });
   }
+getTotalDr(): number {
+  return this.accountingTransactionDetails
+    .filter(row => row.crDr === 'Dr')
+    .reduce((sum, row) => sum + (Number(row.amountDr) || 0), 0);
+}
+
+getTotalCr(): number {
+  return this.accountingTransactionDetails
+    .filter(row => row.crDr === 'Cr')
+    .reduce((sum, row) => sum + (Number(row.amountCr) || 0), 0);
+}
 
   todayDate(): Date {
     return new Date();
