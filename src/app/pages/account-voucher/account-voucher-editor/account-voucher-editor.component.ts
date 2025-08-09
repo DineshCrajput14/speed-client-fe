@@ -88,10 +88,7 @@ export class AccountVoucherEditorComponent implements OnInit {
             this.accountingTransactionDetails = [
               {
                 crDr: 'Dr',
-                accountId:
-                  this.ledgers.length > 0
-                    ? this.ledgers[0].ledgerId
-                    : undefined,
+                 accountId: null,
                 amount: undefined,
                 remarks: '',
               },
@@ -196,10 +193,6 @@ export class AccountVoucherEditorComponent implements OnInit {
         },
       });
   }
-  // todayDate(): Date {
-  //   return new Date();
-  // }
-
   onChangeType() {
     this.transactionSubTypes = [];
     this.search.voucherSubtypeId = undefined;
