@@ -13,6 +13,7 @@ import { AccountVoucherEditorComponent } from './account-voucher-editor/account-
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { DeleteModalComponent } from '../common/delete-modal/delete-modal.component';
 import { ErrorHandlingService } from '../../utils/services/error-handling.service';
+import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 
 @Component({
   selector: 'app-account-voucher',
@@ -23,6 +24,7 @@ import { ErrorHandlingService } from '../../utils/services/error-handling.servic
     NoRecordFoundImageComponent,
     AppIsLoadingComponent,
     AgGridModule,
+    BsDatepickerModule,
     ToastrModule,
   ],
   standalone: true,
@@ -31,7 +33,10 @@ export class AccountVoucherComponent implements OnInit {
   gridApiAccountingTransactions: any;
   gridApiDataLedgerDetails: any;
   voucherSeries: any[] = [];
-  gridRowDataAccountingTransactions = [];
+  gridRowDataAccountingTransactions: {
+    voucherId?: number;
+    [key: string]: any;
+  }[] = [];
   gridRowDataLedgerDetails: any[] = [];
   voucherSeriesList: any[] = [];
   rowCount: number = 0;
@@ -160,7 +165,7 @@ export class AccountVoucherComponent implements OnInit {
   ngOnInit() {
     this.search.fromDate = this.today;
     this.search.toDate = this.today;
-   this.loadVoucherTypes();
+    this.loadVoucherTypes();
   }
 
   getVoucherTypes() {
@@ -201,6 +206,7 @@ export class AccountVoucherComponent implements OnInit {
           this.details = response?.details ?? [];
 
           this.gridRowDataLedgerDetails = this.details.map((item: any) => ({
+            accountId: item.ledgerId,
             ledgerName: item.ledgerName,
             debit: item.acctType === 2 ? item.amount : 0,
             credit: item.acctType === 1 ? item.amount : 0,
@@ -215,69 +221,44 @@ export class AccountVoucherComponent implements OnInit {
         },
       });
   }
- loadVoucherTypes() {
-  this.accountVoucherService.getVoucherTypes().subscribe({
-    next: (result) => {
-      if (result?.voucherType?.length) {
-        this.voucherTypes = result.voucherType;
-        this.search.voucherTypeId = this.voucherTypes[0].VoucherTypeId;
-        if (typeof this.search.voucherTypeId === 'number') {
-          this.loadVoucherSeries(this.search.voucherTypeId);
-        }
-      }
-    },
-    error: () => {
-      this.toastrMessage.showWarning('Failed to fetch voucher types.');
-    },
-  });
-}
 
-loadVoucherSeries(voucherTypeId: number) {
-  if (typeof voucherTypeId !== 'number') return;
-  this.voucherSeriesList = [];
-  this.search.voucherSeriesId = undefined;
-
-  this.accountVoucherService
-    .getVoucherloadSeries(this.companyId, voucherTypeId)
-    .subscribe({
-      next: (res: any) => {
-        console.log('Voucher Series API Response:', res); 
-        this.voucherSeriesList = res.series || [];
-        if (this.voucherSeriesList.length >= 1) {
-          this.search.voucherSeriesId = this.voucherSeriesList[0].voucherSeriesId;
+  loadVoucherTypes() {
+    this.accountVoucherService.getVoucherTypes().subscribe({
+      next: (result) => {
+        if (result?.voucherType?.length) {
+          this.voucherTypes = result.voucherType;
+          this.search.voucherTypeId = this.voucherTypes[0].VoucherTypeId;
+          if (typeof this.search.voucherTypeId === 'number') {
+            this.loadVoucherSeries(this.search.voucherTypeId);
+          }
         }
       },
       error: () => {
-        this.toastrMessage.showWarning('Failed to fetch voucher series.');
+        this.toastrMessage.showWarning('Failed to fetch voucher types.');
       },
     });
-}
-  // onVoucherTypeChange(voucherTypeId: any) {
-  //   const parsedId = Number(voucherTypeId);
-  //   if (!parsedId || isNaN(parsedId)) return;
+  }
 
-  //   this.voucherSeriesList = [];
-  //   this.search.voucherSeriesId = undefined;
+  loadVoucherSeries(voucherTypeId: number) {
+    if (typeof voucherTypeId !== 'number') return;
+    this.voucherSeriesList = [];
+    this.search.voucherSeriesId = undefined;
 
-  //   this.accountVoucherService
-  //     .getVoucherSeries(this.companyId, parsedId)
-  //     .subscribe({
-  //       next: (result) => {
-  //         if (result?.voucherSeries?.length) {
-  //           this.voucherSeriesList = result.voucherSeries;
-  //           if (result.voucherSeries.length === 1) {
-  //             this.search.voucherSeriesId =
-  //               result.voucherSeries[0].voucherSeriesId;
-  //           }
-  //         }
-  //         this.getAllVouchers();
-  //       },
-  //       error: () => {
-  //         this.toastrMessage.showWarning('Failed to fetch voucher series.');
-  //       },
-  //     });
-  // }
-
+    this.accountVoucherService
+      .getVoucherloadSeries(this.companyId, voucherTypeId)
+      .subscribe({
+        next: (res: any) => {
+          this.voucherSeriesList = res.series || [];
+          if (this.voucherSeriesList.length >= 1) {
+            this.search.voucherSeriesId =
+              this.voucherSeriesList[0].voucherSeriesId;
+          }
+        },
+        error: () => {
+          this.toastrMessage.showWarning('Failed to fetch voucher series.');
+        },
+      });
+  }
   getAllVouchers() {
     if (!this.search.fromDate || !this.search.toDate) {
       this.toastrMessage.showWarning('Please select valid dates.');
@@ -315,10 +296,18 @@ loadVoucherSeries(voucherTypeId: number) {
               voucherTypeId: v.voucherTypeId || v.VoucherTypeId,
             })
           );
-          this.rowCount = result.Vouchers.length;
+          this.rowCountAccountingTransactions = result.Vouchers.length;
           this.isGetAllVouchersCallComplete = true;
+
+          const firstVoucher = this.gridRowDataAccountingTransactions[0];
+          if (firstVoucher?.voucherId) {
+            this.getVoucherDetails(firstVoucher.voucherId);
+          } else {
+            this.gridRowDataLedgerDetails = [];
+          }
         } else {
           this.isGetAllVouchersCallComplete = false;
+          this.gridRowDataLedgerDetails = [];
           this.toastrMessage.showWarning('No records found');
         }
         this.isLoading = false;

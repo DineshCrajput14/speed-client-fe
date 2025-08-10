@@ -1,6 +1,5 @@
 <div class="modal-content">
-  <!-- <form #f="ngForm" novalidate (ngSubmit)="save()"> -->
-      <form #f="ngForm" (ngSubmit)="f.valid && save()">
+  <form #f="ngForm" (ngSubmit)="f.valid && save()">
     <div class="modal-header">
       <h5 class="modal-title">
         <i class="fa fa-file-invoice"></i>
@@ -53,9 +52,12 @@
             </select>
           </div>
           <div class="col-md-4 mb-2">
-            <label>Voucher Date:</label>
+            <label for="transactionDate" class="text-end required"
+              >Voucher Date:</label
+            >
             <input
               type="date"
+              id="transactionDate"
               name="transactionDate"
               [(ngModel)]="search.transactionDate"
               class="form-control"
@@ -64,11 +66,12 @@
             />
             <div
               *ngIf="transactionDate.invalid && transactionDate.touched"
-              class="invalid-feedback"
+              class="invalid-feedback text-break"
             >
-              Date is required
+              Please enter a valid date.
             </div>
           </div>
+
           <div class="col-md-4 mb-2" *ngIf="showTransactionNumber">
             <label>Voucher No:</label>
             <input
@@ -118,33 +121,40 @@
                       class="form-select"
                       required
                     >
-                      <option *ngFor="let l of ledgers" [value]="l.ledgerId">
-                        {{ l.displayName }}
+                      <option
+                        [ngValue]="null"
+                        disabled
+                        [selected]="!row.accountId"
+                      >
+                        Select account name
+                      </option>
+                      <option *ngFor="let l of ledgers" [ngValue]="l.ledgerId">
+                        {{ l.ledgerName }}
                       </option>
                     </select>
                   </td>
                   <td>
                     <input
-                      *ngIf="row.crDr === 'Dr'"
                       type="number"
-                      [(ngModel)]="row.amount"
+                      [(ngModel)]="row.amountDr"
                       name="amountDr{{ i }}"
                       class="form-control"
-                      required
+                      [disabled]="row.crDr !== 'Dr'"
                       min="0.01"
                       step="0.01"
+                      required
                     />
                   </td>
                   <td>
                     <input
-                      *ngIf="row.crDr === 'Cr'"
                       type="number"
-                      [(ngModel)]="row.amount"
+                      [(ngModel)]="row.amountCr"
                       name="amountCr{{ i }}"
                       class="form-control"
-                      required
+                      [disabled]="row.crDr !== 'Cr'"
                       min="0.01"
                       step="0.01"
+                      required
                     />
                   </td>
                   <td>
@@ -167,6 +177,18 @@
                   </td>
                 </tr>
               </tbody>
+              <tfoot class="table-light">
+                <tr>
+                  <td colspan="2" class="text-end fw-bold">Total:</td>
+                  <td class="fw-bold">
+                    {{ getTotalDr() | number : "1.2-2" }}
+                  </td>
+                  <td class="fw-bold">
+                    {{ getTotalCr() | number : "1.2-2" }}
+                  </td>
+                  <td></td>
+                </tr>
+              </tfoot>
             </table>
           </div>
         </div>

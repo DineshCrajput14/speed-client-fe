@@ -59,7 +59,13 @@ import { Component, Input, OnInit } from '@angular/core';
         font-size: large;
       }
       img {
-        height: 32vh;
+        height: 35vh;
+      }
+      .title-text {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: #374151;
+        margin-bottom: 0.5rem;
       }
     `,
   ],

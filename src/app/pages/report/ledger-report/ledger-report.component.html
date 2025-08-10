@@ -1,0 +1,105 @@
+<div class="page-header d-print-none mt-3">
+  <div class="container-fluid px-0 pb-2">
+    <div class="row g-0 align-items-center">
+      <div class="col-12">
+        <h2 class="page-title text-start mb-0">Ledger Report</h2>
+      </div>
+    </div>
+  </div>
+</div>
+<section class="content">
+  <div class="container-fluid p-0">
+    <form (ngSubmit)="getLedgerReport()" class="mb-3">
+      <div class="row g-2 align-items-end">
+        <div class="col-sm-6 col-md-3">
+          <label class="form-label required">Ledger Name :</label>
+          <select
+            class="form-select"
+            [(ngModel)]="ledgerId"
+            name="ledgerId"
+            required
+          >
+            <option [ngValue]="null" disabled selected>Select Ledger</option>
+            <!-- <option *ngFor="let ledger of ledgers" [value]="ledger.ledgerId">
+              {{ ledger.ledgerName }}
+            </option> -->
+            <option *ngFor="let vt of voucherTypes" [value]="vt.VoucherTypeId">
+              {{ vt.voucherName }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+          <label class="form-label required">From:</label>
+          <input
+            type="date"
+            [(ngModel)]="fromDt"
+            name="fromDt"
+            class="form-control"
+            required
+          />
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+          <label class="form-label required">To:</label>
+          <input
+            type="date"
+            [(ngModel)]="toDt"
+            name="toDt"
+            class="form-control"
+            required
+          />
+        </div>
+
+        <div class="col-sm-6 col-md-3 d-flex gap-2">
+          <button
+            class="btn btn-primary w-100"
+            type="submit"
+            [disabled]="isLoading"
+          >
+            <i
+              *ngIf="isLoading"
+              class="spinner-border spinner-border-sm me-1"
+            ></i>
+            <i *ngIf="!isLoading" class="fas fa-search me-1"></i> Search
+          </button>
+          <button
+            type="button"
+            class="btn btn-success w-100"
+            (click)="onExport()"
+            [disabled]="!rowData.length"
+          >
+            <i class="fas fa-file-csv me-1"></i> Export
+          </button>
+        </div>
+      </div>
+    </form>
+    <div class="row" *ngIf="isLoading">
+      <app-is-loading></app-is-loading>
+    </div>
+    <div class="row" *ngIf="!isLoading && !rowData.length">
+      <div class="col-12 text-center">
+        <app-no-record-found-image
+          [masterName]="'Ledger Report'"
+          [isImportFunctional]="false"
+        ></app-no-record-found-image>
+      </div>
+    </div>
+    <div class="row" *ngIf="!isLoading && rowData.length">
+      <div class="col-12">
+        <ag-grid-angular
+          style="width: 100%; height: 60vh"
+          class="ag-theme-alpine"
+          [rowData]="rowData"
+          [columnDefs]="columnDefs"
+          [pagination]="true"
+          [defaultColDef]="defaultColDef"
+          (gridReady)="onGridReady($event)"
+          (filterChanged)="onFilterChanged($event)"
+        >
+        </ag-grid-angular>
+        <div class="mt-2 fw-bold">Total records: {{ rowCount }}</div>
+      </div>
+    </div>
+  </div>
+</section>

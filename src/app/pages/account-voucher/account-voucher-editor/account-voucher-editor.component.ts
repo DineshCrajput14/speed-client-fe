@@ -48,7 +48,7 @@ export class AccountVoucherEditorComponent implements OnInit {
   search = {
     voucherTypeId: undefined as number | undefined,
     voucherSubtypeId: undefined as number | undefined,
-    transactionDate: new Date(),
+    transactionDate: '',
     voucherNumber: undefined as string | undefined,
     remarks: undefined as string | undefined,
   };
@@ -61,127 +61,172 @@ export class AccountVoucherEditorComponent implements OnInit {
     private el: ElementRef
   ) {}
 
- ngOnInit() {
-  if (this.formState === 'EDIT' && this.editVoucherId !== null) {
-    this.initEditMode();
-  } else {
-    this.initNewMode();
+  ngOnInit() {
+    if (this.formState === 'EDIT' && this.editVoucherId !== null) {
+      this.initEditMode();
+    } else {
+      this.initNewMode();
+    }
   }
-}
 
-initEditMode() {
-  this.loadVoucherTypes(() => {
-    this.loadVoucherDetails(this.editVoucherId!);
-  });
-}
+  initEditMode() {
+    this.loadVoucherTypes(() => {
+      this.loadVoucherDetails(this.editVoucherId!);
+    });
+  }
 
-initNewMode() {
-  this.loadVoucherTypes(() => {
-    if (this.transactionTypes.length > 0) {
-      this.search.voucherTypeId = this.transactionTypes[0].VoucherTypeId;
-      this.loadVoucherSeries(this.search.voucherTypeId!, () => {
-        if (this.transactionSubTypes.length > 0) {
-          this.search.voucherSubtypeId = this.transactionSubTypes[0].voucherSeriesId;
-        }
-        this.loadLedgers(this.search.voucherTypeId!);
-        this.newAccountingTransactionRow();
-        this.search.transactionDate = this.todayDate();
-      });
-    }
-  });
-}
-
-loadVoucherTypes(callback?: () => void) {
-  this.accountVoucherService.getVoucherTypes(this.companyId).subscribe({
-    next: (res: any) => {
-      console.log('Voucher Types:', res.voucherType);
-      this.transactionTypes = res.voucherType || [];
-      if (callback) callback();
-    },
-    error: () => {
-      this.toastr.showWarning('Failed to load voucher types.');
-    }
-  });
-}
-
-loadVoucherDetails(voucherId: number) {
-  this.accountVoucherService.getVoucherDetails(this.companyId, voucherId).subscribe({
-    next: (response: any) => {
-      const v = response.voucher;
-      this.search.voucherTypeId = Number(v.voucherTypeId);
-      this.search.transactionDate = v.voucherDate ? v.voucherDate.substring(0, 10) : '';
-      this.search.voucherNumber = v.voucherNo;
-      this.search.remarks = v.narration1;
-      this.loadVoucherSeries(this.search.voucherTypeId!, () => {
-        const foundSeries = this.transactionSubTypes.find(
-          (s: any) => Number(s.voucherSeriesId) === Number(v.voucherSeriesId)
-        );
-        this.search.voucherSubtypeId = foundSeries
-          ? Number(foundSeries.voucherSeriesId)
-          : (this.transactionSubTypes[0]?.voucherSeriesId ?? undefined);
-        this.loadLedgers(this.search.voucherTypeId!);
-        this.accountingTransactionDetails = response.details.map((txn: any) => ({
-          crDr: txn.acctType === 1 ? 'Dr' : 'Cr',
-          accountId: txn.ledgerID,
-          amount: Math.abs(txn.amount),
-          remarks: txn.shNarration,
-          trnTypeId: txn.trnTypeId || 1
-        }));
-      });
-    },
-    error: () => {
-      this.toastr.showWarning('Failed to load voucher details.');
-    }
-  });
-}
-
-loadVoucherSeries(voucherTypeId: number, callback?: () => void) {
-  this.accountVoucherService.getVoucherloadSeries(this.companyId, voucherTypeId).subscribe({
-    next: (seriesRes: any) => {
-      this.transactionSubTypes = seriesRes.series || [];
-      if (callback) callback();
-    },
-    error: () => {
-      this.toastr.showWarning('Failed to fetch voucher series.');
-    }
-  });
-}
-
-loadLedgers(voucherTypeId: number) {
-  this.accountVoucherService.loadLedgers(this.companyId, voucherTypeId, 2)
-    .subscribe({
-      next: (res: any) => {
-        this.ledgers = res || [];
-      },
-      error: () => {
-        this.toastr.showWarning('Failed to load ledgers.');
+  initNewMode() {
+    this.loadVoucherTypes(() => {
+      if (this.transactionTypes.length > 0) {
+        this.search.voucherTypeId = this.transactionTypes[0].VoucherTypeId;
+        this.loadVoucherSeries(this.search.voucherTypeId!, () => {
+          if (this.transactionSubTypes.length > 0) {
+            this.search.voucherSubtypeId =
+              this.transactionSubTypes[0].voucherSeriesId;
+          }
+          this.loadLedgers(this.search.voucherTypeId!, () => {
+            this.accountingTransactionDetails = [
+              {
+                crDr: 'Dr',
+                accountId: null,
+                amount: undefined,
+                remarks: '',
+              },
+            ];
+            this.search.transactionDate = new Date()
+              .toISOString()
+              .substring(0, 10);
+          });
+        });
       }
     });
-}
+  }
+  getTotalDr(): number {
+    return this.accountingTransactionDetails
+      .filter((row) => row.crDr === 'Dr')
+      .reduce((sum, row) => sum + (Number(row.amountDr) || 0), 0);
+  }
+
+  getTotalCr(): number {
+    return this.accountingTransactionDetails
+      .filter((row) => row.crDr === 'Cr')
+      .reduce((sum, row) => sum + (Number(row.amountCr) || 0), 0);
+  }
 
   todayDate(): Date {
     return new Date();
   }
 
-onChangeType() {
-  this.transactionSubTypes = [];
-  this.search.voucherSubtypeId = undefined;
-  if (this.search.voucherTypeId) {
-    this.accountVoucherService.getVoucherloadSeries(this.companyId, this.search.voucherTypeId)
+  loadLedgers(voucherTypeId: number, callback?: () => void) {
+    this.accountVoucherService
+      .loadLedgers(this.companyId, voucherTypeId, 2)
       .subscribe({
         next: (res: any) => {
-          this.transactionSubTypes = res.series || [];
-          if (this.transactionSubTypes.length > 0) {
-            this.search.voucherSubtypeId = this.transactionSubTypes[0].voucherSeriesId;
-          }
+          this.ledgers = res || [];
+          if (callback) callback();
+        },
+        error: () => {
+          this.toastr.showWarning('Failed to load ledgers.');
+        },
+      });
+  }
+
+  loadVoucherTypes(callback?: () => void) {
+    this.accountVoucherService.getVoucherTypes(this.companyId).subscribe({
+      next: (res: any) => {
+        console.log('Voucher Types:', res.voucherType);
+        this.transactionTypes = res.voucherType || [];
+        if (callback) callback();
+      },
+      error: () => {
+        this.toastr.showWarning('Failed to load voucher types.');
+      },
+    });
+  }
+
+  loadVoucherDetails(voucherId: number) {
+    this.accountVoucherService
+      .getVoucherDetails(this.companyId, voucherId)
+      .subscribe({
+        next: (response: any) => {
+          const v = response.voucher;
+          this.search.voucherTypeId = Number(v.voucherTypeId);
+          this.search.transactionDate = v.voucherDate
+            ? v.voucherDate.substring(0, 10)
+            : '';
+          this.search.voucherNumber = v.voucherNo;
+          this.search.remarks = v.narration1;
+
+          this.loadLedgers(this.search.voucherTypeId!, () => {
+            this.loadVoucherSeries(this.search.voucherTypeId!, () => {
+              const foundSeries = this.transactionSubTypes.find(
+                (s: any) =>
+                  Number(s.voucherSeriesId) === Number(v.voucherSeriesId)
+              );
+              this.search.voucherSubtypeId = foundSeries
+                ? Number(foundSeries.voucherSeriesId)
+                : this.transactionSubTypes[0]?.voucherSeriesId ?? undefined;
+              this.accountingTransactionDetails = response.details.map(
+                (txn: any) => {
+                  const match = this.ledgers.find(
+                    (l) => l.ledgerName === txn.ledgerName
+                  );
+
+                  return {
+                    crDr: txn.acctType === 1 ? 'Dr' : 'Cr',
+                    accountId: match ? match.ledgerId : null,
+                    amountDr: txn.acctType === 1 ? Math.abs(txn.amount) : null,
+                    amountCr: txn.acctType === 2 ? Math.abs(txn.amount) : null,
+                    remarks: txn.shNarration,
+                    trnTypeId: txn.trnTypeId || 1,
+                  };
+                }
+              );
+            });
+          });
+        },
+        error: () => {
+          this.toastr.showWarning('Failed to load voucher details.');
+        },
+      });
+  }
+
+  loadVoucherSeries(voucherTypeId: number, callback?: () => void) {
+    this.accountVoucherService
+      .getVoucherloadSeries(this.companyId, voucherTypeId)
+      .subscribe({
+        next: (seriesRes: any) => {
+          this.transactionSubTypes = seriesRes.series || [];
+          if (callback) callback();
         },
         error: () => {
           this.toastr.showWarning('Failed to fetch voucher series.');
-        }
+        },
       });
-    this.loadLedgers(this.search.voucherTypeId);
   }
-}
+
+  onChangeType() {
+    this.transactionSubTypes = [];
+    this.search.voucherSubtypeId = undefined;
+    if (this.search.voucherTypeId) {
+      this.accountVoucherService
+        .getVoucherloadSeries(this.companyId, this.search.voucherTypeId)
+        .subscribe({
+          next: (res: any) => {
+            this.transactionSubTypes = res.series || [];
+            if (this.transactionSubTypes.length > 0) {
+              this.search.voucherSubtypeId =
+                this.transactionSubTypes[0].voucherSeriesId;
+            }
+          },
+          error: () => {
+            this.toastr.showWarning('Failed to fetch voucher series.');
+          },
+        });
+      this.loadLedgers(this.search.voucherTypeId);
+    }
+  }
+
   onChangeSubtype() {
     this.showTransactionNumber = false;
     this.search.voucherNumber = undefined;
@@ -193,7 +238,9 @@ onChangeType() {
             if (result && result.voucherSeries?.length) {
               this.showTransactionNumber = true;
             } else {
-              this.toastr.showWarning('No voucher series found for the selected type.');
+              this.toastr.showWarning(
+                'No voucher series found for the selected type.'
+              );
             }
           },
           error: (error) => {
@@ -205,10 +252,11 @@ onChangeType() {
 
   newAccountingTransactionRow() {
     this.accountingTransactionDetails.push({
-      crDr: 'Dr',
-      accountId: undefined,
-      amount: undefined,
+      crDr: this.crDrList[0],
+      accountId: this.ledgers?.length ? this.ledgers[0].ledgerId : null,
+      amount: null,
       remarks: '',
+      trnTypeId: 1,
     });
   }
 
@@ -234,53 +282,67 @@ onChangeType() {
   }
 
   saveAccountVoucher(p0: boolean) {
-    // if (!this.form || this.form.invalid) {
-    //   this.scrollToFirstInvalidInputControl();
-    //   return;
-    // }
-
+    if (!this.form || this.form.invalid) {
+      this.scrollToFirstInvalidInputControl();
+      return;
+    }
     let debitAmount = 0;
     let creditAmount = 0;
     let details: any[] = [];
     let nonZeroAmountValidationFlag = false;
 
     this.accountingTransactionDetails.forEach((element, idx) => {
-      if (!element.amount || element.amount < 1) {
+      const amount =
+        element.crDr === 'Dr'
+          ? Number(element.amountDr || 0)
+          : Number(element.amountCr || 0);
+
+      if (!amount || amount < 1) {
         nonZeroAmountValidationFlag = true;
       }
+
       if (element.crDr === 'Dr') {
-        debitAmount += Number(element.amount);
+        debitAmount += amount;
       } else if (element.crDr === 'Cr') {
-        creditAmount += Number(element.amount);
+        creditAmount += amount;
       }
+
       details.push({
         ledgerNo: idx + 1,
-        ledgerID: element.accountId,
-        amount: Number(element.amount),
+        ledgerId: Number(element.accountId),
+        amount: amount,
         acctType: element.crDr === 'Cr' ? 2 : 1,
         shNarration: element.remarks || '',
-        trnTypeId: element.trnTypeId || 1
+        trnTypeId: element.trnTypeId || 1,
+        ledgerName:
+          this.ledgers.find((l) => l.ledgerId === Number(element.accountId))
+            ?.ledgerName || '',
       });
     });
 
     if (nonZeroAmountValidationFlag) {
-      this.toastr.showWarning('The amount should be greater than zero in all accounting transaction items.');
+      this.toastr.showWarning(
+        'The amount should be greater than zero in all accounting transaction items.'
+      );
       return;
     } else if (debitAmount !== creditAmount) {
-      this.toastr.showWarning('Debits and credits should always be equal to each other.');
+      this.toastr.showWarning(
+        'Debits and credits should always be equal to each other.'
+      );
       return;
     }
 
     this.isLoading = true;
-
     const payload = {
       companyId: this.companyId,
-      voucherId: this.editVoucherId || 0,
+      voucherId: this.formState === 'EDIT' ? this.editVoucherId : 0,
       Voucher: {
-        seriesId: this.search.voucherSubtypeId,
+        seriesId: Number(this.search.voucherSubtypeId),
         voucherNo: this.search.voucherNumber,
-        voucherDate: moment(this.search.transactionDate).format('YYYY-MM-DDT00:00:00'),
-        voucherTypeId: this.search.voucherTypeId,
+        voucherDate: moment(this.search.transactionDate).format(
+          'YYYY-MM-DDT00:00:00'
+        ),
+        voucherTypeId: Number(this.search.voucherTypeId),
         posted: false,
         deleted: false,
         narration1: this.search.remarks || '',
@@ -298,15 +360,15 @@ onChangeType() {
         newAmount: debitAmount,
         oldAmount: 0,
         gstNatureId: null,
-        vchecked: false
+        vchecked: false,
       },
-      details: details
+      details: details,
     };
 
     this.accountVoucherService.saveVoucher(payload).subscribe({
       next: () => {
         this.isLoading = false;
-        this.toastr.showSuccessMessage('Voucher Saved');
+        this.toastr.showSuccessMessage('Account Voucher Saved');
         this.onClose.next(true);
         this.bsModalRef.hide();
       },
