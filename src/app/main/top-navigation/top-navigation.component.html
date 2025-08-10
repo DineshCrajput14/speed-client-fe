@@ -5,23 +5,10 @@
       <div class="container-xl">
         <ul class="navbar-nav">
           <li class="nav-item">
-            <a
-              class="nav-link d-flex align-items-center"
-              [routerLink]="['/students']"
-            >
+            <a class="nav-link d-flex align-items-center" [routerLink]="['/students']">
               <span class="nav-link-icon d-md-none d-lg-inline-block me-2">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="icon"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  stroke-width="2"
-                  stroke="#333"
-                  fill="none"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24"
+                  stroke-width="2" stroke="#333" fill="none" stroke-linecap="round" stroke-linejoin="round">
                   <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
                   <path d="M5 12l-2 0l9 -9l9 9l-2 0"></path>
                   <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"></path>
@@ -33,36 +20,16 @@
           </li>
 
           <li class="nav-item dropdown">
-            <a
-              class="nav-link dropdown-toggle"
-              data-bs-toggle="dropdown"
-              data-bs-auto-close="outside"
-              role="button"
-              aria-expanded="false"
-            >
+            <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button"
+              aria-expanded="false">
               <span class="nav-link-icon d-md-none d-lg-inline-block">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="icon icon-tabler icon-tabler-sitemap"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  stroke-width="2"
-                  stroke="currentColor"
-                  fill="none"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-sitemap" width="24"
+                  height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
+                  stroke-linecap="round" stroke-linejoin="round">
                   <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                  <path
-                    d="M3 15m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z"
-                  ></path>
-                  <path
-                    d="M15 15m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z"
-                  ></path>
-                  <path
-                    d="M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z"
-                  ></path>
+                  <path d="M3 15m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z"></path>
+                  <path d="M15 15m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z"></path>
+                  <path d="M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z"></path>
                   <path d="M6 15v-1a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v1"></path>
                   <path d="M12 9l0 3"></path>
                 </svg>
@@ -72,19 +39,11 @@
             <div class="dropdown-menu">
               <div class="dropdown-menu-columns">
                 <div class="dropdown-menu-column">
-                  <a
-                    class="dropdown-item"
-                    [routerLink]="['/city']"
-                    routerLinkActive="active"
-                  >
+                  <a class="dropdown-item" [routerLink]="['/city']" routerLinkActive="active">
                     <i class="nav-icon fas fa-city mx-2"></i> City
                   </a>
 
-                  <a
-                    class="dropdown-item"
-                    [routerLink]="['/casts']"
-                    routerLinkActive="active"
-                  >
+                  <a class="dropdown-item" [routerLink]="['/casts']" routerLinkActive="active">
                     <i class="nav-icon fas fa-users mx-2"></i> Cast
                   </a>
                   <div class="dropdown-submenu">
@@ -92,19 +51,11 @@
                       <i class="nav-icon fas fa-users mx-2"></i> Accounts
                     </a>
                     <div class="dropdown-menu">
-                      <a
-                        class="dropdown-item"
-                        [routerLink]="['/ledger-groups']"
-                        routerLinkActive="active"
-                      >
+                      <a class="dropdown-item" [routerLink]="['/ledger-groups']" routerLinkActive="active">
                         <i class="nav-icon fas fa-layer-group mx-2"></i> Ledger
                         Groups
                       </a>
-                      <a
-                        class="dropdown-item"
-                        [routerLink]="['/ledgers']"
-                        routerLinkActive="active"
-                      >
+                      <a class="dropdown-item" [routerLink]="['/ledgers']" routerLinkActive="active">
                         <i class="nav-icon fas fa-book mx-2"></i> Ledgers
                       </a>
                     </div>
@@ -115,26 +66,11 @@
           </li>
 
           <li class="nav-item dropdown">
-            <a
-              class="nav-link dropdown-toggle"
-              data-bs-toggle="dropdown"
-              data-bs-auto-close="outside"
-              role="button"
-              aria-expanded="false"
-            >
+            <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button"
+              aria-expanded="false">
               <span class="nav-link-icon d-md-none d-lg-inline-block">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="icon"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  stroke-width="2"
-                  stroke="currentColor"
-                  fill="none"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24"
+                  stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
                   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                   <rect x="3" y="5" width="18" height="14" rx="3" />
                   <line x1="3" y1="10" x2="21" y2="10" />
@@ -147,11 +83,7 @@
             <div class="dropdown-menu" #hrTransactions>
               <div class="dropdown-menu-columns">
                 <div class="dropdown-menu-column">
-                  <a
-                    class="dropdown-item"
-                    [routerLink]="['/account-voucher']"
-                    routerLinkActive="active"
-                  >
+                  <a class="dropdown-item" [routerLink]="['/account-voucher']" routerLinkActive="active">
                     <i class="nav-icon fas fa-file-invoice mx-2"></i>
                     Account voucher
                   </a>
@@ -161,32 +93,14 @@
           </li>
 
           <li class="nav-item dropdown">
-            <a
-              class="nav-link dropdown-toggle"
-              [routerLink]="['/SalesReport']"
-              data-bs-toggle="dropdown"
-              data-bs-auto-close="outside"
-              role="button"
-              aria-expanded="false"
-            >
+            <a class="nav-link dropdown-toggle" [routerLink]="['/SalesReport']" data-bs-toggle="dropdown"
+              data-bs-auto-close="outside" role="button" aria-expanded="false">
               <span class="nav-link-icon d-md-none d-lg-inline-block">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  class="icon"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  stroke-width="2"
-                  stroke="currentColor"
-                  fill="none"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24"
+                  stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
                   <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
                   <path d="M9 11l3 3l8 -8"></path>
-                  <path
-                    d="M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9"
-                  ></path>
+                  <path d="M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9"></path>
                 </svg>
               </span>
               <span class="nav-link-title ms-2">Reports </span>
@@ -194,30 +108,18 @@
             <div class="dropdown-menu">
               <div class="dropdown-menu-columns">
                 <div class="dropdown-menu-column">
-                  <a
-                    class="dropdown-item"
-                    [routerLink]="['/individual-store-report']"
-                    routerLinkActive="active"
-                  >
+                  <a class="dropdown-item" [routerLink]="['/app-ledger-report']" routerLinkActive="active">
                     <i class="nav-icon fas fa-file-invoice mx-2"></i>
-                    Individual Store Report
+                    Ledger Report
                   </a>
-                  <a
-                    class="dropdown-item"
-                    [routerLink]="['/banner-sales-report']"
-                    routerLinkActive="active"
-                  >
+                  <!-- <a class="dropdown-item" [routerLink]="['/banner-sales-report']" routerLinkActive="active">
                     <i class="nav-icon fas fa-file-invoice mx-2"></i>
                     Banner Sales Report
                   </a>
-                  <a
-                    class="dropdown-item"
-                    [routerLink]="['/core-range-gap-report']"
-                    routerLinkActive="active"
-                  >
+                  <a class="dropdown-item" [routerLink]="['/core-range-gap-report']" routerLinkActive="active">
                     <i class="nav-icon fas fa-file-invoice mx-2"></i>
                     Core Range - Gap Report
-                  </a>
+                  </a> -->
                 </div>
               </div>
             </div>
