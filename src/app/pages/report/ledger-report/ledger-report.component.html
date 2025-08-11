@@ -20,11 +20,8 @@
             required
           >
             <option [ngValue]="null" disabled selected>Select Ledger</option>
-            <!-- <option *ngFor="let ledger of ledgers" [value]="ledger.ledgerId">
+            <option *ngFor="let ledger of ledgers" [value]="ledger.ledgerId">
               {{ ledger.ledgerName }}
-            </option> -->
-            <option *ngFor="let vt of voucherTypes" [value]="vt.VoucherTypeId">
-              {{ vt.voucherName }}
             </option>
           </select>
         </div>
@@ -39,7 +36,6 @@
             required
           />
         </div>
-
         <div class="col-sm-6 col-md-3">
           <label class="form-label required">To:</label>
           <input
@@ -50,7 +46,6 @@
             required
           />
         </div>
-
         <div class="col-sm-6 col-md-3 d-flex gap-2">
           <button
             class="btn btn-primary w-100"

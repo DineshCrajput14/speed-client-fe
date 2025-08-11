@@ -15,6 +15,7 @@ import { AgGridModule } from 'ag-grid-angular';
 import { ToastrModule } from 'ngx-toastr';
 import { ToastrMessage } from '../../../utils/services/toastrmessage.service';
 import { AccountVoucherService } from '../../account-voucher/account-voucher.service';
+import { LedgersService } from '../../ledgers/ledgers.service';
 
 ModuleRegistry.registerModules([ClientSideRowModelModule]);
 
@@ -40,62 +41,61 @@ export class LedgerReportComponent implements OnInit {
   onClose = new Subject<boolean>();
 
   ledgers: any[] = [];
-  ledgerId: number | null = null; 
+  ledgerId: number | null = null;
   fromDt: string = '';
   toDt: string = '';
 
   companyId: number = 2;
 
-  voucherTypes: any[] = []; 
-
-  rowData: any[] = []; 
-  columnDefs: ColDef[] = [
-    {
-      headerName: 'Voucher No',
-      field: 'voucherNo',
-      sortable: true,
-      filter: true,
-      width: 150,
-    },
-    {
-      headerName: 'Voucher Date',
-      field: 'voucherDate',
-      sortable: true,
-      filter: 'agDateColumnFilter',
-      width: 150,
-      valueFormatter: (params) =>
-        params.value ? new Date(params.value).toLocaleDateString() : '',
-    },
-    {
-      headerName: 'Voucher Name',
-      field: 'voucherName',
-      sortable: true,
-      filter: true,
-      width: 150,
-    },
-    {
-      headerName: 'Ledger Name',
-      field: 'ledgerName',
-      sortable: true,
-      filter: true,
-      width: 150,
-    },
-    {
-      headerName: 'Amount',
-      field: 'amount',
-      sortable: true,
-      filter: true,
-      width: 120,
-      valueFormatter: (params) => params.value?.toLocaleString(),
-    },
-    {
-      headerName: 'Account Type',
-      field: 'acctType',
-      sortable: true,
-      filter: true,
-      width: 130,
-    },
-  ];
+  rowData: any[] = [];
+ columnDefs: ColDef[] = [
+  {
+    headerName: 'Date',
+    field: 'VoucherDate',
+    sortable: true,
+    filter: 'agDateColumnFilter',
+    width: 250,
+    valueFormatter: (params) =>
+      params.value ? new Date(params.value).toLocaleDateString() : '',
+  },
+  {
+    headerName: 'Voucher No',
+    field: 'VoucherNo',
+    sortable: true,
+    filter: true,
+    width: 250,
+  },
+  {
+    headerName: 'Voucher Name',
+    field: 'Vchr', 
+    sortable: true,
+    filter: true,
+    width: 250,
+  },
+  {
+    headerName: 'Ledger Name',
+    field: 'LedgerName',
+    sortable: true,
+    filter: true,
+    width: 200,
+  },
+  {
+    headerName: 'Amount',
+    field: 'Amount',
+    sortable: true,
+    filter: true,
+    width: 200,
+    valueFormatter: (params) =>
+      params.value != null ? params.value.toLocaleString() : '',
+  },
+  {
+    headerName: 'Account Type',
+    field: 'AcctType',
+    sortable: true,
+    filter: true,
+    width: 200,
+  },
+];
 
   defaultColDef = { resizable: true };
 
@@ -103,7 +103,7 @@ export class LedgerReportComponent implements OnInit {
     private title: Title,
     private ledgerReportService: LedgerReportService,
     private excelService: ExcelService,
-    private accountVoucherService: AccountVoucherService,
+    private ledgersService: LedgersService,
     private toastrMessage: ToastrMessage,
     private errorHandlingService: ErrorHandlingService
   ) {}
@@ -121,56 +121,58 @@ export class LedgerReportComponent implements OnInit {
   }
   getVoucherTypes() {
     this.isLoading = true;
-    this.accountVoucherService.getVoucherTypes().subscribe({
-      next: (result) => {
-        if (result?.voucherType?.length) {
-          this.voucherTypes = result.voucherType;
-            // this.search.voucherTypeId = this.voucherTypes[0].VoucherTypeId;
-          this.getLedgerReport();
+    this.ledgersService.getAll().subscribe({
+      next: (result: any) => {
+        if (Array.isArray(result.Ledgers)) {
+          this.ledgers = result.Ledgers;
         }
         this.isLoading = false;
       },
       error: () => {
         this.isLoading = false;
-        this.toastrMessage.showWarning('Failed to fetch voucher types.');
+        this.toastrMessage.showWarning('Failed to fetch ledgers.');
       },
     });
   }
 
-  getLedgerReport() {
-    if (!this.ledgerId || !this.fromDt || !this.toDt) {
-      this.toastrMessage.showWarning('Please fill all required fields');
-      return;
-    }
-
-    this.isLoading = true;
-    this.rowCount = 0;
-    this.rowData = [];
-
-    this.ledgerReportService
-      .getLedgerReport({
-        companyId: this.companyId,
-        ledgerId: this.ledgerId,
-        fromDt: this.fromDt,
-        toDt: this.toDt,
-      })
-      .subscribe({
-        next: (result) => {
-          if (Array.isArray(result) && result.length) {
-            this.rowData = result;
-            this.rowCount = result.length;
-          } else {
-            this.rowData = [];
-            this.rowCount = 0;
-          }
-          this.isLoading = false;
-        },
-        error: (error) => {
-          this.isLoading = false;
-          this.errorHandlingService.errors(error);
-        },
-      });
+ getLedgerReport() {
+  if (!this.ledgerId || !this.fromDt || !this.toDt) {
+    this.toastrMessage.showWarning('Please fill all required fields');
+    return;
   }
+
+  this.isLoading = true;
+  this.rowCount = 0;
+  this.rowData = [];
+
+  this.ledgerReportService
+    .getLedgerReport({
+      companyId: this.companyId,
+      ledgerId: this.ledgerId,
+      fromDt: this.fromDt,
+      toDt: this.toDt,
+    })
+    .subscribe({
+      next: (result: any) => {
+        if (result?.data?.length && Array.isArray(result.data[0])) {
+          this.rowData = result.data[0];
+          this.rowCount = this.rowData.length;
+        } else if (Array.isArray(result)) {
+          this.rowData = result;
+          this.rowCount = result.length;
+        } else {
+          this.rowData = [];
+          this.rowCount = 0;
+        }
+
+        this.isLoading = false;
+      },
+      error: (error) => {
+        this.isLoading = false;
+        this.errorHandlingService.errors(error);
+      },
+    });
+}
 
   onGridReady(params: GridReadyEvent) {
     this.gridApi = params.api;
@@ -180,23 +182,25 @@ export class LedgerReportComponent implements OnInit {
     this.rowCount = params.api?.getDisplayedRowCount() ?? 0;
   }
 
-  onExport() {
-    if (!this.gridApi) return;
+ onExport() {
+  if (!this.gridApi) return;
 
-    let excelFileRecord: any[] = [];
-    this.gridApi.forEachNodeAfterFilterAndSort((row: any, index: number) => {
-      excelFileRecord.push({
-        'Sr No.': index + 1,
-        'Voucher No': row.data.voucherNo,
-        'Voucher Date': row.data.voucherDate
-          ? new Date(row.data.voucherDate).toLocaleDateString()
-          : '',
-        'Voucher Name': row.data.voucherName,
-        'Ledger Name': row.data.ledgerName,
-        Amount: row.data.amount,
-        'Account Type': row.data.acctType,
-      });
+  let excelFileRecord: any[] = [];
+  this.gridApi.forEachNodeAfterFilterAndSort((row: any, index: number) => {
+    excelFileRecord.push({
+      'Sr No.': index + 1,
+      'Voucher No': row.data.VoucherNo,
+      'Voucher Date': row.data.VoucherDate
+        ? new Date(row.data.VoucherDate).toLocaleDateString()
+        : '',
+      'Voucher Name': row.data.Vchr,
+      'Ledger Name': row.data.LedgerName,
+      Amount: row.data.Amount,
+      'Account Type': row.data.AcctType,
     });
-    this.excelService.exportAsExcelFile(excelFileRecord, 'ledger-report');
-  }
+  });
+
+  this.excelService.exportAsExcelFile(excelFileRecord, 'ledger-report');
+}
+
 }
