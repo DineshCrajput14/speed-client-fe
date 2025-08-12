@@ -208,8 +208,8 @@ export class AccountVoucherComponent implements OnInit {
           this.gridRowDataLedgerDetails = this.details.map((item: any) => ({
             accountId: item.ledgerId,
             ledgerName: item.ledgerName,
-            debit: item.acctType === 2 ? item.amount : 0,
-            credit: item.acctType === 1 ? item.amount : 0,
+            debit: item.acctType === 1 ? item.amount : 0,
+            credit: item.acctType === 2 ? item.amount : 0,
             narration: item.shNarration,
           }));
 

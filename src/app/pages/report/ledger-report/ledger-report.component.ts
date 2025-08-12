@@ -58,6 +58,13 @@ export class LedgerReportComponent implements OnInit {
     valueFormatter: (params) =>
       params.value ? new Date(params.value).toLocaleDateString() : '',
   },
+   {
+    headerName: 'Particular',
+    field: 'VouchrNo',
+    sortable: true,
+    filter: true,
+    width: 250,
+  },
   {
     headerName: 'Voucher No',
     field: 'VoucherNo',
