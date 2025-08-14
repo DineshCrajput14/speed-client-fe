@@ -78,9 +78,9 @@ export class LoginComponent implements OnInit {
           );
         }
       },
+
       (error) => {
-        console.error('Login Failed', error);
-        this.toastrMessage.showErrorMessage('Invalid credentials or company');
+        this.toastrMessage.showErrorMessage('Invalid credentials or company.');
       }
     );
   }
