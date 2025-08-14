@@ -19,6 +19,16 @@
   position: relative;
 }
 
+.toast-success {
+  background-color: green !important;
+  color: white !important;
+}
+
+.toast-error {
+  background-color: red !important;
+  color: white !important;
+}
+
 .dropdown-submenu > .dropdown-menu {
   top: 0;
   left: 100%;

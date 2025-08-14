@@ -152,9 +152,11 @@ export class LedgerGroupsComponent implements OnInit {
     this.infoMessage = message;
     this.showInfo = true;
   }
+  
   closeInfoModals() {
     this.showInfo = false;
   }
+
   showInfoModal(message: string) {
     this.modalService.show(DeleteModalComponent, {
       animated: true,
@@ -166,6 +168,7 @@ export class LedgerGroupsComponent implements OnInit {
       },
     });
   }
+
   editLedgerGroupModal(data: any) {
     if (data.protected === 1) {
       this.showInfoModals(

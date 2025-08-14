@@ -89,33 +89,41 @@
           </div>
         </div>
       </div>
-      <div class="modal-footer">
+      <div class="modal-footer py-2 border-0 bg-light rounded-bottom">
         <button
+          class="btn btn-outline-secondary"
           type="button"
-          class="btn btn-secondary me-auto"
-          (click)="cancel()"
           [disabled]="isLoading"
+          (click)="cancel()"
+          data-bs-dismiss="modal"
         >
           <i class="far fa-window-close pe-1"></i> Close
         </button>
         <button
+          class="btn btn-primary px-4"
           type="submit"
-          class="btn btn-primary"
-          [disabled]="f.invalid || isLoading"
+          [disabled]="isLoading"
+          data-bs-dismiss="modal"
         >
           <i
             *ngIf="isLoading"
             class="spinner-border spinner-border-sm me-1"
           ></i>
-          <i *ngIf="!isLoading && isEditMode" class="fas fa-edit pe-1"></i>
-          <i *ngIf="!isLoading && !isEditMode" class="far fa-save pe-1"></i>
-          {{ isEditMode ? "Update" : "Save" }}
+          <i
+            *ngIf="!isLoading && formState === 'EDIT'"
+            class="fas fa-edit pe-1"
+          ></i>
+          <i
+            *ngIf="!isLoading && formState !== 'EDIT'"
+            class="far fa-save pe-1"
+          ></i>
+          {{ formState === "EDIT" ? "Update" : "Save" }}
         </button>
         <button
-          class="btn btn-vk"
+          class="btn btn-success px-4"
           type="button"
-          *ngIf="!isEditMode"
-          (click)="markTouched(f); f.valid && saveLedgerGroup(false)"
+          (click)="markTouched(f); f.form.valid && saveAndAddMore()"
+          *ngIf="formState === 'NEW'"
           [disabled]="isLoading"
         >
           <i

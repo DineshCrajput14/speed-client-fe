@@ -91,7 +91,7 @@ export class AccountVoucherEditorComponent implements OnInit {
               {
                 crDr: 'Dr',
                 accountId: null,
-                amountDr: 0,
+                amountDr: null,
                 amountCr: null,
                 remarks: '',
                 ledgerList: [],

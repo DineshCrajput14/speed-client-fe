@@ -75,6 +75,7 @@ export class LedgerGroupEditorComponent implements OnInit {
   get isEditMode() {
     return this.formState === 'EDIT';
   }
+
   onParentGroupChange() {
     const selectedParent = this.groups.find(
       (g) => g.groupId == this.ledgerGroup.parentId
@@ -88,6 +89,7 @@ export class LedgerGroupEditorComponent implements OnInit {
       }
     }
   }
+
   getCategoriesAndGroups(): Promise<void> {
     return new Promise((resolve) => {
       if (this.companyId) {
@@ -137,6 +139,7 @@ export class LedgerGroupEditorComponent implements OnInit {
       },
     });
   }
+
   save() {
     this.saveLedgerGroup(true);
   }
