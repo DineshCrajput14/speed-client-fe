@@ -16,7 +16,7 @@ import { ConfirmModalComponent } from '../../pages/common/confirm-modal/confirm-
 export class HeaderComponent {
   role: any;
   userProfilePictureUrl = '../../../assets/img/profile.jpg';
-  userName = 'Nitesh';
+  userName = 'Admin';
   bsModalRef!: BsModalRef;
 
   constructor(
