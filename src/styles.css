@@ -51,3 +51,37 @@ body {
 .toast-warning:before {
   font-size: 18px;
 }
+.action-btn-sm {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.add-btn-sm {
+  background: linear-gradient(135deg, #4cafef, #007bff);
+}
+
+.remove-btn-sm {
+  background: linear-gradient(135deg, #ff6b6b, #e53935);
+}
+
+.action-btn-sm:hover {
+  transform: scale(1.1);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+}
+
+.action-btn-sm:active {
+  transform: scale(0.95);
+}
+
+.action-btn-sm i {
+  font-size: 10px;
+}

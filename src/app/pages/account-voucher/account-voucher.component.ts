@@ -91,11 +91,6 @@ export class AccountVoucherComponent implements OnInit {
       valueFormatter: (params: any) =>
         params.value ? params.value.toFixed(2) : '0.00',
     },
-    {
-      headerName: 'Narration',
-      field: 'narration',
-      width: 150,
-    },
   ];
 
   gridColumnDefsAccountingTransactions: any[] = [
