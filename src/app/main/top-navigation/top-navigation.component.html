@@ -1,132 +1,157 @@
-@if ((authService.isLoggedIn())) {
-<header class="navbar-expand-md border-bottom">
-  <div class="collapse navbar-collapse mx-2" id="navbar-menu">
-    <div class="navbar">
-      <div class="container-xl">
-        <ul class="navbar-nav">
-          <li class="nav-item">
-            <a class="nav-link d-flex align-items-center" [routerLink]="['/students']">
-              <span class="nav-link-icon d-md-none d-lg-inline-block me-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24"
-                  stroke-width="2" stroke="#333" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                  <path d="M5 12l-2 0l9 -9l9 9l-2 0"></path>
-                  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"></path>
-                  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"></path>
-                </svg>
-              </span>
-              <span class="nav-link-title text-dark">Dashboard</span>
-            </a>
-          </li>
+<header
+  *ngIf="authService.isLoggedIn()"
+  class="navbar navbar-expand-md navbar-light bg-white border-bottom shadow-sm d-print-none"
+>
+  <div class="container-fluid">
+    <div class="collapse navbar-collapse" id="navbar-menu">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a
+            class="nav-link d-flex align-items-center text-dark fw-semibold"
+            [routerLink]="['/students']"
+          >
+            <span class="nav-link-icon d-md-none d-lg-inline-block me-2">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="icon"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                stroke-width="2"
+                stroke="#333"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                <path d="M5 12l-2 0l9 -9l9 9l-2 0"></path>
+                <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"></path>
+                <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"></path>
+              </svg>
+            </span>
+            <span class="nav-link-title">Dashboard</span>
+          </a>
+        </li>
 
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button"
-              aria-expanded="false">
-              <span class="nav-link-icon d-md-none d-lg-inline-block">
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-sitemap" width="24"
-                  height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                  <path d="M3 15m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z"></path>
-                  <path d="M15 15m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z"></path>
-                  <path d="M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z"></path>
-                  <path d="M6 15v-1a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v1"></path>
-                  <path d="M12 9l0 3"></path>
-                </svg>
-              </span>
-              <span class="nav-link-title ms-2"> Master </span>
+        <li class="nav-item dropdown">
+          <a
+            class="nav-link dropdown-toggle text-dark fw-semibold"
+            data-bs-toggle="dropdown"
+            data-bs-auto-close="outside"
+            role="button"
+            aria-expanded="false"
+          >
+            <span class="nav-link-icon d-md-none d-lg-inline-block me-1">
+              <i class="fas fa-layer-group"></i>
+            </span>
+            <span class="nav-link-title ms-2">Master</span>
+          </a>
+          <div class="dropdown-menu shadow-sm">
+            <a
+              class="dropdown-item d-flex align-items-center"
+              [routerLink]="['/city']"
+            >
+              <i class="fas fa-city me-2"></i>City
             </a>
-            <div class="dropdown-menu">
-              <div class="dropdown-menu-columns">
-                <div class="dropdown-menu-column">
-                  <a class="dropdown-item" [routerLink]="['/city']" routerLinkActive="active">
-                    <i class="nav-icon fas fa-city mx-2"></i> City
-                  </a>
-
-                  <a class="dropdown-item" [routerLink]="['/casts']" routerLinkActive="active">
-                    <i class="nav-icon fas fa-users mx-2"></i> Cast
-                  </a>
-                  <div class="dropdown-submenu">
-                    <a class="dropdown-item dropdown-toggle" href="#">
-                      <i class="nav-icon fas fa-users mx-2"></i> Accounts
-                    </a>
-                    <div class="dropdown-menu">
-                      <a class="dropdown-item" [routerLink]="['/ledger-groups']" routerLinkActive="active">
-                        <i class="nav-icon fas fa-layer-group mx-2"></i> Ledger
-                        Groups
-                      </a>
-                      <a class="dropdown-item" [routerLink]="['/ledgers']" routerLinkActive="active">
-                        <i class="nav-icon fas fa-book mx-2"></i> Ledgers
-                      </a>
-                    </div>
-                  </div>
-                </div>
+            <a
+              class="dropdown-item d-flex align-items-center"
+              [routerLink]="['/casts']"
+            >
+              <i class="fas fa-users me-2"></i>Cast
+            </a>
+            <div class="dropdown-submenu">
+              <a
+                class="dropdown-item dropdown-toggle d-flex align-items-center"
+                href="#"
+              >
+                <i class="fas fa-users me-2"></i>Accounts
+              </a>
+              <div class="dropdown-menu">
+                <a
+                  class="dropdown-item d-flex align-items-center"
+                  [routerLink]="['/ledger-groups']"
+                >
+                  <i class="fas fa-layer-group me-2"></i>Ledger Groups
+                </a>
+                <a
+                  class="dropdown-item d-flex align-items-center"
+                  [routerLink]="['/ledgers']"
+                >
+                  <i class="fas fa-book me-2"></i>Ledgers
+                </a>
               </div>
             </div>
-          </li>
+          </div>
+        </li>
 
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button"
-              aria-expanded="false">
-              <span class="nav-link-icon d-md-none d-lg-inline-block">
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24"
-                  stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                  <rect x="3" y="5" width="18" height="14" rx="3" />
-                  <line x1="3" y1="10" x2="21" y2="10" />
-                  <line x1="7" y1="15" x2="7.01" y2="15" />
-                  <line x1="11" y1="15" x2="13" y2="15" />
-                </svg>
-              </span>
-              <span class="nav-link-title">Transaction</span>
+        <li class="nav-item dropdown">
+          <a
+            class="nav-link dropdown-toggle text-dark fw-semibold"
+            data-bs-toggle="dropdown"
+            data-bs-auto-close="outside"
+            role="button"
+            aria-expanded="false"
+          >
+            <span class="nav-link-icon d-md-none d-lg-inline-block me-1">
+              <i class="fas fa-file-invoice"></i>
+            </span>
+            <span class="nav-link-title ms-2">Transaction</span>
+          </a>
+          <div class="dropdown-menu shadow-sm">
+            <a
+              class="dropdown-item d-flex align-items-center"
+              [routerLink]="['/account-voucher']"
+            >
+              <i class="fas fa-file-invoice me-2"></i>Account Voucher
             </a>
-            <div class="dropdown-menu" #hrTransactions>
-              <div class="dropdown-menu-columns">
-                <div class="dropdown-menu-column">
-                  <a class="dropdown-item" [routerLink]="['/account-voucher']" routerLinkActive="active">
-                    <i class="nav-icon fas fa-file-invoice mx-2"></i>
-                    Account voucher
-                  </a>
-                </div>
-              </div>
-            </div>
-          </li>
+          </div>
+        </li>
 
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" [routerLink]="['/SalesReport']" data-bs-toggle="dropdown"
-              data-bs-auto-close="outside" role="button" aria-expanded="false">
-              <span class="nav-link-icon d-md-none d-lg-inline-block">
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24"
-                  stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                  <path d="M9 11l3 3l8 -8"></path>
-                  <path d="M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9"></path>
-                </svg>
-              </span>
-              <span class="nav-link-title ms-2">Reports </span>
+        <li class="nav-item dropdown">
+          <a
+            class="nav-link dropdown-toggle text-dark fw-semibold"
+            data-bs-toggle="dropdown"
+            data-bs-auto-close="outside"
+            role="button"
+            aria-expanded="false"
+          >
+            <span class="nav-link-icon d-md-none d-lg-inline-block me-1">
+              <i class="fas fa-chart-line"></i>
+            </span>
+            <span class="nav-link-title ms-2">Reports</span>
+          </a>
+          <div class="dropdown-menu shadow-sm">
+            <a
+              class="dropdown-item d-flex align-items-center"
+              [routerLink]="['/app-ledger-report']"
+            >
+              <i class="fas fa-file-invoice me-2"></i>Ledger Report
             </a>
-            <div class="dropdown-menu">
-              <div class="dropdown-menu-columns">
-                <div class="dropdown-menu-column">
-                  <a class="dropdown-item" [routerLink]="['/app-ledger-report']" routerLinkActive="active">
-                    <i class="nav-icon fas fa-file-invoice mx-2"></i>
-                    Ledger Report
-                  </a>
-                  <!-- <a class="dropdown-item" [routerLink]="['/banner-sales-report']" routerLinkActive="active">
-                    <i class="nav-icon fas fa-file-invoice mx-2"></i>
-                    Banner Sales Report
-                  </a>
-                  <a class="dropdown-item" [routerLink]="['/core-range-gap-report']" routerLinkActive="active">
-                    <i class="nav-icon fas fa-file-invoice mx-2"></i>
-                    Core Range - Gap Report
-                  </a> -->
-                </div>
-              </div>
-            </div>
-          </li>
-        </ul>
+          </div>
+        </li>
+        <li class="nav-item dropdown">
+          <a
+            class="nav-link dropdown-toggle fw-semibold"
+            data-bs-toggle="dropdown"
+          >
+            <i class="fas fa-th me-1"></i> More
+          </a>
+          <ul class="dropdown-menu shadow-sm">
+            <li>
+              <a class="dropdown-item" [routerLink]="['/settings']">Settings</a>
+            </li>
+          </ul>
+        </li>
+      </ul>
+
+      <div class="d-none d-md-block ms-auto">
+        <input
+          type="text"
+          class="form-control form-control-sm"
+          placeholder="Search..."
+          style="min-width: 180px"
+        />
       </div>
     </div>
   </div>
 </header>
-}
