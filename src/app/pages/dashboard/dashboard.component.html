@@ -1,43 +1,175 @@
-<div class="dashboard-container container-fluid py-3">
-  <div class="row g-3">
-    <!-- Stats Cards -->
-    <div class="col-md-3 col-sm-6" *ngFor="let stat of stats">
-      <div class="card h-100 shadow-sm text-center p-3">
-        <h6 class="fw-bold text-muted">{{ stat.title }}</h6>
-        <h3 class="fw-bold">{{ stat.value }}</h3>
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h2 class="page-title m-0">Dashboard</h2>
+  <div class="small text-muted">Business Accounting Overview</div>
+</div>
+<div class="row g-3">
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="card stat-card shadow-soft h-100">
+      <div class="card-body d-flex align-items-center">
+        <div class="stat-icon bg-primary-subtle">
+          <i class="fas fa-rupee-sign"></i>
+        </div>
+        <div class="ms-3">
+          <div class="stat-label">Revenue (MTD)</div>
+          <div class="stat-value">
+            {{ stats?.revenue | currency : "INR" : "symbol-narrow" }}
+          </div>
+          <div class="stat-trend text-success">
+            <i class="fas fa-arrow-up me-1"></i>{{ stats?.revenueGrowth }}%
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="card stat-card shadow-soft h-100">
+      <div class="card-body d-flex align-items-center">
+        <div class="stat-icon bg-warning-subtle">
+          <i class="fas fa-receipt"></i>
+        </div>
+        <div class="ms-3">
+          <div class="stat-label">Expenses (MTD)</div>
+          <div class="stat-value">
+            {{ stats?.expenses | currency : "INR" : "symbol-narrow" }}
+          </div>
+          <div class="stat-trend text-danger">
+            <i class="fas fa-arrow-up me-1"></i>{{ stats?.expenseChange }}%
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="card stat-card shadow-soft h-100">
+      <div class="card-body d-flex align-items-center">
+        <div class="stat-icon bg-success-subtle">
+          <i class="fas fa-chart-line"></i>
+        </div>
+        <div class="ms-3">
+          <div class="stat-label">Net Profit</div>
+          <div class="stat-value">
+            {{ stats?.profit | currency : "INR" : "symbol-narrow" }}
+          </div>
+          <div class="stat-trend text-success">
+            <i class="fas fa-arrow-up me-1"></i>{{ stats?.profitMargin }}%
+            margin
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="row g-3 mt-3">
-    <!-- Top Customers -->
-    <div class="col-md-6">
-      <div class="card h-100 shadow-sm">
-        <div class="card-header fw-bold">Top Customers</div>
-        <div class="card-body p-0 table-responsive" style="max-height: 250px; overflow-y: auto;">
-          <table class="table table-hover table-sm mb-0">
-            <tbody>
-              <tr *ngFor="let customer of topCustomers">
-                <td>{{ customer.name }}</td>
-                <td class="text-end">{{ customer.amount | currency:'INR' }}</td>
-              </tr>
-            </tbody>
-          </table>
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="card stat-card shadow-soft h-100">
+      <div class="card-body d-flex align-items-center">
+        <div class="stat-icon bg-info-subtle">
+          <i class="fas fa-file-invoice"></i>
+        </div>
+        <div class="ms-3">
+          <div class="stat-label">Pending Invoices</div>
+          <div class="stat-value">{{ stats?.pendingInvoices }}</div>
+          <div class="stat-trend text-muted">Due: {{ stats?.dueSoon }}</div>
         </div>
       </div>
     </div>
+  </div>
+</div>
+<div class="row g-3 mt-1">
+  <div class="col-12 col-lg-7">
+    <div class="card shadow-soft h-100">
+      <div
+        class="card-header d-flex align-items-center justify-content-between"
+      >
+        <h5 class="card-title m-0">Sales Trend (Last 12 Months)</h5>
+        <span class="small text-muted">Overview</span>
+      </div>
+      <div class="card-body chart-body">
+        <canvas #salesChart></canvas>
+      </div>
+    </div>
+  </div>
 
-    <!-- Recent Transactions -->
-    <div class="col-md-6">
-      <div class="card h-100 shadow-sm">
-        <div class="card-header fw-bold">Recent Transactions</div>
-        <div class="card-body p-0 table-responsive" style="max-height: 250px; overflow-y: auto;">
-          <table class="table table-hover table-sm mb-0">
+  <div class="col-12 col-lg-5">
+    <div class="card shadow-soft h-100">
+      <div class="card-header">
+        <h5 class="card-title m-0">Monthly Expenses</h5>
+      </div>
+      <div class="card-body chart-body">
+        <canvas #expenseChart></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row g-3 mt-1">
+  <div class="col-12 col-lg-5">
+    <div class="card shadow-soft h-100">
+      <div class="card-header">
+        <h5 class="card-title m-0">Top Customers</h5>
+      </div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+          <li
+            class="list-group-item d-flex align-items-center justify-content-between"
+            *ngFor="let c of topCustomers; index as i"
+          >
+            <div class="d-flex align-items-center">
+              <div class="avatar avatar-sm me-2">{{ i + 1 }}</div>
+              <div>
+                <div class="fw-semibold">{{ c.name }}</div>
+                <div class="text-muted small">{{ c.email }}</div>
+              </div>
+            </div>
+            <span
+              class="badge rounded-pill bg-success-subtle text-success fw-semibold"
+            >
+              {{ c.amount | currency : "INR" : "symbol-narrow" }}
+            </span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-7">
+    <div class="card shadow-soft h-100">
+      <div
+        class="card-header d-flex align-items-center justify-content-between"
+      >
+        <h5 class="card-title m-0">Recent Transactions</h5>
+        <a class="small" routerLink="/transactions">View all</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Date</th>
+                <th>Txn #</th>
+                <th>Account</th>
+                <th class="text-end">Amount</th>
+                <th class="text-center">Status</th>
+              </tr>
+            </thead>
             <tbody>
               <tr *ngFor="let tx of recentTransactions">
-                <td>{{ tx.date }}</td>
-                <td>{{ tx.description }}</td>
-                <td class="text-end">{{ tx.amount | currency:'INR' }}</td>
+                <td class="text-nowrap">{{ tx.date }}</td>
+                <td class="fw-semibold">{{ tx.reference }}</td>
+                <td>{{ tx.account }}</td>
+                <td class="text-end fw-bold">
+                  {{ tx.amount | currency : "INR" : "symbol-narrow" }}
+                </td>
+                <td class="text-center">
+                  <span
+                    class="badge fw-semibold"
+                    [ngClass]="badgeClass(tx.status)"
+                  >
+                    {{ tx.status }}
+                  </span>
+                </td>
+              </tr>
+              <tr *ngIf="recentTransactions.length === 0">
+                <td colspan="5" class="text-center text-muted py-4">
+                  No transactions yet.
+                </td>
               </tr>
             </tbody>
           </table>

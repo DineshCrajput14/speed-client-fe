@@ -1,69 +1,133 @@
-import { Component, OnInit } from '@angular/core';
-import { DashboardService } from './dashboard.service';
-import Chart from 'chart.js/auto';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  ElementRef,
+  inject,
+} from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
+import {
+  DashboardService,
+  DashboardStats,
+  TopCustomer,
+  Transaction,
+  LineSeries,
+} from './dashboard.service';
+import { Subscription } from 'rxjs';
+
+import Chart from 'chart.js/auto';
 
 @Component({
   selector: 'app-dashboard',
-  templateUrl: './dashboard.component.html',
   standalone: true,
   imports: [CommonModule, CurrencyPipe],
+  templateUrl: './dashboard.component.html',
+  styleUrls: ['./dashboard.component.css'],
 })
-export class DashboardComponent implements OnInit {
-  stats: any[] = [];
-  topCustomers: any[] = [];
-  recentTransactions: any[] = [];
+export class DashboardComponent implements OnInit, OnDestroy {
+  private svc = inject(DashboardService);
 
-  constructor(private dashboardService: DashboardService) {}
+  stats: DashboardStats | null = null;
+  topCustomers: TopCustomer[] = [];
+  recentTransactions: Transaction[] = [];
+
+  @ViewChild('salesChart') salesChartRef!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('expenseChart') expenseChartRef!: ElementRef<HTMLCanvasElement>;
+  private salesChart?: Chart;
+  private expenseChart?: Chart;
+
+  private sub = new Subscription();
 
   ngOnInit(): void {
-    this.loadStats();
-    this.loadTopCustomers();
-    this.loadRecentTransactions();
-    this.loadIncomeExpenseChart();
+    // Load dashboard data (mocked from service for now)
+    this.sub.add(this.svc.getStats().subscribe((s) => (this.stats = s)));
+    this.sub.add(
+      this.svc.getTopCustomers().subscribe((c) => (this.topCustomers = c))
+    );
+    this.sub.add(
+      this.svc
+        .getRecentTransactions()
+        .subscribe((t) => (this.recentTransactions = t))
+    );
+
+    setTimeout(() => this.initCharts(), 0);
   }
 
-  loadStats() {
-    this.dashboardService.getStats().subscribe((data) => {
-      this.stats = data;
-    });
-  }
-
-  loadTopCustomers() {
-    this.dashboardService.getTopCustomers().subscribe((data) => {
-      this.topCustomers = data;
-    });
-  }
-
-  loadRecentTransactions() {
-    this.dashboardService.getRecentTransactions().subscribe((data) => {
-      this.recentTransactions = data;
-    });
-  }
-
-  loadIncomeExpenseChart() {
-    this.dashboardService.getIncomeExpenseData().subscribe((data) => {
-      const ctx = document.getElementById(
-        'incomeExpenseChart'
-      ) as HTMLCanvasElement;
-      new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: data.labels,
-          datasets: [
-            {
-              label: 'Income',
-              data: data.income,
-              backgroundColor: 'rgba(25, 135, 84, 0.6)',
+  private initCharts() {
+    this.sub.add(
+      this.svc.getSalesSeries().subscribe((series) => {
+        this.salesChart?.destroy();
+        this.salesChart = new Chart(this.salesChartRef.nativeElement, {
+          type: 'line',
+          data: {
+            labels: series.labels,
+            datasets: [
+              {
+                label: 'Sales',
+                data: series.data,
+                fill: true,
+                borderWidth: 2,
+                tension: 0.35,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false } },
+              y: { grid: {} },
             },
-            {
-              label: 'Expenses',
-              data: data.expenses,
-              backgroundColor: 'rgba(220, 53, 69, 0.6)',
+          },
+        });
+      })
+    );
+    this.sub.add(
+      this.svc.getExpenseSeries().subscribe((series) => {
+        this.expenseChart?.destroy();
+        this.expenseChart = new Chart(this.expenseChartRef.nativeElement, {
+          type: 'bar',
+          data: {
+            labels: series.labels,
+            datasets: [
+              {
+                label: 'Expenses',
+                data: series.data,
+                borderWidth: 1,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false } },
+              y: { grid: {} },
             },
-          ],
-        },
-      });
-    });
+          },
+        });
+      })
+    );
+  }
+
+  badgeClass(status: Transaction['status']): string {
+    switch (status) {
+      case 'Paid':
+        return 'badge-soft-success';
+      case 'Pending':
+        return 'badge-soft-warning';
+      case 'Overdue':
+        return 'badge-soft-danger';
+      default:
+        return 'badge-soft-secondary';
+    }
+  }
+  ngOnDestroy(): void {
+    this.sub.unsubscribe();
+    this.salesChart?.destroy();
+    this.expenseChart?.destroy();
   }
 }
