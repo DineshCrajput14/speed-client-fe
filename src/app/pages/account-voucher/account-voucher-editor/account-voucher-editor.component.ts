@@ -160,7 +160,7 @@ export class AccountVoucherEditorComponent implements OnInit {
       },
     });
   }
-  
+
   onCrDrChange(row: any) {
     if (!this.search.voucherTypeId) return;
 
@@ -387,6 +387,7 @@ export class AccountVoucherEditorComponent implements OnInit {
     }
 
     this.isLoading = true;
+
     const payload = {
       companyId: this.companyId,
       voucherId: this.formState === 'EDIT' ? this.editVoucherId : 0,
@@ -422,12 +423,16 @@ export class AccountVoucherEditorComponent implements OnInit {
     this.accountVoucherService.saveVoucher(payload).subscribe({
       next: () => {
         this.isLoading = false;
-        this.toastr.showSuccessMessage('Account Voucher Saved');
+
+        const message =
+          this.formState === 'EDIT'
+            ? 'Account Voucher Updated'
+            : 'Account Voucher Saved';
+        this.toastr.showSuccessMessage(message);
 
         if (closeTheModal) {
           this.onClose.next(true);
           this.bsModalRef.hide();
-        } else {
         }
       },
       error: (error) => {

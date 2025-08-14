@@ -20,14 +20,65 @@
 }
 
 .toast-success {
-  background-color: green !important;
-  color: white !important;
+  background-color: #28a745 !important;
+  color: #fff !important;
+  padding: 14px 20px;
+  min-width: 280px;
+  min-height: 55px;
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 6px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.toast-error {
-  background-color: red !important;
-  color: white !important;
+.toast-success::before {
+  content: "✔";
+  font-size: 18px;
 }
+
+
+.toast-error {
+  background: linear-gradient(135deg, #ff4d4d, #d90429) !important;
+  color: #fff !important;
+  min-width: 300px;
+  min-height: 40px;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 15px 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); 
+  display: flex;
+  align-items: center;
+  gap: 10px; 
+  animation: slideIn 0.4s ease, fadeOut 0.4s ease 4s forwards;
+}
+
+.toast-error::before {
+  content: "⚠️";
+  font-size: 22px;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
 
 .dropdown-submenu > .dropdown-menu {
   top: 0;
