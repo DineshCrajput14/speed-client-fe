@@ -325,14 +325,15 @@ export class AccountVoucherEditorComponent implements OnInit {
     });
   }
 
-  saveAccountVoucher(p0: boolean) {
+  saveAccountVoucher(closeTheModal: boolean = true) {
     if (!this.form || this.form.invalid) {
       this.scrollToFirstInvalidInputControl();
       return;
     }
+
     let debitAmount = 0;
     let creditAmount = 0;
-    let details: any[] = [];
+    const details: any[] = [];
     let nonZeroAmountValidationFlag = false;
 
     this.accountingTransactionDetails.forEach((element, idx) => {
@@ -341,15 +342,10 @@ export class AccountVoucherEditorComponent implements OnInit {
           ? Number(element.amountDr || 0)
           : Number(element.amountCr || 0);
 
-      if (!amount || amount < 1) {
-        nonZeroAmountValidationFlag = true;
-      }
+      if (!amount || amount < 1) nonZeroAmountValidationFlag = true;
 
-      if (element.crDr === 'Dr') {
-        debitAmount += amount;
-      } else if (element.crDr === 'Cr') {
-        creditAmount += amount;
-      }
+      if (element.crDr === 'Dr') debitAmount += amount;
+      else if (element.crDr === 'Cr') creditAmount += amount;
 
       details.push({
         ledgerNo: idx + 1,
@@ -369,7 +365,9 @@ export class AccountVoucherEditorComponent implements OnInit {
         'The amount should be greater than zero in all accounting transaction items.'
       );
       return;
-    } else if (debitAmount !== creditAmount) {
+    }
+
+    if (debitAmount !== creditAmount) {
       this.toastr.showWarning(
         'Debits and credits should always be equal to each other.'
       );
@@ -413,8 +411,12 @@ export class AccountVoucherEditorComponent implements OnInit {
       next: () => {
         this.isLoading = false;
         this.toastr.showSuccessMessage('Account Voucher Saved');
-        this.onClose.next(true);
-        this.bsModalRef.hide();
+
+        if (closeTheModal) {
+          this.onClose.next(true);
+          this.bsModalRef.hide();
+        } else {
+        }
       },
       error: (error) => {
         this.isLoading = false;
