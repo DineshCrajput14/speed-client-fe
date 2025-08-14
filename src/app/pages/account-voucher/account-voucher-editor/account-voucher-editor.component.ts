@@ -223,8 +223,8 @@ export class AccountVoucherEditorComponent implements OnInit {
             let rowsProcessed = 0;
 
             response.details.forEach((txn: any, index: number) => {
-              const crDrValue = txn.acctType === 1 ? 'Dr' : 'Cr';
-              const mode = crDrValue === 'Dr' ? 1 : 2;
+              const crDrValue = txn.acctType === 1 ? 'Cr' : 'Dr';
+              const mode = crDrValue === 'Cr' ? 1 : 2;
 
               this.accountVoucherService
                 .loadLedgers(this.companyId, this.search.voucherTypeId!, mode)
@@ -237,8 +237,8 @@ export class AccountVoucherEditorComponent implements OnInit {
                     crDr: crDrValue,
                     ledgerList: res,
                     accountId: match ? match.ledgerId : null,
-                    amountDr: txn.acctType === 1 ? Math.abs(txn.amount) : null,
-                    amountCr: txn.acctType === 2 ? Math.abs(txn.amount) : null,
+                    amountDr: txn.acctType === 2 ? Math.abs(txn.amount) : null,
+                    amountCr: txn.acctType === 1 ? Math.abs(txn.amount) : null,
                     remarks: txn.shNarration,
                     trnTypeId: txn.trnTypeId || 1,
                   };
@@ -363,7 +363,7 @@ export class AccountVoucherEditorComponent implements OnInit {
         ledgerNo: idx + 1,
         ledgerId: Number(element.accountId),
         amount: amount,
-        acctType: element.crDr === 'Cr' ? 2 : 1,
+        acctType: element.crDr === 'Cr' ? 1 : 2,
         shNarration: element.remarks || '',
         trnTypeId: element.trnTypeId || 1,
         ledgerName:
