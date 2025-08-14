@@ -87,9 +87,19 @@ export class AccountVoucherEditorComponent implements OnInit {
           }
 
           this.loadLedgers(this.search.voucherTypeId!, () => {
+            const selectedVoucherType = this.transactionTypes.find(
+              (t) => t.VoucherTypeId === this.search.voucherTypeId
+            );
+
+            let defaultCrDr: 'Cr' | 'Dr' = 'Dr';
+            if (selectedVoucherType?.voucherName === 'Receipt') {
+              defaultCrDr = 'Cr';
+            } else if (selectedVoucherType?.voucherName === 'Payment') {
+              defaultCrDr = 'Dr';
+            }
             this.accountingTransactionDetails = [
               {
-                crDr: 'Dr',
+                crDr: defaultCrDr,
                 accountId: null,
                 amountDr: null,
                 amountCr: null,
@@ -97,9 +107,11 @@ export class AccountVoucherEditorComponent implements OnInit {
                 ledgerList: [],
               },
             ];
+
             this.search.transactionDate = new Date()
               .toISOString()
               .substring(0, 10);
+
             this.onCrDrChange(this.accountingTransactionDetails[0]);
           });
         });
@@ -152,7 +164,7 @@ export class AccountVoucherEditorComponent implements OnInit {
   onCrDrChange(row: any) {
     if (!this.search.voucherTypeId) return;
 
-    const mode = row.crDr === 'Dr' ? 1 : 2;
+    const mode = row.crDr === 'Cr' ? 1 : 2;
     this.accountVoucherService
       .loadLedgers(this.companyId, this.search.voucherTypeId, mode)
       .subscribe((res: any) => {
