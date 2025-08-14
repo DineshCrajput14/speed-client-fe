@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
+  styleUrls: ['./login.component.css'],
   imports: [CommonModule, FormsModule],
   standalone: true,
 })
@@ -20,6 +21,10 @@ export class LoginComponent implements OnInit {
   selectedCompanyId: string = '';
   password: string = '';
   userName: string = '';
+  currentYear: number = new Date().getFullYear();
+
+  logoutReason: string = '';
+  reasonMessage: string = '';
 
   constructor(
     private http: HttpClient,
@@ -31,6 +36,12 @@ export class LoginComponent implements OnInit {
 
   ngOnInit() {
     this.getloadCompanies();
+
+    const reason = localStorage.getItem('logoutReason');
+    if (reason) {
+      this.showLogoutReasonMessage(reason);
+      localStorage.removeItem('logoutReason');
+    }
   }
 
   getloadCompanies() {
@@ -72,5 +83,24 @@ export class LoginComponent implements OnInit {
         this.toastrMessage.showErrorMessage('Invalid credentials or company');
       }
     );
+  }
+
+  showLogoutReasonMessage(reason: string) {
+    this.logoutReason = reason;
+
+    if (reason === 'timeout') {
+      this.reasonMessage =
+        'To protect your data, application has logged out. Please login again.';
+    } else if (reason === 'sessionExpired') {
+      this.reasonMessage = 'Session expired. Please login again.';
+    } else if (reason === 'logout') {
+      this.reasonMessage = 'Logged Out Successfully.';
+    }
+
+    if (this.reasonMessage) {
+      reason === 'logout'
+        ? this.toastrMessage.showSuccessMessage(this.reasonMessage)
+        : this.toastrMessage.showWarning(this.reasonMessage);
+    }
   }
 }

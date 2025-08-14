@@ -29,12 +29,18 @@ export class ToastrMessage {
     this.toastr.error(message);
   }
 
-  showTimeOutLogOut(message: string) {
-    this.toastr.info(message, ' ', {
-      positionClass: 'toast-top-left',
+    showTimeOutLogOut(message: string) {
+    this.toastr.info(message, " ", {
+      positionClass: "toast-top-full-width",
       disableTimeOut: true,
     });
   }
+  // showTimeOutLogOut(message: string) {
+  //   this.toastr.info(message, ' ', {
+  //     positionClass: 'toast-top-left',
+  //     disableTimeOut: true,
+  //   });
+  // }
 
   showOfflineMessage() {
     this.toastr.error(

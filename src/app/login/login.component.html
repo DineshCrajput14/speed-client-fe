@@ -1,154 +1,62 @@
-<div
-  *ngIf="!authService.isLoggedIn()"
-  style="
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    background-color: #f4f7fc;
-  "
->
-  <div
-    style="
-      background-color: white;
-      padding: 30px;
-      border-radius: 12px;
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-      width: 350px;
-    "
-  >
-    <h2
-      style="
-        text-align: center;
-        color: #1e3a8a;
-        font-size: 24px;
-        font-weight: bold;
-        margin-bottom: 20px;
-      "
-    >
-      Welcome to Witty
-    </h2>
+<div *ngIf="!authService.isLoggedIn()" class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="logo-circle">
+        <img src="assets/img/logo.png" alt="Businac Logo" />
+      </div>
+      <h2>Welcome Back</h2>
+      <p class="login-subtitle">Secure access to <b>Businac Accounting</b></p>
+    </div>
     <form>
-      <div style="margin-bottom: 20px">
-        <label
-          for="organisation"
-          style="
-            display: block;
-            margin-bottom: 8px;
-            color: #374151;
-            font-weight: 500;
-          "
-        >
-          Organisation
-        </label>
+      <div class="form-group floating-label">
         <select
           id="organisation"
           name="organisation"
           [(ngModel)]="selectedCompanyId"
           (change)="onCompanySelect()"
-          style="
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #94a3b8;
-            border-radius: 6px;
-            background-color: #f8fafc;
-          "
+          required
         >
           <option value="" disabled selected>Select Organisation</option>
           <option *ngFor="let company of companies" [value]="company.companyId">
             {{ company.companyName }}
           </option>
         </select>
+        <label for="organisation">Organisation</label>
       </div>
-
-      <div style="margin-bottom: 20px">
-        <label
-          for="username"
-          style="
-            display: block;
-            margin-bottom: 8px;
-            color: #374151;
-            font-weight: 500;
-          "
-        >
-          User Name
-        </label>
+      <div class="form-group floating-label">
         <input
           type="text"
           id="username"
           name="username"
           [(ngModel)]="userName"
-          placeholder="Enter username"
-          style="
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #94a3b8;
-            border-radius: 6px;
-            background-color: #f8fafc;
-          "
+          placeholder=" "
+          required
         />
+        <label for="username">User Name</label>
       </div>
-      <div style="margin-bottom: 25px">
-        <label
-          for="password"
-          style="
-            display: block;
-            margin-bottom: 8px;
-            color: #374151;
-            font-weight: 500;
-          "
-        >
-          Password
-        </label>
+      <div class="form-group floating-label">
         <input
           type="password"
           id="password"
           name="password"
           [(ngModel)]="password"
-          placeholder="Enter password"
-          style="
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #94a3b8;
-            border-radius: 6px;
-            background-color: #f8fafc;
-          "
+          placeholder=" "
+          required
         />
+        <label for="password">Password</label>
       </div>
-      <div
-        style="display: flex; justify-content: space-between; margin-top: 25px"
-      >
+      <div class="login-actions">
         <button
           type="button"
+          class="btn btn-primary"
           (click)="loginUser(userName, password)"
-          style="
-            padding: 12px 20px;
-            background-color: #2563eb;
-            color: white;
-            font-weight: 500;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-          "
         >
-          Login
-        </button>
-
-        <button
-          type="button"
-          style="
-            padding: 12px 20px;
-            background-color: #ef4444;
-            color: white;
-            font-weight: 500;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-          "
-        >
-          Cancel
+          Sign In
         </button>
       </div>
     </form>
+    <div class="login-footer">
+      <p>© {{ currentYear }} Businac. All Rights Reserved.</p>
+    </div>
   </div>
 </div>
