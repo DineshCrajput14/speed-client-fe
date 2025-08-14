@@ -151,9 +151,8 @@ export class AccountVoucherEditorComponent implements OnInit {
 
   loadVoucherTypes(callback?: () => void) {
     this.accountVoucherService.getVoucherTypes(this.companyId).subscribe({
-      next: (res: any) => {
-        console.log('Voucher Types:', res.voucherType);
-        this.transactionTypes = res.voucherType || [];
+      next: (resultVoucher: any) => {
+        this.transactionTypes = resultVoucher.voucherType || [];
         if (callback) callback();
       },
       error: () => {
@@ -161,6 +160,7 @@ export class AccountVoucherEditorComponent implements OnInit {
       },
     });
   }
+  
   onCrDrChange(row: any) {
     if (!this.search.voucherTypeId) return;
 

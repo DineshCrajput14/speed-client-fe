@@ -1,0 +1,20 @@
+.dashboard-container {
+  min-height: 100vh; /* Full height page */
+  display: flex;
+  flex-direction: column;
+}
+
+.card {
+  border-radius: 12px;
+}
+
+.card-header {
+  background: #f8f9fa;
+  border-bottom: 1px solid #ddd;
+}
+
+@media (max-width: 768px) {
+  .card-body {
+    max-height: none !important; /* Mobile me full expand */
+  }
+}

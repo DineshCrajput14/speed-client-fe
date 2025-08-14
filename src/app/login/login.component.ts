@@ -6,13 +6,13 @@ import { AuthService } from '../utils/services/auth.service';
 import { GlobalService } from '../utils/services/global.service';
 import { environment } from '../../environments/environment';
 import { ToastrMessage } from '../utils/services/toastrmessage.service';
-
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
   imports: [CommonModule, FormsModule],
-  standalone: true
+  standalone: true,
 })
 export class LoginComponent implements OnInit {
   selectedCompany: number | null = null;
@@ -24,9 +24,10 @@ export class LoginComponent implements OnInit {
   constructor(
     private http: HttpClient,
     public authService: AuthService,
-      private toastrMessage: ToastrMessage,
-    private globalService: GlobalService
-  ) { }
+    private toastrMessage: ToastrMessage,
+    private globalService: GlobalService,
+    private router: Router
+  ) {}
 
   ngOnInit() {
     this.getloadCompanies();
@@ -44,30 +45,32 @@ export class LoginComponent implements OnInit {
     console.log('Selected Company:', this.selectedCompanyId);
   }
 
-loginUser(username: string, password: string) {
-  const loginData = {
-    companyId: this.selectedCompanyId,
-    userName: this.userName,
-    password: this.password,
-  };
+  loginUser(username: string, password: string) {
+    const loginData = {
+      companyId: this.selectedCompanyId,
+      userName: this.userName,
+      password: this.password,
+    };
 
-  this.http.post(`http://localhost:8800/auth/login`, loginData).subscribe(
-    (response: any) => {
-      if (response.token) {
-        this.authService.setToken(response.token);
-        this.authService.login();
-        this.globalService.setCompanyId(Number(this.selectedCompanyId));
+    this.http.post(`http://localhost:8800/auth/login`, loginData).subscribe(
+      (response: any) => {
+        if (response.token) {
+          this.authService.setToken(response.token);
+          this.authService.login();
+          this.globalService.setCompanyId(Number(this.selectedCompanyId));
 
-        this.toastrMessage.showSuccessMessage('Login successful!');
-      } else {
-        this.toastrMessage.showErrorMessage('Login failed: No token received');
+          this.toastrMessage.showSuccessMessage('Login successful!');
+          this.router.navigate(['/']);
+        } else {
+          this.toastrMessage.showErrorMessage(
+            'Login failed: No token received'
+          );
+        }
+      },
+      (error) => {
+        console.error('Login Failed', error);
+        this.toastrMessage.showErrorMessage('Invalid credentials or company');
       }
-    },
-    (error) => {
-      console.error('Login Failed', error);
-      this.toastrMessage.showErrorMessage('Invalid credentials or company');
-    }
-  );
-}
-
+    );
+  }
 }

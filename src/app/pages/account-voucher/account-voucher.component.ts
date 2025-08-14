@@ -66,7 +66,7 @@ export class AccountVoucherComponent implements OnInit {
       headerName: 'Sr. No.',
       valueGetter: (params: any) =>
         params.node ? params.node.rowIndex + 1 : '',
-      width: 100,
+      width: 150,
     },
     {
       headerName: 'Ledger Name',

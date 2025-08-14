@@ -21,6 +21,11 @@ export class AuthService {
     localStorage.removeItem('token');
   }
 
+//   isLoggedIn(): boolean {
+//   const token = localStorage.getItem('token');
+//   return !!token;
+// }
+
   isLoggedIn(): boolean {
     return this.isAuthenticated || this.getToken() !== null;
   }

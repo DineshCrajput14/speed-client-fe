@@ -48,61 +48,61 @@ export class LedgerReportComponent implements OnInit {
   companyId: number = 2;
 
   rowData: any[] = [];
- columnDefs: ColDef[] = [
-  {
-    headerName: 'Date',
-    field: 'VoucherDate',
-    sortable: true,
-    filter: 'agDateColumnFilter',
-    width: 250,
-    valueFormatter: (params) =>
-      params.value ? new Date(params.value).toLocaleDateString() : '',
-  },
-   {
-    headerName: 'Particular',
-    field: 'VouchrNo',
-    sortable: true,
-    filter: true,
-    width: 250,
-  },
-  {
-    headerName: 'Voucher No',
-    field: 'VoucherNo',
-    sortable: true,
-    filter: true,
-    width: 250,
-  },
-  {
-    headerName: 'Voucher Name',
-    field: 'Vchr', 
-    sortable: true,
-    filter: true,
-    width: 250,
-  },
-  {
-    headerName: 'Ledger Name',
-    field: 'LedgerName',
-    sortable: true,
-    filter: true,
-    width: 200,
-  },
-  {
-    headerName: 'Amount',
-    field: 'Amount',
-    sortable: true,
-    filter: true,
-    width: 200,
-    valueFormatter: (params) =>
-      params.value != null ? params.value.toLocaleString() : '',
-  },
-  {
-    headerName: 'Account Type',
-    field: 'AcctType',
-    sortable: true,
-    filter: true,
-    width: 200,
-  },
-];
+  columnDefs: ColDef[] = [
+    {
+      headerName: 'Date',
+      field: 'VoucherDate',
+      sortable: true,
+      filter: 'agDateColumnFilter',
+      width: 250,
+      valueFormatter: (params) =>
+        params.value ? new Date(params.value).toLocaleDateString() : '',
+    },
+    {
+      headerName: 'Particular',
+      field: 'VouchrNo',
+      sortable: true,
+      filter: true,
+      width: 250,
+    },
+    {
+      headerName: 'Voucher No',
+      field: 'VoucherNo',
+      sortable: true,
+      filter: true,
+      width: 250,
+    },
+    {
+      headerName: 'Voucher Name',
+      field: 'Vchr',
+      sortable: true,
+      filter: true,
+      width: 250,
+    },
+    {
+      headerName: 'Ledger Name',
+      field: 'LedgerName',
+      sortable: true,
+      filter: true,
+      width: 200,
+    },
+    {
+      headerName: 'Amount',
+      field: 'Amount',
+      sortable: true,
+      filter: true,
+      width: 200,
+      valueFormatter: (params) =>
+        params.value != null ? params.value.toLocaleString() : '',
+    },
+    {
+      headerName: 'Account Type',
+      field: 'AcctType',
+      sortable: true,
+      filter: true,
+      width: 200,
+    },
+  ];
 
   defaultColDef = { resizable: true };
 
@@ -142,44 +142,44 @@ export class LedgerReportComponent implements OnInit {
     });
   }
 
- getLedgerReport() {
-  if (!this.ledgerId || !this.fromDt || !this.toDt) {
-    this.toastrMessage.showWarning('Please fill all required fields');
-    return;
+  getLedgerReport() {
+    if (!this.ledgerId || !this.fromDt || !this.toDt) {
+      this.toastrMessage.showWarning('Please fill all required fields');
+      return;
+    }
+
+    this.isLoading = true;
+    this.rowCount = 0;
+    this.rowData = [];
+
+    this.ledgerReportService
+      .getLedgerReport({
+        companyId: this.companyId,
+        ledgerId: this.ledgerId,
+        fromDt: this.fromDt,
+        toDt: this.toDt,
+      })
+      .subscribe({
+        next: (result: any) => {
+          if (result?.data?.length && Array.isArray(result.data[0])) {
+            this.rowData = result.data[0];
+            this.rowCount = this.rowData.length;
+          } else if (Array.isArray(result)) {
+            this.rowData = result;
+            this.rowCount = result.length;
+          } else {
+            this.rowData = [];
+            this.rowCount = 0;
+          }
+
+          this.isLoading = false;
+        },
+        error: (error) => {
+          this.isLoading = false;
+          this.errorHandlingService.errors(error);
+        },
+      });
   }
-
-  this.isLoading = true;
-  this.rowCount = 0;
-  this.rowData = [];
-
-  this.ledgerReportService
-    .getLedgerReport({
-      companyId: this.companyId,
-      ledgerId: this.ledgerId,
-      fromDt: this.fromDt,
-      toDt: this.toDt,
-    })
-    .subscribe({
-      next: (result: any) => {
-        if (result?.data?.length && Array.isArray(result.data[0])) {
-          this.rowData = result.data[0];
-          this.rowCount = this.rowData.length;
-        } else if (Array.isArray(result)) {
-          this.rowData = result;
-          this.rowCount = result.length;
-        } else {
-          this.rowData = [];
-          this.rowCount = 0;
-        }
-
-        this.isLoading = false;
-      },
-      error: (error) => {
-        this.isLoading = false;
-        this.errorHandlingService.errors(error);
-      },
-    });
-}
 
   onGridReady(params: GridReadyEvent) {
     this.gridApi = params.api;
@@ -189,25 +189,24 @@ export class LedgerReportComponent implements OnInit {
     this.rowCount = params.api?.getDisplayedRowCount() ?? 0;
   }
 
- onExport() {
-  if (!this.gridApi) return;
+  onExport() {
+    if (!this.gridApi) return;
 
-  let excelFileRecord: any[] = [];
-  this.gridApi.forEachNodeAfterFilterAndSort((row: any, index: number) => {
-    excelFileRecord.push({
-      'Sr No.': index + 1,
-      'Voucher No': row.data.VoucherNo,
-      'Voucher Date': row.data.VoucherDate
-        ? new Date(row.data.VoucherDate).toLocaleDateString()
-        : '',
-      'Voucher Name': row.data.Vchr,
-      'Ledger Name': row.data.LedgerName,
-      Amount: row.data.Amount,
-      'Account Type': row.data.AcctType,
+    let excelFileRecord: any[] = [];
+    this.gridApi.forEachNodeAfterFilterAndSort((row: any, index: number) => {
+      excelFileRecord.push({
+        'Sr No.': index + 1,
+        'Voucher No': row.data.VoucherNo,
+        'Voucher Date': row.data.VoucherDate
+          ? new Date(row.data.VoucherDate).toLocaleDateString()
+          : '',
+        'Voucher Name': row.data.Vchr,
+        'Ledger Name': row.data.LedgerName,
+        Amount: row.data.Amount,
+        'Account Type': row.data.AcctType,
+      });
     });
-  });
 
-  this.excelService.exportAsExcelFile(excelFileRecord, 'ledger-report');
-}
-
+    this.excelService.exportAsExcelFile(excelFileRecord, 'ledger-report');
+  }
 }

@@ -3,15 +3,12 @@
   class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm d-print-none"
 >
   <div class="container-fluid">
-    <!-- Logo -->
     <a class="navbar-brand d-flex align-items-center me-3" href="#">
       <img src="assets/img/logo.png" height="38" alt="Logo" class="me-2" />
-      <span class="fw-bold text-dark d-none d-md-inline"
-        >Businca System Software</span
-      >
+      <span class="fw-bold text-dark d-none d-md-inline">
+        Businca System Software
+      </span>
     </a>
-
-    <!-- Hamburger for Mobile -->
     <button
       class="navbar-toggler border-0"
       type="button"
@@ -23,29 +20,101 @@
     >
       <span class="navbar-toggler-icon"></span>
     </button>
-
     <div class="collapse navbar-collapse" id="navbarMenu">
       <ul class="navbar-nav me-auto align-items-lg-center"></ul>
 
       <div class="d-flex align-items-center">
-        <div class="dropdown me-3">
+        <div class="nav-item dropdown me-3">
           <a
-            class="nav-link text-dark dropdown-toggle"
+            class="nav-link dropdown-toggle"
+            data-testid="header-help-support"
             data-bs-toggle="dropdown"
-            href="#"
+            data-bs-auto-close="outside"
+            role="button"
+            #helpAndSupport
+            aria-expanded="false"
           >
-            <i class="fas fa-question-circle"></i>
+            <span class="nav-link-icon d-md-none d-lg-inline-block">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="icon icon-tabler icons-tabler-outline icon-tabler-help-hexagon"
+              >
+                <path stroke="none" d="M0 0h24v24H0z"></path>
+                <path
+                  d="M19.875 6.27c.7 .398 1.13 1.143 1.125 1.948v7.284c0 .809 -.443 1.555 -1.158 1.948l-6.75 4.27a2.269 2.269 0 0 1 -2.184 0l-6.75 -4.27a2.225 2.225 0 0 1 -1.158 -1.948v-7.285c0 -.809 .443 -1.554 1.158 -1.947l6.75 -3.98a2.33 2.33 0 0 1 2.25 0l6.75 3.98z"
+                ></path>
+                <path d="M12 16v.01"></path>
+                <path
+                  d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"
+                ></path>
+              </svg>
+            </span>
+            <span class="nav-link-title">Help & Support</span>
           </a>
-          <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-            <li><a class="dropdown-item" href="#">Help Center</a></li>
-            <li><a class="dropdown-item" href="#">Contact Support</a></li>
-          </ul>
+          <div class="dropdown-menu dropdown-menu-arrow" #helpAndSupportMenu>
+            <div class="dropdown-menu-columns width-max-content">
+              <div class="dropdown-menu-column">
+                <a
+                  class="dropdown-item"
+                  data-testid="header-help-support-menu-live-chat"
+                  [routerLink]="['/']"
+                >
+                  <i
+                    class="icon icon-tabler icons-tabler-outline icon-tabler-message-chatbot me-2"
+                  ></i>
+                  Live Chat
+                </a>
+                <a
+                  class="dropdown-item"
+                  data-testid="header-help-support-menu-request-callback"
+                  [routerLink]="['/']"
+                >
+                  <i
+                    class="icon icon-tabler icons-tabler-outline icon-tabler-phone-plus me-2"
+                  ></i>
+                  Request a Call Back
+                </a>
+                <a
+                  class="dropdown-item"
+                  data-testid="header-help-support-menu-support-tickets"
+                  [routerLink]="['/']"
+                >
+                  <i
+                    class="icon icon-tabler icons-tabler-outline icon-tabler-ticket me-2"
+                  ></i>
+                  Support Tickets
+                </a>
+                <a class="dropdown-item">
+                  <i
+                    class="icon icon-tabler icons-tabler-outline icon-tabler-message-dots me-2"
+                  ></i>
+                  Send Feedback or Comments
+                </a>
+                <a
+                  class="dropdown-item"
+                  data-testid="header-help-support-menu-whats-new"
+                  [routerLink]="['/']"
+                >
+                  <i
+                    class="icon icon-tabler icons-tabler-outline icon-tabler-mood-plus me-2"
+                  ></i>
+                  What's New
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
-
         <a class="nav-link text-dark me-3" href="#" title="Toggle Dark Mode">
           <i class="fas fa-moon"></i>
         </a>
-
         <a
           class="nav-link position-relative text-dark me-3"
           href="#"
@@ -56,7 +125,6 @@
             class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"
           ></span>
         </a>
-
         <div class="dropdown">
           <a
             class="nav-link d-flex align-items-center text-dark dropdown-toggle"
@@ -64,7 +132,7 @@
             href="#"
           >
             <img
-              src="assets/img/1.jpg"
+              src="assets/img/team.png"
               class="rounded-circle border border-primary"
               alt="User"
               width="36"
