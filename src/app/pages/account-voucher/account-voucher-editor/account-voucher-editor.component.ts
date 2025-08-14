@@ -79,28 +79,34 @@ export class AccountVoucherEditorComponent implements OnInit {
     this.loadVoucherTypes(() => {
       if (this.transactionTypes.length > 0) {
         this.search.voucherTypeId = this.transactionTypes[0].VoucherTypeId;
+
         this.loadVoucherSeries(this.search.voucherTypeId!, () => {
           if (this.transactionSubTypes.length > 0) {
             this.search.voucherSubtypeId =
               this.transactionSubTypes[0].voucherSeriesId;
           }
+
           this.loadLedgers(this.search.voucherTypeId!, () => {
             this.accountingTransactionDetails = [
               {
                 crDr: 'Dr',
                 accountId: null,
-                amount: undefined,
+                amountDr: 0,
+                amountCr: null,
                 remarks: '',
+                ledgerList: [],
               },
             ];
             this.search.transactionDate = new Date()
               .toISOString()
               .substring(0, 10);
+            this.onCrDrChange(this.accountingTransactionDetails[0]);
           });
         });
       }
     });
   }
+
   getTotalDr(): number {
     return this.accountingTransactionDetails
       .filter((row) => row.crDr === 'Dr')
@@ -143,6 +149,39 @@ export class AccountVoucherEditorComponent implements OnInit {
       },
     });
   }
+  onCrDrChange(row: any) {
+    if (!this.search.voucherTypeId) return;
+
+    const mode = row.crDr === 'Dr' ? 1 : 2;
+    this.accountVoucherService
+      .loadLedgers(this.companyId, this.search.voucherTypeId, mode)
+      .subscribe((res: any) => {
+        row.ledgerList = res;
+
+        if (!res.some((l: any) => l.ledgerId === row.accountId)) {
+          row.accountId = null;
+        }
+      });
+  }
+
+  newAccountingTransactionRow() {
+    if (!this.search.voucherTypeId) {
+      this.toastr.showWarning('Please select voucher type first.');
+      return;
+    }
+
+    const firstRowCrDr = this.accountingTransactionDetails[0]?.crDr || 'Dr';
+    const newRow = {
+      crDr: firstRowCrDr,
+      accountId: null,
+      amountDr: firstRowCrDr === 'Dr' ? 0 : null,
+      amountCr: firstRowCrDr === 'Cr' ? 0 : null,
+      ledgerList: [],
+    };
+
+    this.accountingTransactionDetails.push(newRow);
+    this.onCrDrChange(newRow);
+  }
 
   loadVoucherDetails(voucherId: number) {
     this.accountVoucherService
@@ -150,38 +189,53 @@ export class AccountVoucherEditorComponent implements OnInit {
       .subscribe({
         next: (response: any) => {
           const v = response.voucher;
+
           this.search.voucherTypeId = Number(v.voucherTypeId);
           this.search.transactionDate = v.voucherDate
-            ? v.voucherDate.substring(0, 10)
+            ? v.voucherDate.split('T')[0]
             : '';
+
           this.search.voucherNumber = v.voucherNo;
           this.search.remarks = v.narration1;
 
-          this.loadLedgers(this.search.voucherTypeId!, () => {
-            this.loadVoucherSeries(this.search.voucherTypeId!, () => {
-              const foundSeries = this.transactionSubTypes.find(
-                (s: any) =>
-                  Number(s.voucherSeriesId) === Number(v.voucherSeriesId)
-              );
-              this.search.voucherSubtypeId = foundSeries
-                ? Number(foundSeries.voucherSeriesId)
-                : this.transactionSubTypes[0]?.voucherSeriesId ?? undefined;
-              this.accountingTransactionDetails = response.details.map(
-                (txn: any) => {
-                  const match = this.ledgers.find(
-                    (l) => l.ledgerName === txn.ledgerName
+          this.loadVoucherSeries(this.search.voucherTypeId, () => {
+            const foundSeries = this.transactionSubTypes.find(
+              (s: any) =>
+                Number(s.voucherSeriesId) === Number(v.voucherSeriesId)
+            );
+            this.search.voucherSubtypeId = foundSeries
+              ? Number(foundSeries.voucherSeriesId)
+              : this.transactionSubTypes[0]?.voucherSeriesId ?? undefined;
+
+            const detailsArray: any[] = [];
+            let rowsProcessed = 0;
+
+            response.details.forEach((txn: any, index: number) => {
+              const crDrValue = txn.acctType === 1 ? 'Dr' : 'Cr';
+              const mode = crDrValue === 'Dr' ? 1 : 2;
+
+              this.accountVoucherService
+                .loadLedgers(this.companyId, this.search.voucherTypeId!, mode)
+                .subscribe((res: any) => {
+                  const match = res.find(
+                    (l: any) => l.ledgerName === txn.ledgerName
                   );
 
-                  return {
-                    crDr: txn.acctType === 1 ? 'Dr' : 'Cr',
+                  detailsArray[index] = {
+                    crDr: crDrValue,
+                    ledgerList: res,
                     accountId: match ? match.ledgerId : null,
                     amountDr: txn.acctType === 1 ? Math.abs(txn.amount) : null,
                     amountCr: txn.acctType === 2 ? Math.abs(txn.amount) : null,
                     remarks: txn.shNarration,
                     trnTypeId: txn.trnTypeId || 1,
                   };
-                }
-              );
+
+                  rowsProcessed++;
+                  if (rowsProcessed === response.details.length) {
+                    this.accountingTransactionDetails = detailsArray;
+                  }
+                });
             });
           });
         },
@@ -248,16 +302,6 @@ export class AccountVoucherEditorComponent implements OnInit {
           },
         });
     }
-  }
-
-  newAccountingTransactionRow() {
-    this.accountingTransactionDetails.push({
-      crDr: this.crDrList[0],
-      accountId: this.ledgers?.length ? this.ledgers[0].ledgerId : null,
-      amount: null,
-      remarks: '',
-      trnTypeId: 1,
-    });
   }
 
   removeAccountingTransactionRow(item: any) {
