@@ -1,249 +1,276 @@
 import {
   Component,
-  Input,
-  Output,
-  EventEmitter,
   OnInit,
-  OnChanges,
-  SimpleChanges,
+  ViewChild,
+  Input,
+  HostListener,
 } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  Validators,
-  FormsModule,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { NgForm, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { Ledger, LedgersService } from '../ledgers.service';
+import { BsModalRef } from 'ngx-bootstrap/modal';
+import { Subject } from 'rxjs';
+import { LedgersService } from '../ledgers.service';
+import { ToastrMessage } from '../../../utils/services/toastrmessage.service';
+import { ErrorHandlingService } from '../../../utils/services/error-handling.service';
+import { AppIsLoadingComponent } from '../../common/app-is-loading.component';
+import { AgGridModule } from 'ag-grid-angular';
+import { ToastrModule } from 'ngx-toastr';
 
 @Component({
   selector: 'app-ledgers-editor',
   templateUrl: './ledgers-editor.component.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    AppIsLoadingComponent,
+    AgGridModule,
+    ToastrModule,
+  ],
 })
-export class LedgersEditorComponent implements OnInit, OnChanges {
-  @Input() ledgers: Ledger[] = [];
-  @Input() isEditMode = false;
-  @Input() selectedEntry: any;
+export class LedgersEditorComponent implements OnInit {
+  @ViewChild('f') form!: NgForm;
 
-  @Output() saved = new EventEmitter<void>();
-  @Output() cancel = new EventEmitter<void>();
+  @Input() formState: 'NEW' | 'EDIT' = 'NEW';
+  @Input() companyId: number = 0;
+  @Input() editLedgerId!: number;
 
-  form: FormGroup;
-  ledgerModes: any[] = [];
+  isLoading = false;
+  dataChanged = false;
+  onClose = new Subject<boolean>();
+
+  ledger: any = {
+    ledgerName: '',
+    printName: '',
+    parentGroup: null,
+    ledgerStatus: 1,
+    openingBalance: 0,
+    openingBalanceMode: 2,
+    city: null,
+    contactPerson: '',
+    address: '',
+    address2: '',
+    address3: '',
+    state: '',
+    district: '',
+    phone: '',
+    cell: '',
+    email: '',
+    gstNo: '',
+    tranMode: 1,
+    tin: '',
+    pan: '',
+    saccode: '',
+    adharCardNo: '',
+    ifscCode: '',
+    protected: false,
+    disabled: false,
+    bankAcctNo: '',
+    accountBranch: '',
+  };
+
   ledgerGroups: any[] = [];
+  ledgerModes: any[] = [];
   ledgerStatusList: any[] = [];
   cities: any[] = [];
+  private dropdownsLoaded = 0;
+  private editLoaded = false;
 
-  constructor(private fb: FormBuilder, private service: LedgersService) {
-    this.form = this.fb.group({
-      ledgerName: ['', Validators.required],
-      printName: [''],
-      parentGroup: [],
-      ledgerStatus: [1, Validators.required],
-      openingBalance: [0],
-      openingBalanceMode: [2],
-      city: [''],
-      contactPerson: [''],
-      address: [''],
-      address2: [''],
-      address3: [''],
-      state: [''],
-      district: [''],
-      phone: [''],
-      cell: [''],
-      email: [''],
-      gstNo: [''],
-      tin: [''],
-      pan: [''],
-      tranMode: [''],
-      saccode: [''],
-      adharCardNo: [''],
-      ifscCode: [''],
-      disabled: [false],
-      protected: [false],
-      bankAcctNo: [''],
-      accountBranch: [''],
-    });
-  }
+  constructor(
+    public bsModalRef: BsModalRef,
+    private ledgerService: LedgersService,
+    private toastr: ToastrMessage,
+    private errorHandler: ErrorHandlingService
+  ) {}
 
   ngOnInit(): void {
+    this.loadDropdowns();
+    if (this.isEditMode && this.editLedgerId) {
+      // loadLedgerForEdit will be called after dropdowns loaded
+      this.editLoaded = false;
+    }
+  }
+
+  get isEditMode() {
+    return this.formState === 'EDIT';
+  }
+
+  private loadDropdowns() {
     this.getLedgerGroups();
     this.getLedgerModes();
     this.getLedgerStatus();
     this.getCities();
   }
 
-  getLedgerGroups() {
-    this.service
-      .getLedgerGroups()
-      .toPromise()
-      .then((data) => {
-        this.ledgerGroups = data.ledgerGroup || [];
-        if (!this.isEditMode && this.ledgerGroups.length > 0) {
-          this.form.patchValue({ parentGroup: this.ledgerGroups[0].GroupId });
+  private getLedgerGroups() {
+    this.ledgerService.getParentGroups().subscribe({
+      next: (data: any) => {
+        this.ledgerGroups = data.groups || [];
+        if (!this.isEditMode && this.ledgerGroups.length) {
+          this.ledger.parentGroup = this.ledgerGroups[0].GroupId;
         }
         this.tryPatchEdit();
-      });
+      },
+      error: (err: any) => this.errorHandler.errors(err),
+    });
   }
 
-  getLedgerModes() {
-    this.service
-      .getLedgerModes()
-      .toPromise()
-      .then((data) => {
+  private getLedgerModes() {
+    this.ledgerService.getLedgerModes().subscribe({
+      next: (data: any) => {
         this.ledgerModes = data.ledgerMode || [];
-        if (!this.isEditMode && this.ledgerModes.length > 0) {
-          this.form.patchValue({
-            openingBalanceMode: this.ledgerModes[0].ledgerModeId,
-          });
+        if (!this.isEditMode && this.ledgerModes.length) {
+          this.ledger.openingBalanceMode = this.ledgerModes[0].ledgerModeId;
         }
         this.tryPatchEdit();
-      });
+      },
+      error: (err: any) => this.errorHandler.errors(err),
+    });
   }
 
-  getLedgerStatus() {
-    this.service
-      .getLedgerStatus()
-      .toPromise()
-      .then((data) => {
-        this.ledgerStatusList = data.ledgerStatusId || [];
-        if (!this.isEditMode && this.ledgerStatusList.length > 0) {
-          this.form.patchValue({
-            ledgerStatus: this.ledgerStatusList[0].LedgerStatusId,
-          });
+  private getLedgerStatus() {
+    this.ledgerService.getLedgerStatus().subscribe({
+      next: (data: any) => {
+        this.ledgerStatusList = data.ledgerStatus || [];
+        if (!this.isEditMode && this.ledgerStatusList.length) {
+          this.ledger.ledgerStatus = this.ledgerStatusList[0].LedgerStatusId;
         }
         this.tryPatchEdit();
-      });
+      },
+      error: (err: any) => this.errorHandler.errors(err),
+    });
   }
 
-  getCities() {
-    this.service
-      .getCities()
-      .toPromise()
-      .then((data) => {
+  private getCities() {
+    this.ledgerService.getCities().subscribe({
+      next: (data: any) => {
         this.cities = data.cities || [];
-        if (!this.isEditMode && this.cities.length > 0) {
-          this.form.patchValue({ city: this.cities[0].CityId });
+        if (!this.isEditMode && this.cities.length) {
+          this.ledger.city = this.cities[0].CityId;
         }
         this.tryPatchEdit();
-      });
+      },
+      error: (err: any) => this.errorHandler.errors(err),
+    });
   }
 
-  private dropdownsLoaded = 0;
   private tryPatchEdit() {
     this.dropdownsLoaded++;
-    if (this.isEditMode && this.dropdownsLoaded >= 4) {
-      this.saveFormForEdit();
+    if (this.isEditMode && !this.editLoaded && this.dropdownsLoaded >= 4) {
+      this.loadLedgerForEdit(this.editLedgerId);
+      this.editLoaded = true;
     }
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes['selectedEntry'] && this.selectedEntry && this.isEditMode) {
-      this.saveFormForEdit();
-    }
-  }
-
-  saveFormForEdit() {
-    const e = this.selectedEntry;
-    if (!e) return;
-
-    const matchedCity = this.getCityNameById(e.CityId) || e.City || '';
-    this.form.patchValue({
-      ledgerName: e.ledgerName || e.LedgerName,
-      printName: e.printName || e.PrintName,
-      parentGroup: e.parentId || e.ParentId,
-      ledgerStatus: Number(e.ledgerStatusId || e.LedgerStatusId || 1),
-      openingBalance: e.openingAmt || e.OpeningAmt,
-      openingBalanceMode: Number(this.selectedEntry?.ModeId || 2),
-      city: matchedCity,
-      contactPerson: e.ContactPersonName || e.ContactPerson,
-      address: e.address1 || e.Address1 || e.Address,
-      address2: e.address2 || '',
-      address3: e.address3 || '',
-      state: e.state || '',
-      district: e.district || '',
-      phone: e.Phone || '',
-      cell: e.Mobile || e.Cell,
-      email: e.email || '',
-      gstNo: e.gstno || e.GSTNO || '',
-      tranMode: e.TransactionModeId || e.TranMode || 1,
-      tin: e.tin || '',
-      pan: e.pan || '',
-      saccode: e.saccode || '',
-      adharCardNo: e.adharCardNo || '',
-      ifscCode: e.ifscCode || '',
-      protected: e.protected || false,
-      disabled: e.disabled || false,
-      bankAcctNo: e.bankAcctNo || '',
-      accountBranch: e.accountBranch || '',
+  private loadLedgerForEdit(ledgerId: number) {
+    this.isLoading = true;
+    this.ledgerService.getLedger(ledgerId).subscribe({
+      next: (res: any) => {
+        const e = res.ledger?.[0];
+        if (e) {
+          this.ledger = {
+            ledgerName: e.ledgerName,
+            printName: e.printName,
+            parentGroup: e.parentId,
+            ledgerStatus: Number(e.ledgerStatusId),
+            openingBalance: e.openingAmt,
+            openingBalanceMode: Number(e.ModeId),
+            city: e.CityId,
+            contactPerson: e.ContactPersonName,
+            address: e.address1,
+            address2: e.address2,
+            address3: e.address3,
+            state: e.state,
+            district: e.district,
+            phone: e.Phone,
+            cell: e.Mobile,
+            email: e.email,
+            gstNo: e.gstno,
+            tranMode: e.TransactionModeId,
+            tin: e.tin,
+            pan: e.pan,
+            saccode: e.saccode,
+            adharCardNo: e.adharCardNo,
+            ifscCode: e.ifscCode,
+            protected: e.protected,
+            disabled: e.disabled,
+            bankAcctNo: e.bankAcctNo,
+            accountBranch: e.accountBranch,
+          };
+        }
+        this.isLoading = false;
+      },
+      error: (err: any) => {
+        this.isLoading = false;
+        this.errorHandler.errors(err);
+      },
     });
   }
 
-  getCityNameById(Id: number): string | undefined {
-    const city = this.cities.find((c) => c.CityId === Number(Id));
-    return city?.CityName;
+  save() {
+    this.saveLedger(true);
   }
 
-  saveLedgers() {
-    if (this.form.invalid) return;
+  saveAndAddMore() {
+    this.saveLedger(false);
+  }
 
-    const formValue = this.form.value;
+  markTouched(form: NgForm) {
+    Object.values(form.controls).forEach((control) => control?.markAsTouched());
+  }
+
+  saveLedger(closeModal: boolean = true) {
+    if (!this.form.valid) {
+      this.scrollToFirstInvalidInputControl();
+      return;
+    }
+
+    this.isLoading = true;
 
     const payload = {
-      companyId: 2,
-      ledgerId:
-        this.isEditMode && this.selectedEntry?.LedgerId
-          ? Number(this.selectedEntry.LedgerId)
-          : undefined,
-
-      ledgerName: formValue.ledgerName?.trim(),
-      printName: formValue.printName?.trim(),
-      parentId: Number(formValue.parentGroup),
-      ledgerStatusId: Number(formValue.ledgerStatus) || 1,
-      gstno: formValue.gstNo?.trim(),
-      address1: formValue.address?.trim(),
-      address2: formValue.address2?.trim(),
-      address3: formValue.address3?.trim(),
-      ContactPersonName: formValue.contactPerson?.trim(),
-      city: formValue.city,
-      district: formValue.district?.trim(),
-      state: formValue.state?.trim(),
-      Mobile: formValue.cell?.trim(),
-      Phone: formValue.phone?.trim(),
-      email: formValue.email?.trim(),
-      tin: formValue.tin?.trim(),
-      pan: formValue.pan?.trim(),
-      ModeId: Number(formValue.openingBalanceMode),
-      disabled: !!formValue.disabled,
-      TransactionModeId: Number(formValue.tranMode),
-      saccode: formValue.saccode?.trim(),
-      adharCardNo: formValue.adharCardNo?.trim(),
-      ifscCode: formValue.ifscCode?.trim(),
-      protected: !!formValue.protected,
-      bankAcctNo: formValue.bankAcctNo?.trim(),
-      accountBranch: formValue.accountBranch?.trim(),
-      openingAmt: Number(formValue.openingBalance),
+      ...this.ledger,
+      companyId: this.companyId,
+      ledgerStatusId: Number(this.ledger.ledgerStatus),
+      openingAmt: Number(this.ledger.openingBalance),
+      ModeId: Number(this.ledger.openingBalanceMode),
+      parentId: this.ledger.parentGroup,
     };
 
-    const saveOrUpdate$ = this.isEditMode
-      ? this.service.updateLedger(payload)
-      : this.service.saveLedger(payload);
+    const request = this.isEditMode
+      ? this.ledgerService.updateLedger(payload)
+      : this.ledgerService.saveLedger(payload);
 
-    saveOrUpdate$.subscribe({
+    request.subscribe({
       next: () => {
-        alert(this.isEditMode ? 'Ledger Updated!' : 'Ledger Saved!');
-        this.saved.emit();
+        this.isLoading = false;
+        this.toastr.showSuccessMessage(
+          this.isEditMode ? 'Ledger Updated' : 'Ledger Saved'
+        );
+        this.onClose.next(true);
+        if (closeModal) this.bsModalRef.hide();
+        if (!closeModal) this.form.resetForm();
       },
-      error: (err) => {
-        alert(this.isEditMode ? 'Update Failed!' : 'Save Failed!');
+      error: (err: any) => {
+        this.isLoading = false;
+        this.errorHandler.errors(err);
       },
     });
   }
 
-  onCancel(): void {
-    this.cancel.emit();
+  cancel() {
+    if (this.isLoading) return;
+    this.bsModalRef.hide();
+  }
+
+  scrollToFirstInvalidInputControl() {
+    const invalidControl: HTMLElement = document.querySelector(
+      'form .ng-invalid'
+    ) as HTMLElement;
+    if (invalidControl) invalidControl.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  onKeyEscape() {
+    this.cancel();
   }
 }

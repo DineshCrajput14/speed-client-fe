@@ -1,91 +1,75 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { environment } from '../../../environments/environment';
 
 export interface Ledger {
-  LedgerId: number;
-  LedgerName: string;
-}
-
-export interface LedgerEntry {
-  Id: number;
-  voucherType: string;
-  voucherDate: string;
-  voucherNo: string;
-  ledgerId?: number;
-}
-
-interface LedgerPayload {
-  companyId: number;
+  id: number;
   ledgerName: string;
-  printName: string;
-  ledgerStatusId: any;
-  gstno: string;
-  address: string;
-  city: string;
-  mode: number;
-  openingAmt: number;
-  enabled: number;
-  ledgerId?: number;
-  parentId?: number;
+  parentGroup?: { name: string };
+  [key: string]: any;
 }
+
 @Injectable({
   providedIn: 'root',
 })
 export class LedgersService {
-  private baseUrl = 'http://localhost:8800/api/ledger';
+  private baseUrl = `${environment.apiBaseUrl}ledger`;
+
+  ledgerIdNew?: number;
 
   constructor(private http: HttpClient) {}
-
-  getLedgerList(companyId: number = 2): Observable<Ledger[]> {
-    return this.http.get<Ledger[]>(
-      `${this.baseUrl}/getall?companyId=${companyId}`
-    );
+  getLedger(ledgerId: number): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}/get/${ledgerId}`);
   }
 
-  getAll(companyId: number = 2): Observable<LedgerEntry[]> {
-    return this.http.get<LedgerEntry[]>(
-      `${this.baseUrl}/getall?companyId=${companyId}`
+  getLedgerList(params?: any, companyId: number = 2): Observable<any> {
+    let query = `companyId=${companyId}`;
+    if (params?.ledgerName) query += `&ledgerName=${params.ledgerName}`;
+    if (params?.statusId) query += `&statusId=${params.statusId}`;
+    if (params?.parentGroupId)
+      query += `&parentGroupId=${params.parentGroupId}`;
+
+    return this.http.get<any>(`${this.baseUrl}/getall?${query}`);
+  }
+  getAll(companyId: number = 2): Observable<any[]> {
+    return this.getLedgerList({}, companyId).pipe(
+      map((res: any) => res.Ledgers || [])
     );
   }
-
+  getLedgerGroups(companyId: number = 2): Observable<any> {
+    return this.http.get(
+      `${environment.apiBaseUrl}ledgerGroup/showledgerGroup?companyId=${companyId}`
+    );
+  }
+  getParentGroups(companyId: number = 2): Observable<any> {
+    return this.getLedgerGroups(companyId);
+  }
   saveLedger(data: any) {
     return this.http.post(`${this.baseUrl}/save`, data);
   }
-
   updateLedger(data: any) {
     return this.http.put(`${this.baseUrl}/update`, data);
   }
-
-  delete(ledgerId: number) {
-    const body = {
-      companyId: 2,
-      ledgerId: ledgerId,
-    };
+  deleteLedger(ledgerId: number) {
+    const body = { companyId: 2, ledgerId };
     return this.http.request('delete', `${this.baseUrl}/delete`, { body });
-  }
-
-  getLedgerGroups(companyId: number = 2): Observable<any> {
-    return this.http.get<any>(
-      `http://localhost:8800/api/ledgerGroup/showledgerGroup?companyId=${companyId}`
-    );
   }
 
   getLedgerModes(companyId: number = 2): Observable<any> {
     return this.http.get<any>(
-      `http://localhost:8800/api/misc/getLedgerMode?companyId=${companyId}`
+      `${environment.apiBaseUrl}misc/getLedgerMode?companyId=${companyId}`
     );
   }
-
   getLedgerStatus(companyId: number = 2): Observable<any> {
     return this.http.get<any>(
-      `http://localhost:8800/api/misc/getLedgerGstStatus?companyId=${companyId}`
+      `${environment.apiBaseUrl}misc/getLedgerGstStatus?companyId=${companyId}`
     );
   }
-
   getCities(companyId: number = 2): Observable<any> {
     return this.http.get<any>(
-      `http://localhost:8800/api/city/getAll?companyId=${companyId}`
+      `${environment.apiBaseUrl}city/getAll?companyId=${companyId}`
     );
   }
 }

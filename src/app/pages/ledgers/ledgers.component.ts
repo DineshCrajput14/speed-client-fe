@@ -1,125 +1,246 @@
-import { Component, OnInit } from '@angular/core';
-import { LedgersService, Ledger } from './ledgers.service';
+import { Component, OnInit, Optional } from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { LedgersEditorComponent } from './ledgers-editor/ledgers-editor.component';
-import { ColDef, GridApi, GridReadyEvent } from 'ag-grid-community';
-import { Subject } from 'rxjs';
-import { EditDeleteRendererComponent } from '../common/renderer/edit-delete-rendered.component';
 import { AgGridModule } from 'ag-grid-angular';
+import { ToastrModule } from 'ngx-toastr';
 
-export interface LedgerEntry {
-  id: number;
-  ledgerId: number;
-}
+import { Ledger, LedgersService } from './ledgers.service';
+import { ToastrMessage } from '../../utils/services/toastrmessage.service';
+import { AuthService } from '../../utils/services/auth.service';
+import { ErrorHandlingService } from '../../utils/services/error-handling.service';
+import { EditDeleteRendererComponent } from '../common/renderer/edit-delete-rendered.component';
+import { LedgersEditorComponent } from './ledgers-editor/ledgers-editor.component';
+import { DeleteModalComponent } from '../common/delete-modal/delete-modal.component';
+import { CacheService } from '../../utils/services/cache.service';
+import { AppIsLoadingComponent } from '../common/app-is-loading.component';
+import { ExcelService } from '../common/export-file.service';
+import { NoRecordFoundImageComponent } from '../common/no-record-found-image.component';
 
 @Component({
-  selector: 'app-ledgers',
+  selector: 'app-ledger',
   templateUrl: './ledgers.component.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, LedgersEditorComponent, AgGridModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    AppIsLoadingComponent,
+    AgGridModule,
+    ToastrModule,
+    NoRecordFoundImageComponent,
+  ],
 })
-export class LedgersComponent implements OnInit {
+export class LedgerComponent implements OnInit {
   isLoading = false;
-  gridApi!: GridApi;
-  rowCount = 0;
-  onClose = new Subject<boolean>();
-  entries: LedgerEntry[] = [];
+  gridApi: any;
   ledgers: Ledger[] = [];
-
-  selectedEntry: any = null;
-  showModal = false;
-  isEditMode = false;
+  isShowLoadingSpinner = true;
   defaultColDef = { resizable: true };
+  ledgerStatuses = [
+    { id: 'ACTIVE', name: 'Active' },
+    { id: 'INACTIVE', name: 'Inactive' },
+  ];
 
-  gridColumnDefsLedger: ColDef[] = [
+  parentGroups: any[] = [];
+  gridRowDataLedgers: any[] = [];
+  rowCount = 0;
+
+  search = {
+    ledgerName: '',
+    statusId: undefined as string | undefined,
+    mobileNo: '',
+    gstNo: '',
+    email: '',
+    parentGroupId: undefined as number | undefined,
+  };
+
+  ledgerDetails: any = {};
+  ledgerId: any;
+
+  gridColumnDefsLedgers = [
     {
       headerName: 'Ledger Name',
       field: 'ledgerName',
-      width: 150,
+      width: 180,
       sortable: true,
-      sort: 'asc',
       filter: true,
     },
     {
       headerName: 'Parent Group',
-      field: 'groupName',
-      width: 140,
+      field: 'parentGroupName',
+      width: 150,
       sortable: true,
       filter: true,
     },
     {
       headerName: 'Action',
-      field: 'Action',
-      width: 140,
+      field: 'action',
+      width: 150,
       cellRenderer: EditDeleteRendererComponent,
       cellRendererParams: {
-        onEdit: this.openModalFromLedger.bind(this),
-        onDelete: this.deleteLedger.bind(this),
+        onEdit: this.editLedgerModal.bind(this),
+        onDelete: this.deleteLedgerModal.bind(this),
       },
     },
   ];
-  constructor(private service: LedgersService) {}
+
+  constructor(
+    private title: Title,
+    public ledgersService: LedgersService,
+    private toastrMessage: ToastrMessage,
+    private excelService: ExcelService,
+    @Optional() public bsModalRef: BsModalRef,
+    public authService: AuthService,
+    private modalService: BsModalService,
+    private errorHandlingService: ErrorHandlingService,
+    private cacheService: CacheService
+  ) {}
 
   ngOnInit() {
-    this.getLedgers();
+    this.title.setTitle('Ledgers | SFS');
+    this.loadSearchParamsFromCache();
   }
 
-  getEntries() {
-    this.service.getAll().subscribe((data: any) => {
-      this.entries = data.Ledgers || [];
+  getParentGroups() {
+    this.ledgersService.getParentGroups().subscribe({
+      next: (result: any) => {
+        this.parentGroups = result.groups || [];
+      },
+      error: (err: any) => this.errorHandlingService.errors(err),
     });
   }
 
   getLedgers() {
-    this.isLoading = true;
+    this.gridRowDataLedgers = [];
     this.rowCount = 0;
-    this.service.getLedgerList().subscribe((data: any) => {
-      this.ledgers = data.Ledgers || [];
-      this.rowCount = this.ledgers.length;
+    const params: any = {};
+
+    if (this.search.ledgerName)
+      params.ledgerName = this.search.ledgerName.trim();
+    if (this.search.statusId) params.statusId = this.search.statusId;
+    if (this.search.parentGroupId)
+      params.parentGroupId = this.search.parentGroupId;
+
+    this.isLoading = true;
+    this.isShowLoadingSpinner = true;
+    this.saveSearchParamsToCache();
+
+    this.ledgersService.getLedgerList(params).subscribe({
+      next: (result: any) => {
+        const ledgers = result.Ledgers || [];
+        if (ledgers.length) {
+          this.gridRowDataLedgers = ledgers.map((ledger: Ledger) => ({
+            ...ledger,
+            parentGroupName:
+              ledger.parentGroup?.name || ledger['groupName'] || '',
+          }));
+          this.rowCount = this.gridRowDataLedgers.length;
+        } else {
+          this.gridRowDataLedgers = [];
+          this.rowCount = 0;
+          this.toastrMessage.showWarning('No ledger records found');
+        }
+        this.isLoading = false;
+        this.isShowLoadingSpinner = false;
+        this.getParentGroups();
+      },
+      error: (err: any) => {
+        this.isLoading = false;
+        this.isShowLoadingSpinner = false;
+        this.errorHandlingService.errors(err);
+      },
     });
   }
 
-  onGridReady(params: GridReadyEvent) {
+  newLedgerModal() {
+    this.modalService.show(LedgersEditorComponent, {
+      animated: true,
+      backdrop: 'static',
+      keyboard: false,
+      class: 'modal-xl',
+    });
+  }
+
+  editLedgerModal(data: any) {
+    this.modalService.show(LedgersEditorComponent, {
+      animated: true,
+      backdrop: 'static',
+      keyboard: false,
+      class: 'modal-xl',
+      initialState: {
+        editLedgerId: data.ledgerId,
+        formState: 'EDIT',
+        companyId: 2,
+      },
+    });
+  }
+
+  deleteLedgerModal(data: any) {
+    const name = this.gridRowDataLedgers.find(
+      (ledger) => ledger.ledgerId === data.ledgerId
+    )?.ledgerName;
+    if (!name) return;
+
+    this.modalService.show(DeleteModalComponent, {
+      animated: true,
+      backdrop: 'static',
+      keyboard: false,
+      class: 'modal-md',
+      initialState: {
+        message: `Do you want to remove ledger <b>"${name}"</b>?`,
+        name,
+      },
+    });
+  }
+
+  saveSearchParamsToCache() {
+    this.cacheService.ledger = { search: { ...this.search } };
+  }
+
+  loadSearchParamsFromCache() {
+    const params = this.cacheService.ledger?.search || {};
+    this.search = {
+      ledgerName: params.ledgerName || '',
+      statusId: params.statusId,
+      mobileNo: params.mobileNo || '',
+      email: params.email || '',
+      gstNo: params.gstNo || '',
+      parentGroupId: params.parentGroupId,
+    };
+    this.getLedgers();
+  }
+
+  exportFile() {
+    let excelFileRecord: any[] = [];
+    this.gridApi.forEachNodeAfterFilterAndSort((row: any, index: number) => {
+      excelFileRecord.push({
+        'Sr No.': index + 1,
+        'Ledger Name': row.data.ledgerName,
+        'Parent Group': row.data.parentGroupName,
+      });
+    });
+    this.excelService.exportAsExcelFile(excelFileRecord, 'ledger-groups');
+  }
+
+  onGridReady(params: any) {
     this.gridApi = params.api;
   }
 
-  onFilterChanged(params: { api: GridApi }) {
-    this.rowCount = params.api?.getDisplayedRowCount();
-  }
-
-  getLedgerNameById(id: number): string {
-    const ledger = this.ledgers.find((l) => l.LedgerId === id);
-    return ledger ? ledger.LedgerName : '-';
-  }
-
-  openModalFromLedger(ledger: any) {
-    this.selectedEntry = ledger;
-    this.isEditMode = true;
-    this.showModal = true;
-  }
-
-  openModal(entry: any, isEdit: boolean) {
-    this.selectedEntry = entry;
-    this.isEditMode = isEdit;
-    this.showModal = true;
-  }
-
-  closeModal() {
-    this.showModal = false;
-  }
-
-  onSaved() {
-    this.closeModal();
-    this.getEntries();
-  }
-
-  deleteLedger(id: number) {
-    if (confirm('Delete this entry?')) {
-      this.service.delete(id).subscribe({
-        next: () => this.getEntries(),
-        error: (err) => console.error('Delete failed', err),
-      });
+  onLedgerSelectionChanged() {
+    const rows = this.gridApi.getSelectedRows();
+    if (rows.length) {
+      this.ledgerId = rows[0].ledgerId;
+      this.ledgerDetails = rows[0];
     }
+  }
+
+  onFilterChanged(params: any) {
+    this.rowCount = params.api.getDisplayedRowCount();
+  }
+
+  selectLedgerById() {
+    if (this.gridApi?.getRowNode(0))
+      this.gridApi.getRowNode(0).setSelected(true);
   }
 }

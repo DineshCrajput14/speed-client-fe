@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { CitiesComponent } from './pages/cities/cities.component';
 import { CastComponent } from './pages/cast/cast.component';
 import { LedgerGroupsComponent } from './pages/ledger-groups/ledger-groups.component';
-import { LedgersComponent } from './pages/ledgers/ledgers.component';
+import { LedgerComponent } from './pages/ledgers/ledgers.component';
 import { AccountVoucherComponent } from './pages/account-voucher/account-voucher.component';
 import { LedgerReportComponent } from './pages/report/ledger-report/ledger-report.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
@@ -26,7 +26,7 @@ export const routes: Routes = [
     component: LedgerGroupsComponent,
     canActivate: [authGuard],
   },
-  { path: 'ledgers', component: LedgersComponent, canActivate: [authGuard] },
+  { path: 'ledgers', component: LedgerComponent, canActivate: [authGuard] },
   {
     path: 'account-voucher',
     component: AccountVoucherComponent,

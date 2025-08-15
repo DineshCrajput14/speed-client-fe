@@ -2,100 +2,204 @@
   <div class="container-fluid px-0 pb-2">
     <div class="row g-0 align-items-center">
       <div class="col-12">
-        <h2 class="page-title text-start mb-0">Ledger</h2>
+        <h2 class="page-title text-start mb-0">Ledgers</h2>
       </div>
     </div>
   </div>
 </div>
-<div class="row">
-  <div class="col-md-4">
-    <div class="col-12">
-      <ag-grid-angular
-        [rowData]="ledgers"
-        style="width: 100%; height: 55vh"
-        [columnDefs]="gridColumnDefsLedger"
-        [defaultColDef]="defaultColDef"
-        class="ag-theme-alpine"
-        [defaultColDef]="defaultColDef"
-        (gridReady)="onGridReady($event)"
-        (filterChanged)="onFilterChanged($event)"
-      >
-      </ag-grid-angular>
-    </div>
-    <div class="mt-2 fw-bold">Total Records: {{ rowCount }}</div>
-  </div>
-  <div class="col-md-5">
-    <ul class="nav nav-tabs mb-3" role="tablist">
-      <li class="nav-item" role="presentation">
-        <button
-          class="nav-link active"
-          id="tab1-tab"
-          data-bs-toggle="tab"
-          data-bs-target="#tab1"
-          type="button"
-          role="tab"
-          aria-selected="true"
-        >
-          Particular Ledger
-        </button>
-      </li>
-      <li class="nav-item" role="presentation">
-        <button
-          class="nav-link"
-          id="tab2-tab"
-          data-bs-toggle="tab"
-          data-bs-target="#tab2"
-          type="button"
-          role="tab"
-          aria-selected="false"
-        >
-          Ledger
-        </button>
-      </li>
-    </ul>
+<section class="content">
+  <div class="container-fluid p-0">
+    <form #f="ngForm" (ngSubmit)="f.form.valid && getLedgers()">
+      <div class="row">
+        <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
+          <div class="form-group row">
+            <label class="col-md-4 col-form-label text-md-end px-0"
+              >Ledger Name:</label
+            >
+            <div class="col-md-8">
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="search.ledgerName"
+                name="ledgerName"
+                maxlength="255"
+                placeholder="Enter Ledger Name"
+              />
+            </div>
+          </div>
+        </div>
 
-    <div class="tab-content">
-      <div class="tab-pane fade show active" id="tab1" role="tabpanel">
-        <p>Select a ledger entry to view particular details.</p>
+        <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
+          <div class="form-group row">
+            <label class="col-md-4 col-form-label text-md-end">Status:</label>
+            <div class="col-md-8">
+              <select
+                class="form-select"
+                [(ngModel)]="search.statusId"
+                name="statusId"
+              >
+                <option [ngValue]="undefined">All</option>
+                <option
+                  *ngFor="let status of ledgerStatuses"
+                  [ngValue]="status.id"
+                >
+                  {{ status.name }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
+          <div class="form-group row">
+            <label class="col-md-4 col-form-label text-md-end"
+              >Parent Group:</label
+            >
+            <div class="col-md-8">
+              <select
+                class="form-select"
+                [(ngModel)]="search.parentGroupId"
+                name="parentGroupId"
+              >
+                <option [ngValue]="undefined">All</option>
+                <option
+                  *ngFor="let group of parentGroups"
+                  [ngValue]="group.groupId"
+                >
+                  {{ group.groupName }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
+          <div class="form-group row">
+            <label class="col-md-4 col-form-label text-md-end">GST No:</label>
+            <div class="col-md-8">
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="search.gstNo"
+                name="gstNo"
+                maxlength="15"
+                placeholder="Enter GST No"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
+          <div class="form-group row">
+            <label class="col-md-4 col-form-label text-md-end"
+              >Mobile No:</label
+            >
+            <div class="col-md-8">
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="search.mobileNo"
+                name="mobileNo"
+                maxlength="10"
+                placeholder="Enter Mobile No"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="col-auto ms-auto">
+          <button class="btn btn-dark" type="submit" [disabled]="isLoading">
+            <i
+              *ngIf="isLoading"
+              class="spinner-border spinner-border-sm me-1"
+            ></i>
+            <i *ngIf="!isLoading" class="fas fa-search pe-1"></i>
+            Search
+          </button>
+        </div>
       </div>
-      <div class="tab-pane fade" id="tab2" role="tabpanel">
-        <p>Ledger activity or transactions will appear here.</p>
+      <div class="row" *ngIf="isLoading">
+        <app-is-loading></app-is-loading>
+      </div>
+      <div class="row" *ngIf="!(gridRowDataLedgers || []).length && !isLoading">
+        <div class="col-12">
+          <div class="d-flex justify-content-center align-items-center">
+            <app-no-record-found-image
+              [masterName]="'Account Voucher'"
+              [isImportFunctional]="false"
+            ></app-no-record-found-image>
+          </div>
+        </div>
+      </div>
+      <div class="row mt-2">
+        <div class="col-sm-4">
+          <ag-grid-angular
+            [enableCellTextSelection]="true"
+            [columnDefs]="gridColumnDefsLedgers"
+            [rowData]="gridRowDataLedgers"
+            style="width: 100%; height: 45vh"
+            (selectionChanged)="onLedgerSelectionChanged()"
+            (gridReady)="onGridReady($event)"
+            (filterChanged)="onFilterChanged($event)"
+            [rowSelection]="'single'"
+            [defaultColDef]="defaultColDef"
+            (firstDataRendered)="selectLedgerById()"
+          ></ag-grid-angular>
+
+          <div *ngIf="gridRowDataLedgers?.length" class="ms-1 fw-bold mt-1">
+            Total records: {{ rowCount }}
+          </div>
+          <div class="row p-1 my-2">
+            <div class="col-12">
+              <button
+                type="button"
+                (click)="newLedgerModal()"
+                class="btn btn-primary me-2"
+              >
+                <i class="fas fa-object-group pe-1"></i> Add Ledger
+              </button>
+              <button
+                type="button"
+                (click)="exportFile()"
+                class="btn btn-info me-2"
+                [disabled]="!(gridRowDataLedgers || []).length"
+              >
+                <i class="fas fa-file-export pe-1"></i>Export
+              </button>
+            </div>
+          </div>
+        </div>
+     <div class="col-sm-12">
+ 
+
+  <div *ngIf="!isShowLoadingSpinner">
+    <div class="row">
+      <div class="col-sm-6 mb-3" *ngFor="let ledger of ledgers">
+        <div class="card h-100">
+          <div class="card-header">
+            <h5 class="card-title">{{ ledger.ledgerName }}</h5>
+          </div>
+          <div class="card-body">
+            <dl class="row mb-0">
+              <dt class="col-sm-5">Parent Group:</dt>
+              <dd class="col-sm-7">{{ ledger.parentGroup?.name || '-' }}</dd>
+
+              <!-- <dt class="col-sm-5">Status:</dt>
+              <dd class="col-sm-7">{{ ledger.ledgerStatusId | titlecase }}</dd>
+
+              <dt class="col-sm-5">Starting Balance:</dt>
+              <dd class="col-sm-7">{{ ledger.openingAmt | currency }}</dd>
+
+              <dt class="col-sm-5">City:</dt>
+              <dd class="col-sm-7">{{ ledger.city || '-' }}</dd> -->
+            </dl>
+          </div>
+        </div>
       </div>
     </div>
   </div>
-</div>
-<div class="my-3">
-  <button class="btn btn-primary" (click)="openModal(null, false)">
-   <i class="fas fa-object-group pe-1"></i> New Ledger 
-  </button>
 </div>
 
-<div
-  *ngIf="showModal"
-  class="modal fade show d-block"
-  tabindex="-1"
-  style="background: rgba(0, 0, 0, 0.3)"
->
-  <div
-    class="modal-dialog modal-dialog-centered modal-lg"
-    (click)="$event.stopPropagation()"
-  >
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">
-          {{ isEditMode ? "Edit Ledger Entry" : "Add New Ledger Entry" }}
-        </h5>
-        <button type="button" class="btn-close" (click)="closeModal()"></button>
       </div>
-      <div class="modal-body">
-        <app-ledgers-editor
-          [selectedEntry]="selectedEntry"
-          [ledgers]="ledgers"
-          [isEditMode]="isEditMode"
-          (saved)="onSaved()"
-          (cancel)="closeModal()"
-        ></app-ledgers-editor>
-      </div>
-    </div>
+    </form>
   </div>
-</div>
+</section>
