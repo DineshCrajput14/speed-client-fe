@@ -78,9 +78,9 @@
                   <option value="">Select Parent Group</option>
                   <option
                     *ngFor="let group of ledgerGroups"
-                    [value]="group.GroupId"
+                    [value]="group.groupId"
                   >
-                    {{ group.groupName }}
+                    {{ group.groupName}}
                   </option>
                 </select>
                 <div class="invalid-feedback">
@@ -101,7 +101,7 @@
                   <option value="">Select Status</option>
                   <option
                     *ngFor="let status of ledgerStatusList"
-                    [value]="status.LedgerStatusId"
+                    [value]="status.ledgerStatusId"
                   >
                     {{ status.ledgerStatus }}
                   </option>
@@ -135,7 +135,7 @@
                 >
                   <option
                     *ngFor="let mode of ledgerModes"
-                    [value]="mode.LedgerModeId"
+                    [value]="mode.ledgerModeId"
                   >
                     {{ mode.ledgerMode }}
                   </option>

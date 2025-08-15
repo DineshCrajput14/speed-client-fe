@@ -86,7 +86,8 @@ export class LedgersEditorComponent implements OnInit {
   ngOnInit(): void {
     this.loadDropdowns();
     if (this.isEditMode && this.editLedgerId) {
-      // loadLedgerForEdit will be called after dropdowns loaded
+        this.loadLedgerForEdit  
+        
       this.editLoaded = false;
     }
   }
@@ -103,11 +104,13 @@ export class LedgersEditorComponent implements OnInit {
   }
 
   private getLedgerGroups() {
+    
     this.ledgerService.getParentGroups().subscribe({
       next: (data: any) => {
-        this.ledgerGroups = data.groups || [];
+        this.ledgerGroups = data.ledgerGroup	 || [];
         if (!this.isEditMode && this.ledgerGroups.length) {
           this.ledger.parentGroup = this.ledgerGroups[0].GroupId;
+         
         }
         this.tryPatchEdit();
       },
@@ -131,7 +134,7 @@ export class LedgersEditorComponent implements OnInit {
   private getLedgerStatus() {
     this.ledgerService.getLedgerStatus().subscribe({
       next: (data: any) => {
-        this.ledgerStatusList = data.ledgerStatus || [];
+        this.ledgerStatusList = data.ledgerStatus		 || [];
         if (!this.isEditMode && this.ledgerStatusList.length) {
           this.ledger.ledgerStatus = this.ledgerStatusList[0].LedgerStatusId;
         }
@@ -164,14 +167,16 @@ export class LedgersEditorComponent implements OnInit {
 
   private loadLedgerForEdit(ledgerId: number) {
     this.isLoading = true;
+    
     this.ledgerService.getLedger(ledgerId).subscribe({
       next: (res: any) => {
-        const e = res.ledger?.[0];
+        console.log ('res',res)
+        const e = res.Ledgers?.[0];
         if (e) {
           this.ledger = {
             ledgerName: e.ledgerName,
             printName: e.printName,
-            parentGroup: e.parentId,
+            parentGroup: Number(e.parentId),
             ledgerStatus: Number(e.ledgerStatusId),
             openingBalance: e.openingAmt,
             openingBalanceMode: Number(e.ModeId),
@@ -186,7 +191,7 @@ export class LedgersEditorComponent implements OnInit {
             cell: e.Mobile,
             email: e.email,
             gstNo: e.gstno,
-            tranMode: e.TransactionModeId,
+            tranMode: Number(e.TransactionModeId),
             tin: e.tin,
             pan: e.pan,
             saccode: e.saccode,
