@@ -168,37 +168,39 @@
             </div>
           </div>
         </div>
-     <div class="col-sm-12">
- 
+        <div class="col-sm-8">
+          <div class="card">
+            <div class="card-header">
+              <h5 class="card-title">Ledger Details</h5>
+            </div>
+            <div class="card-body">
+              <div *ngIf="isShowLoadingSpinner">
+                <app-is-loading></app-is-loading>
+              </div>
+              <div *ngIf="!isShowLoadingSpinner">
+                <dl class="row">
+                  <dt class="col-sm-3">Ledger Name:</dt>
+                  <dd class="col-sm-9">{{ ledgerDetails?.ledgerName }}</dd>
 
-  <div *ngIf="!isShowLoadingSpinner">
-    <div class="row">
-      <div class="col-sm-6 mb-3" *ngFor="let ledger of ledgers">
-        <div class="card h-100">
-          <div class="card-header">
-            <h5 class="card-title">{{ ledger.ledgerName }}</h5>
-          </div>
-          <div class="card-body">
-            <dl class="row mb-0">
-              <dt class="col-sm-5">Parent Group:</dt>
-              <dd class="col-sm-7">{{ ledger.parentGroup?.name || '-' }}</dd>
+                  <dt class="col-sm-3">Parent Group:</dt>
+                  <dd class="col-sm-9">
+                    {{ ledgerDetails?.parentGroup?.name }}
+                  </dd>
 
-              <!-- <dt class="col-sm-5">Status:</dt>
-              <dd class="col-sm-7">{{ ledger.ledgerStatusId | titlecase }}</dd>
+                  <dt class="col-sm-3">Status:</dt>
+                  <dd class="col-sm-9">
+                    {{ ledgerDetails?.status | titlecase }}
+                  </dd>
 
-              <dt class="col-sm-5">Starting Balance:</dt>
-              <dd class="col-sm-7">{{ ledger.openingAmt | currency }}</dd>
-
-              <dt class="col-sm-5">City:</dt>
-              <dd class="col-sm-7">{{ ledger.city || '-' }}</dd> -->
-            </dl>
+                  <dt class="col-sm-3">Starting Balance:</dt>
+                  <dd class="col-sm-9">
+                    {{ ledgerDetails?.startingBalance | currency }}
+                  </dd>
+                </dl>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
-</div>
-
       </div>
     </form>
   </div>
