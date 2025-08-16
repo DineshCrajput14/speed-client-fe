@@ -20,8 +20,17 @@ export class LedgersService {
   ledgerIdNew?: number;
 
   constructor(private http: HttpClient) {}
+
   getLedger(ledgerId: number): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}/get/${ledgerId}`);
+    return this.http.get<any>(`${this.baseUrl}/getledgerDeatail`,
+      {
+      params: {
+        companyId: 2,          // or pass dynamically from logged-in user
+        ledgerId: ledgerId.toString()
+      }
+    }
+
+    );
   }
 
   getLedgerList(params?: any, companyId: number = 2): Observable<any> {

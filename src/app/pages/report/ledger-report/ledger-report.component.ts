@@ -126,12 +126,15 @@ export class LedgerReportComponent implements OnInit {
   toIsoDateString(date: Date): string {
     return date.toISOString().slice(0, 10);
   }
+
   getVoucherTypes() {
     this.isLoading = true;
     this.ledgersService.getAll().subscribe({
       next: (result: any) => {
-        if (Array.isArray(result.Ledgers)) {
-          this.ledgers = result.Ledgers;
+        if (Array.isArray(result)) {
+          this.ledgers = result;
+        } else {
+          this.ledgers = [];
         }
         this.isLoading = false;
       },
