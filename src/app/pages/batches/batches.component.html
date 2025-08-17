@@ -1,0 +1,101 @@
+<!-- <div class="page-header d-print-none mt-3">
+  <div class="container-xl p-0 pb-2">
+    <div class="row g-2 align-items-center">
+      <div class="col">
+        <h2 class="page-title">
+          Batches
+        </h2>
+      </div>
+    </div>
+  </div>
+</div>
+<section class="content">
+  <div class="container-fluid p-0">
+    <div class="row" *ngIf="!(gridRowDataBatches || []).length && isLoading">
+      <app-is-loading></app-is-loading>
+    </div>
+    <div class="row" *ngIf="!(gridRowDataBatches || []).length && !isLoading">
+      <div class="col-12">
+        <div class="d-flex justify-content-center align-items-center">
+          <app-no-record-found-image
+            [masterName]="'Batch'"
+            [isImportFunctional]="true"
+            [permittedToAddNew]="
+              authService.findActivityPermission(
+                'Admission',
+                'Masters',
+                'CreateNew'
+              )
+            "
+          ></app-no-record-found-image>
+        </div>
+      </div>
+    </div>
+    <div class="row" *ngIf="(gridRowDataBatches || []).length">
+      <div class="col-12">
+        <ag-grid-angular
+          style="width: 100%; height: 63vh;"
+          [ngClass]="
+            !authService.isDarkTheme
+              ? 'ag-theme-alpine'
+              : 'ag-theme-alpine-dark'
+          "
+          [enableCellTextSelection]="true"
+          (gridReady)="onGridReady($event)"
+          (filterChanged)="onFilterChanged($event)"
+          [columnDefs]="gridColumnDefsBatches"
+          [rowData]="gridRowDataBatches"
+          [defaultColDef]="defaultColDef"
+        >
+        </ag-grid-angular>
+        <div *ngIf="gridRowDataBatches?.length" class="ms-1 fw-bold">
+          <label>Total records: {{ rowCount }}</label>
+        </div>
+      </div>
+    </div>
+    <div class="row p-1 my-2">
+      <div class="col-12">
+        <button
+          type="button"
+          data-testid="add-batch-btn"
+          *ngIf="
+            authService.findActivityPermission(
+              'Admission',
+              'Masters',
+              'CreateNew'
+            )
+          "
+          (click)="newBatchModal()"
+          class="btn btn-primary me-2"
+        >
+          <i class="fas fa-object-group pe-1"></i> Add Batch
+        </button>
+        <button
+          type="button"
+          data-testid="export-batch-btn"
+          (click)="exportFile()"
+          class="btn btn-info me-2"
+          [disabled]="!(gridRowDataBatches || []).length"
+        >
+          <i class="fas fa-file-export pe-1"></i>Export
+        </button>
+        <button
+          type="button"
+          data-testid="import-batch-btn"
+          *ngIf="
+            authService.findActivityPermission(
+              'Admission',
+              'Masters',
+              'CreateNew'
+            )
+          "
+          (click)="importBatchModal()"
+          class="btn btn-secondary"
+          [disabled]="isLoading"
+        >
+          <i class="fas fa-file-import pe-1"></i>Import
+        </button>
+      </div>
+    </div>
+  </div>
+</section> -->
