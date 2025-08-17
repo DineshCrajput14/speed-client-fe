@@ -122,6 +122,22 @@ export class LedgerComponent implements OnInit {
     });
   }
 
+  onLedgerSelectionChanged() {
+    const selectedRows = this.gridApi.getSelectedRows();
+    if (selectedRows.length > 0) {
+      this.ledgerDetails = selectedRows[0];
+    }
+  }
+  selectLedgerById() {
+    if (this.gridApi?.getRowNode(0)) {
+      this.gridApi.getRowNode(0).setSelected(true);
+      this.ledgerDetails = this.gridApi.getRowNode(0).data;
+    }
+  }
+  getLedgerStatusName(id: number) {
+    const status = this.ledgerStatuses.find((s) => s.ledgerStatusId === id);
+    return status ? status.ledgerStatus : '';
+  }
   getLedgers() {
     this.gridRowDataLedgers = [];
     this.rowCount = 0;
@@ -233,25 +249,18 @@ export class LedgerComponent implements OnInit {
     });
     this.excelService.exportAsExcelFile(excelFileRecord, 'ledger-groups');
   }
-
+  
   onGridReady(params: any) {
     this.gridApi = params.api;
-  }
-
-  onLedgerSelectionChanged() {
-    const rows = this.gridApi.getSelectedRows();
-    if (rows.length) {
-      this.ledgerId = rows[0].ledgerId;
-      this.ledgerDetails = rows[0];
-    }
+    setTimeout(() => {
+      if (this.gridRowDataLedgers.length > 0) {
+        this.gridApi.getRowNode(0)?.setSelected(true);
+        this.ledgerDetails = this.gridRowDataLedgers[0];
+      }
+    }, 100);
   }
 
   onFilterChanged(params: any) {
     this.rowCount = params.api.getDisplayedRowCount();
-  }
-
-  selectLedgerById() {
-    if (this.gridApi?.getRowNode(0))
-      this.gridApi.getRowNode(0).setSelected(true);
   }
 }
