@@ -1,0 +1,313 @@
+<div class="modal-content">
+  <div class="container-fluid p-0">
+    <form #f="ngForm" (ngSubmit)="f.valid && save()">
+      <!-- Modal Header -->
+      <div class="modal-header bg-light border-bottom">
+        <h5 class="modal-title d-flex align-items-center">
+          <i class="fas fa-edit me-2"></i>
+          {{ isEditMode ? "Edit" : "New" }} State
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          aria-label="Close"
+          [disabled]="isLoading"
+          (click)="cancel()"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div class="row" *ngIf="!isLoading">
+          <div class="col-12">
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label required" for="stateName"
+                  >State Name</label
+                >
+                <input
+                  type="text"
+                  id="stateName"
+                  name="stateName"
+                  class="form-control"
+                  [(ngModel)]="state.stateName"
+                  #ledgerName="ngModel"
+                  required
+                  maxlength="255"
+                  placeholder="Enter Ledger Name"
+                  autofocus
+                  [ngClass]="{
+                    'is-invalid':
+                      stateName.invalid &&
+                      (stateName.touched || stateName.dirty)
+                  }"
+                />
+                <div class="invalid-feedback">
+                  Please enter a valid Ledger Name.
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="printName">Print Name</label>
+                <input
+                  type="text"
+                  id="printName"
+                  name="printName"
+                  class="form-control"
+                  [(ngModel)]="ledger.printName"
+                  placeholder="Optional"
+                />
+              </div>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label required" for="parentGroup"
+                  >Parent Group</label
+                >
+                <select
+                  id="parentGroup"
+                  name="parentGroup"
+                  class="form-select"
+                  [(ngModel)]="ledger.parentGroup"
+                  #parentGroup="ngModel"
+                  required
+                  [ngClass]="{
+                    'is-invalid':
+                      parentGroup.invalid &&
+                      (parentGroup.touched || parentGroup.dirty)
+                  }"
+                >
+                  <option value="">Select Parent Group</option>
+                  <option
+                    *ngFor="let group of ledgerGroups"
+                    [value]="group.groupId"
+                  >
+                    {{ group.groupName}}
+                  </option>
+                </select>
+                <div class="invalid-feedback">
+                  Please select a Parent Group.
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label" for="ledgerStatus"
+                  >Ledger Status</label
+                >
+                <select
+                  id="ledgerStatus"
+                  name="ledgerStatus"
+                  class="form-select"
+                  [(ngModel)]="ledger.ledgerStatus"
+                >
+                  <option value="">Select Status</option>
+                  <option
+                    *ngFor="let status of ledgerStatusList"
+                    [value]="status.ledgerStatusId"
+                  >
+                    {{ status.ledgerStatus }}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Opening Balance & City -->
+            <div class="row g-3 mb-3">
+              <div class="col-md-3">
+                <label class="form-label" for="openingBalance"
+                  >Opening Balance</label
+                >
+                <input
+                  type="number"
+                  id="openingBalance"
+                  name="openingBalance"
+                  class="form-control"
+                  [(ngModel)]="ledger.openingBalance"
+                />
+              </div>
+              <div class="col-md-2">
+                <label class="form-label" for="openingBalanceMode"
+                  >Dr./Cr.</label
+                >
+                <select
+                  id="openingBalanceMode"
+                  name="openingBalanceMode"
+                  class="form-select"
+                  [(ngModel)]="ledger.openingBalanceMode"
+                >
+                  <option
+                    *ngFor="let mode of ledgerModes"
+                    [value]="mode.ledgerModeId"
+                  >
+                    {{ mode.ledgerMode }}
+                  </option>
+                </select>
+              </div>
+              <div class="col-md-7">
+                <label class="form-label" for="city">City/Village</label>
+                <select
+                  id="city"
+                  name="city"
+                  class="form-select"
+                  [(ngModel)]="ledger.city"
+                >
+                  <option *ngFor="let city of cities" [value]="city.cityName">
+                    {{ city.cityName }}
+                  </option>
+                </select>
+              </div>
+            </div>
+            <ul class="nav nav-tabs mb-3">
+              <li class="nav-item">
+                <a class="nav-link active" data-bs-toggle="tab" href="#partyTab"
+                  >Party Details</a
+                >
+              </li>
+            </ul>
+
+            <div class="tab-content border p-3 rounded">
+              <div class="tab-pane fade show active" id="partyTab">
+                <div class="row g-3 mb-2">
+                  <div class="col-md-6">
+                    <label class="form-label">Contact Person</label>
+                    <input
+                      type="text"
+                      name="contactPerson"
+                      class="form-control"
+                      [(ngModel)]="ledger.contactPerson"
+                    />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Address</label>
+                    <input
+                      type="text"
+                      name="address"
+                      class="form-control"
+                      [(ngModel)]="ledger.address"
+                    />
+                  </div>
+                </div>
+                <div class="row g-3 mb-2">
+                  <div class="col-md-4">
+                    <label class="form-label">State</label>
+                    <input
+                      type="text"
+                      name="state"
+                      class="form-control"
+                      [(ngModel)]="ledger.state"
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">District</label>
+                    <input
+                      type="text"
+                      name="district"
+                      class="form-control"
+                      [(ngModel)]="ledger.district"
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Cell</label>
+                    <input
+                      type="text"
+                      name="cell"
+                      class="form-control"
+                      [(ngModel)]="ledger.cell"
+                    />
+                  </div>
+                </div>
+
+                <div class="row g-3 mb-2">
+                  <div class="col-md-4">
+                    <label class="form-label">Phone</label>
+                    <input
+                      type="text"
+                      name="phone"
+                      class="form-control"
+                      [(ngModel)]="ledger.phone"
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">E-Mail</label>
+                    <input
+                      type="email"
+                      name="email"
+                      class="form-control"
+                      [(ngModel)]="ledger.email"
+                    />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">GST No.</label>
+                    <div class="input-group">
+                      <input
+                        type="text"
+                        name="gstNo"
+                        class="form-control"
+                        [(ngModel)]="ledger.gstNo"
+                      />
+                      <button type="button" class="btn btn-outline-secondary">
+                        Validate
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label class="form-label">Transaction Mode</label>
+                    <input
+                      type="text"
+                      name="tranMode"
+                      class="form-control"
+                      [(ngModel)]="ledger.tranMode"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row" *ngIf="isLoading">
+          <div class="col-12">
+            <app-is-loading [isFormStateEdit]="isEditMode"></app-is-loading>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer py-2 border-top bg-light">
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          [disabled]="isLoading"
+          (click)="cancel()"
+        >
+          <i class="far fa-window-close me-1"></i> Close
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary px-4"
+          [disabled]="isLoading || f.invalid"
+        >
+          <i
+            *ngIf="isLoading"
+            class="spinner-border spinner-border-sm me-1"
+          ></i>
+          <i *ngIf="!isLoading && isEditMode" class="fas fa-edit me-1"></i>
+          <i *ngIf="!isLoading && !isEditMode" class="far fa-save me-1"></i>
+          {{ isEditMode ? "Update" : "Save" }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-success px-4"
+          (click)="markTouched(f); f.form.valid && saveAndAddMore()"
+          *ngIf="!isEditMode"
+          [disabled]="isLoading"
+        >
+          <i
+            *ngIf="isLoading"
+            class="spinner-border spinner-border-sm me-1"
+          ></i>
+          <i *ngIf="!isLoading" class="fas fa-folder-plus me-1"></i>
+          Save & Add More
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
