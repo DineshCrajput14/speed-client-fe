@@ -22,15 +22,12 @@ export class LedgersService {
   constructor(private http: HttpClient) {}
 
   getLedger(ledgerId: number): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}/getledgerDeatail`,
-      {
+    return this.http.get<any>(`${this.baseUrl}/getledgerDeatail`, {
       params: {
-        companyId: 2,          // or pass dynamically from logged-in user
-        ledgerId: ledgerId.toString()
-      }
-    }
-
-    );
+        companyId: 2,
+        ledgerId: ledgerId.toString(),
+      },
+    });
   }
 
   getLedgerList(params?: any, companyId: number = 2): Observable<any> {
@@ -42,25 +39,31 @@ export class LedgersService {
 
     return this.http.get<any>(`${this.baseUrl}/getall?${query}`);
   }
+
   getAll(companyId: number = 2): Observable<any[]> {
     return this.getLedgerList({}, companyId).pipe(
       map((res: any) => res.Ledgers || [])
     );
   }
+
   getLedgerGroups(companyId: number = 2): Observable<any> {
     return this.http.get(
       `${environment.apiBaseUrl}ledgerGroup/showledgerGroup?companyId=${companyId}`
     );
   }
+
   getParentGroups(companyId: number = 2): Observable<any> {
     return this.getLedgerGroups(companyId);
   }
+
   saveLedger(data: any) {
-    return this.http.post(`${this.baseUrl}/save`, data);
+    return this.http.post(`${this.baseUrl}/save`, { ...data, companyId: 2 });
   }
+
   updateLedger(data: any) {
-    return this.http.put(`${this.baseUrl}/update`, data);
+    return this.http.put(`${this.baseUrl}/update`, { ...data, companyId: 2 });
   }
+
   deleteLedger(ledgerId: number) {
     const body = { companyId: 2, ledgerId };
     return this.http.request('delete', `${this.baseUrl}/delete`, { body });
@@ -71,11 +74,13 @@ export class LedgersService {
       `${environment.apiBaseUrl}misc/getLedgerMode?companyId=${companyId}`
     );
   }
+
   getLedgerStatus(companyId: number = 2): Observable<any> {
     return this.http.get<any>(
       `${environment.apiBaseUrl}misc/getLedgerGstStatus?companyId=${companyId}`
     );
   }
+
   getCities(companyId: number = 2): Observable<any> {
     return this.http.get<any>(
       `${environment.apiBaseUrl}city/getAll?companyId=${companyId}`

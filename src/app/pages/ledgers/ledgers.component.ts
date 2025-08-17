@@ -37,13 +37,11 @@ export class LedgerComponent implements OnInit {
   ledgers: Ledger[] = [];
   isShowLoadingSpinner = true;
   defaultColDef = { resizable: true };
-  ledgerStatuses = [
-    { id: 'ACTIVE', name: 'Active' },
-    { id: 'INACTIVE', name: 'Inactive' },
-  ];
-
   parentGroups: any[] = [];
   gridRowDataLedgers: any[] = [];
+  ledgerStatuses: any[] = [];
+  ledgerDetails: any = {};
+  ledgerId: any;
   rowCount = 0;
 
   search = {
@@ -54,10 +52,6 @@ export class LedgerComponent implements OnInit {
     email: '',
     parentGroupId: undefined as number | undefined,
   };
-
-  ledgerDetails: any = {};
-  ledgerId: any;
-
   gridColumnDefsLedgers = [
     {
       headerName: 'Ledger Name',
@@ -100,12 +94,29 @@ export class LedgerComponent implements OnInit {
   ngOnInit() {
     this.title.setTitle('Ledgers | SFS');
     this.loadSearchParamsFromCache();
+    this.getLedgerStatuses();
+    this.getParentGroups();
+  }
+  getLedgerStatuses() {
+    this.ledgersService.getLedgerStatus(2).subscribe({
+      next: (result: any) => {
+        this.ledgerStatuses = result.ledgerStatus || [];
+        const defaultNA = this.ledgerStatuses.find(
+          (s: any) => s.ledgerStatus === 'N/A'
+        );
+        if (defaultNA) {
+          this.search.statusId = defaultNA.ledgerStatusId;
+        }
+      },
+      error: (err: any) => this.errorHandlingService.errors(err),
+    });
   }
 
   getParentGroups() {
     this.ledgersService.getParentGroups().subscribe({
       next: (result: any) => {
-        this.parentGroups = result.groups || [];
+        this.parentGroups = result.ledgerGroup || [];
+        this.search.parentGroupId = undefined;
       },
       error: (err: any) => this.errorHandlingService.errors(err),
     });

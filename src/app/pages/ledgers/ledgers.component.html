@@ -28,7 +28,6 @@
             </div>
           </div>
         </div>
-
         <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
           <div class="form-group row">
             <label class="col-md-4 col-form-label text-md-end">Status:</label>
@@ -41,15 +40,14 @@
                 <option [ngValue]="undefined">All</option>
                 <option
                   *ngFor="let status of ledgerStatuses"
-                  [ngValue]="status.id"
+                  [ngValue]="status.ledgerStatusId"
                 >
-                  {{ status.name }}
+                  {{ status.ledgerStatus }}
                 </option>
               </select>
             </div>
           </div>
         </div>
-
         <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
           <div class="form-group row">
             <label class="col-md-4 col-form-label text-md-end"
@@ -66,7 +64,7 @@
                   *ngFor="let group of parentGroups"
                   [ngValue]="group.groupId"
                 >
-                  {{ group.groupName }}
+                  {{ group.parentName }}
                 </option>
               </select>
             </div>
@@ -87,7 +85,6 @@
             </div>
           </div>
         </div>
-
         <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
           <div class="form-group row">
             <label class="col-md-4 col-form-label text-md-end"
@@ -105,7 +102,6 @@
             </div>
           </div>
         </div>
-
         <div class="col-auto ms-auto">
           <button class="btn btn-dark" type="submit" [disabled]="isLoading">
             <i
