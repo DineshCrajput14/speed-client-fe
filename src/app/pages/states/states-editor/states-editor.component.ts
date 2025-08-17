@@ -65,6 +65,10 @@ export class StatesEditorComponent implements OnInit {
     return this.formState === 'EDIT';
   }
 
+  markTouched(form: NgForm) {
+    Object.values(form.controls).forEach((control) => control?.markAsTouched());
+  }
+
   private loadStateForEdit(stateId: number) {
     this.isLoading = true;
 
@@ -106,7 +110,8 @@ export class StatesEditorComponent implements OnInit {
       ...this.state,
       companyId: this.companyId,
       countryId: this.state.countryId,
-     
+      
+      
     };
 
     const request = this.isEditMode
