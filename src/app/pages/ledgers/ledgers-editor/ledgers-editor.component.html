@@ -186,7 +186,7 @@
                     type="text"
                     name="contactPerson"
                     class="form-control"
-                    [(ngModel)]="ledger.contactPerson"
+                    [(ngModel)]="ledger.contactPersonName"
                   />
                 </div>
                 <div class="col-md-6">
@@ -254,7 +254,7 @@
                       type="text"
                       name="gstNo"
                       class="form-control"
-                      [(ngModel)]="ledger.gstNo"
+                      [(ngModel)]="ledger.gstno"
                     />
                     <button type="button" class="btn btn-outline-secondary">
                       Validate
@@ -263,6 +263,70 @@
                 </div>
               </div>
             </div>
+            <!-- 🔽 New Fields Added -->
+<div class="row g-3 mb-2">
+  <div class="col-md-6">
+    <label class="form-label fw-bold">Bank Name</label>
+    <input
+      type="text"
+      name="bankName"
+      class="form-control"
+      [(ngModel)]="ledger.bankName"
+    />
+  </div>
+  <div class="col-md-6">
+    <label class="form-label fw-bold">Bank Account No</label>
+    <input
+      type="text"
+      name="bankAcctNo"
+      class="form-control"
+      [(ngModel)]="ledger.bankAcctNo"
+    />
+  </div>
+</div>
+
+<div class="row g-3 mb-2">
+  <div class="col-md-6">
+    <label class="form-label fw-bold">Account Branch</label>
+    <input
+      type="text"
+      name="accountBranch"
+      class="form-control"
+      [(ngModel)]="ledger.accountBranch"
+    />
+  </div>
+  <div class="col-md-6">
+    <label class="form-label fw-bold">IFSC Code</label>
+    <input
+      type="text"
+      name="ifsccode"
+      class="form-control"
+      [(ngModel)]="ledger.ifscCode"
+    />
+  </div>
+</div>
+
+<div class="row g-3 mb-2">
+  <div class="col-md-6">
+    <label class="form-label fw-bold">Aadhar Card No</label>
+    <input
+      type="text"
+      name="adharCardNo"
+      class="form-control"
+      [(ngModel)]="ledger.adharCardNo"
+    />
+  </div>
+  <div class="col-md-6">
+    <label class="form-label fw-bold">SAC Code</label>
+    <input
+      type="text"
+      name="saccode"
+      class="form-control"
+      [(ngModel)]="ledger.saccode"
+    />
+  </div>
+</div>
+
           </div>
         </div>
 
