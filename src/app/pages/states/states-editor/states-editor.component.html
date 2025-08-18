@@ -1,9 +1,6 @@
-<!-- states-editor.component.html -->
 <div class="modal-content">
   <div class="container-fluid p-0">
     <form #f="ngForm" (ngSubmit)="f.valid && save()">
-      
-      <!-- Modal Header -->
       <div class="modal-header bg-light border-bottom">
         <h5 class="modal-title d-flex align-items-center">
           <i class="fas fa-edit me-2"></i>
@@ -18,23 +15,21 @@
         ></button>
       </div>
 
-      <!-- Modal Body -->
       <div class="modal-body">
         <div class="row" *ngIf="!isLoading">
           <div class="col-12">
             <div class="row g-3 mb-3">
-              <!-- Ledger Name -->
               <div class="col-md-6">
                 <label class="form-label required" for="stateName"
                   >state Name</label
                 >
-                <input
+                <!-- <input
                   type="text"
                   id="stateName"
                   name="stateName"
                   class="form-control"
                   [(ngModel)]="state.stateName"
-                  #ledgerName="ngModel"
+                  #stateName="ngModel"
                   required
                   maxlength="255"
                   placeholder="Enter State Name"
@@ -44,29 +39,34 @@
                       stateName.invalid &&
                       (stateName.touched || stateName.dirty)
                   }"
+                /> -->
+                <input
+                  type="text"
+                  class="form-control"
+                  name="state"
+                  [ngClass]="{
+                    'is-invalid':
+                      state.invalid && (f.submitted || state.touched)
+                  }"
+                  [(ngModel)]="stateName"
+                  placeholder="Enter state name"
+                  required
+                  #batch="ngModel"
+                  maxlength="255"
+                  ngModel
+                  id="stateName"
                 />
+
                 <div class="invalid-feedback">
-                  Please enter a valid state  Name.
+                  Please enter a valid state Name.
                 </div>
               </div>
 
               
-              <div class="col-md-6">
-                <label class="form-label" for="stateCode">State Code</label>
-                <input
-                  type="text"
-                  id="stateCode"
-                  name="stateCode"
-                  class="form-control"
-                  [(ngModel)]="state.stateCode"
-                  placeholder="Optional"
-                />
-              </div>
             </div>
           </div>
         </div>
 
-        <!-- Loading state -->
         <div class="row" *ngIf="isLoading">
           <div class="col-12">
             <app-is-loading [isFormStateEdit]="isEditMode"></app-is-loading>
@@ -74,7 +74,6 @@
         </div>
       </div>
 
-      <!-- Modal Footer -->
       <div class="modal-footer py-2 border-top bg-light">
         <button
           type="button"
@@ -99,10 +98,10 @@
           {{ isEditMode ? "Update" : "Save" }}
         </button>
 
-        <button
+        <!-- <button
           type="button"
           class="btn btn-success px-4"
-          (click)="markTouched(f); f.form.valid && saveAndAddMore()"
+          (click)=""
           *ngIf="!isEditMode"
           [disabled]="isLoading"
         >
@@ -113,6 +112,7 @@
           <i *ngIf="!isLoading" class="fas fa-folder-plus me-1"></i>
           Save & Add More
         </button>
+         -->
       </div>
     </form>
   </div>

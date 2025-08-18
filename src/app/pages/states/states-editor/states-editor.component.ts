@@ -41,7 +41,7 @@ export class StatesEditorComponent implements OnInit {
   onClose = new Subject<boolean>();
   private editLoaded = false;
 
-  state: any = {
+  state=  {
     stateName: '',
     stateCode: '',
   };
@@ -65,9 +65,7 @@ export class StatesEditorComponent implements OnInit {
     return this.formState === 'EDIT';
   }
 
-  markTouched(form: NgForm) {
-    Object.values(form.controls).forEach((control) => control?.markAsTouched());
-  }
+
 
   private loadStateForEdit(stateId: number) {
     this.isLoading = true;
@@ -109,7 +107,7 @@ export class StatesEditorComponent implements OnInit {
     const payload = {
       ...this.state,
       companyId: this.companyId,
-      countryId: this.state.countryId,
+      countryId: this.countryId,
       
       
     };
@@ -139,7 +137,7 @@ export class StatesEditorComponent implements OnInit {
     if (this.isLoading) return;
     this.bsModalRef.hide();
   }
-  saveAndAddMore() {
+  save() {
     this.saveState(false);
   }
 }
