@@ -120,12 +120,12 @@ export class LedgerComponent implements OnInit {
       error: (err: any) => this.errorHandlingService.errors(err),
     });
   }
-  onLedgerSelectionChanged() {
-    const selectedRows = this.gridApi.getSelectedRows();
-    if (selectedRows.length > 0) {
-      this.ledgerDetails = selectedRows[0];
-    }
-  }
+  // onLedgerSelectionChanged() {
+  //   const selectedRows = this.gridApi.getSelectedRows();
+  //   if (selectedRows.length > 0) {
+  //     this.ledgerDetails = selectedRows[0];
+  //   }
+  // }
   selectLedgerById() {
     if (this.gridApi?.getRowNode(0)) {
       this.gridApi.getRowNode(0).setSelected(true);
@@ -176,6 +176,9 @@ export class LedgerComponent implements OnInit {
         this.errorHandlingService.errors(err);
       },
     });
+  }
+  onRowClicked(event: any) {
+    this.ledgerDetails = event.data;
   }
   newLedgerModal() {
     this.modalService.show(LedgersEditorComponent, {
@@ -233,7 +236,6 @@ export class LedgerComponent implements OnInit {
       }
     });
   }
-
   saveSearchParamsToCache() {
     this.cacheService.ledger = { search: { ...this.search } };
   }

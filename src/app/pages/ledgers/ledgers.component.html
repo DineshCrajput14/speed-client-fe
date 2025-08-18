@@ -123,7 +123,7 @@
             [columnDefs]="gridColumnDefsLedgers"
             [rowData]="gridRowDataLedgers"
             style="width: 100%; height: 45vh"
-            (selectionChanged)="onLedgerSelectionChanged()"
+            (rowClicked)="onRowClicked($event)"
             (gridReady)="onGridReady($event)"
             (filterChanged)="onFilterChanged($event)"
             [rowSelection]="'single'"
@@ -160,45 +160,56 @@
               <h5 class="card-title mb-0 fw-semibold">Ledger Details</h5>
             </div>
             <div class="card-body">
-              <div *ngIf="isShowLoadingSpinner" class="text-center py-3">
-                <app-is-loading></app-is-loading>
+              <div class="row mb-2">
+                <div class="col-sm-6">
+                  <strong>Ledger Name:</strong>
+                  {{ ledgerDetails?.ledgerName || "-" }}
+                </div>
+                <div class="col-sm-6">
+                  <strong>Parent Group:</strong>
+                  {{ ledgerDetails?.groupName || "-" }}
+                </div>
               </div>
-              <dl
-                class="row mb-0"
-                *ngIf="!isShowLoadingSpinner && ledgerDetails"
-              >
-                <dt class="col-sm-2 fw-bold">Ledger Name:</dt>
-                <dd class="col-sm-3">{{ ledgerDetails?.ledgerName || "-" }}</dd>
-                <dt class="col-sm-2 fw-bold">Parent Group:</dt>
-                <dd class="col-sm-3">{{ ledgerDetails?.groupName || "-" }}</dd>
-                <dt class="col-sm-3 fw-bold">Status:</dt>
-                <dd class="col-sm-2">
+              <div class="row mb-2">
+                <div class="col-sm-6">
+                  <strong>Status:</strong>
                   {{
                     getLedgerStatusName(ledgerDetails?.ledgerStatusId)
                       | titlecase
                   }}
-                </dd>
-                <dt class="col-sm-3 fw-bold">Starting Balance:</dt>
-                <dd class="col-sm-2">
+                </div>
+                <div class="col-sm-6">
+                  <strong>Starting Balance:</strong>
                   {{ ledgerDetails?.openingAmt | currency }}
-                </dd>
-                <dt class="col-sm-3 fw-bold">Bank Name:</dt>
-                <dd class="col-sm-3">{{ ledgerDetails?.bankName || "-" }}</dd>
-
-                <dt class="col-sm-3 fw-bold">Account Number:</dt>
-                <dd class="col-sm-3">{{ ledgerDetails?.bankAcctNo || "-" }}</dd>
-
-                <dt class="col-sm-3 fw-bold">IFSC Code:</dt>
-                <dd class="col-sm-3">{{ ledgerDetails?.ifsccode || "-" }}</dd>
-                <dt class="col-sm-3 fw-bold">Mobile:</dt>
-                <dd class="col-sm-3">{{ ledgerDetails?.mobile || "-" }}</dd>
-                <dt class="col-sm-3 fw-bold">Email:</dt>
-                <dd class="col-sm-3">{{ ledgerDetails?.email || "-" }}</dd>
-                <dt class="col-sm-3 fw-bold">Address:</dt>
-                <dd class="col-sm-3">
-                  {{ ledgerDetails?.address1 || "-" }}
-                </dd>
-              </dl>
+                </div>
+              </div>
+              <div class="row mb-2">
+                <div class="col-sm-6">
+                  <strong>Bank Name:</strong>
+                  {{ ledgerDetails?.bankName || "-" }}
+                </div>
+                <div class="col-sm-6">
+                  <strong>Account Number:</strong>
+                  {{ ledgerDetails?.bankAcctNo || "-" }}
+                </div>
+              </div>
+              <div class="row mb-2">
+                <div class="col-sm-6">
+                  <strong>IFSC Code:</strong>
+                  {{ ledgerDetails?.ifsccode || "-" }}
+                </div>
+                <div class="col-sm-6">
+                  <strong>Mobile:</strong> {{ ledgerDetails?.mobile || "-" }}
+                </div>
+              </div>
+              <div class="row mb-2">
+                <div class="col-sm-6">
+                  <strong>Email:</strong> {{ ledgerDetails?.email || "-" }}
+                </div>
+                <div class="col-sm-6">
+                  <strong>Address:</strong> {{ ledgerDetails?.address1 || "-" }}
+                </div>
+              </div>
             </div>
           </div>
         </div>
