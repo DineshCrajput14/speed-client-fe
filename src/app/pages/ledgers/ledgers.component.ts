@@ -56,7 +56,7 @@ export class LedgerComponent implements OnInit {
     {
       headerName: 'Ledger Name',
       field: 'ledgerName',
-      width: 180,
+      width: 150,
       sortable: true,
       filter: true,
     },
