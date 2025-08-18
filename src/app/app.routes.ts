@@ -33,7 +33,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
-    path: 'app-ledger-report',
+    path: 'ledger-report',
     component: LedgerReportComponent,
     canActivate: [authGuard],
   },
