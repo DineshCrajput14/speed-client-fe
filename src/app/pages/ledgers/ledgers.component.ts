@@ -120,12 +120,6 @@ export class LedgerComponent implements OnInit {
       error: (err: any) => this.errorHandlingService.errors(err),
     });
   }
-  // onLedgerSelectionChanged() {
-  //   const selectedRows = this.gridApi.getSelectedRows();
-  //   if (selectedRows.length > 0) {
-  //     this.ledgerDetails = selectedRows[0];
-  //   }
-  // }
   selectLedgerById() {
     if (this.gridApi?.getRowNode(0)) {
       this.gridApi.getRowNode(0).setSelected(true);
