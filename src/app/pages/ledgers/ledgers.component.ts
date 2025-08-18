@@ -204,7 +204,7 @@ export class LedgerComponent implements OnInit {
     )?.ledgerName;
     if (!name) return;
 
-    this.modalService.show(DeleteModalComponent, {
+    const modalRef = this.modalService.show(DeleteModalComponent, {
       animated: true,
       backdrop: 'static',
       keyboard: false,
@@ -214,7 +214,26 @@ export class LedgerComponent implements OnInit {
         name,
       },
     });
+
+    modalRef.content?.onClose?.subscribe((resultConfirm: boolean) => {
+      if (resultConfirm) {
+        this.ledgersService
+          .deleteLedger({ companyId: 2, ledgerId: data.ledgerId })
+          .subscribe({
+            next: () => {
+              this.toastrMessage.showSuccessMessage(
+                'Ledger deleted successfully'
+              );
+              this.getLedgers();
+            },
+            error: (error) => {
+              this.errorHandlingService.errors(error);
+            },
+          });
+      }
+    });
   }
+
   saveSearchParamsToCache() {
     this.cacheService.ledger = { search: { ...this.search } };
   }

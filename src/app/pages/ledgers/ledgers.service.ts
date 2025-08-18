@@ -64,9 +64,10 @@ export class LedgersService {
     return this.http.put(`${this.baseUrl}/update`, { ...data, companyId: 2 });
   }
 
-  deleteLedger(ledgerId: number) {
-    const body = { companyId: 2, ledgerId };
-    return this.http.request('delete', `${this.baseUrl}/delete`, { body });
+  deleteLedger(data: { companyId: number; ledgerId: number }) {
+    return this.http.request('delete', `${this.baseUrl}/delete`, {
+      body: data,
+    });
   }
 
   getLedgerModes(companyId: number = 2): Observable<any> {
