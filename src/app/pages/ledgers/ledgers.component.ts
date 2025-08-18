@@ -111,7 +111,6 @@ export class LedgerComponent implements OnInit {
       error: (err: any) => this.errorHandlingService.errors(err),
     });
   }
-
   getParentGroups() {
     this.ledgersService.getParentGroups().subscribe({
       next: (result: any) => {
@@ -121,7 +120,6 @@ export class LedgerComponent implements OnInit {
       error: (err: any) => this.errorHandlingService.errors(err),
     });
   }
-
   onLedgerSelectionChanged() {
     const selectedRows = this.gridApi.getSelectedRows();
     if (selectedRows.length > 0) {
@@ -179,7 +177,6 @@ export class LedgerComponent implements OnInit {
       },
     });
   }
-
   newLedgerModal() {
     this.modalService.show(LedgersEditorComponent, {
       animated: true,
@@ -188,7 +185,6 @@ export class LedgerComponent implements OnInit {
       class: 'modal-xl',
     });
   }
-
   editLedgerModal(data: any) {
     this.modalService.show(LedgersEditorComponent, {
       animated: true,
@@ -202,7 +198,6 @@ export class LedgerComponent implements OnInit {
       },
     });
   }
-
   deleteLedgerModal(data: any) {
     const name = this.gridRowDataLedgers.find(
       (ledger) => ledger.ledgerId === data.ledgerId
@@ -220,11 +215,9 @@ export class LedgerComponent implements OnInit {
       },
     });
   }
-
   saveSearchParamsToCache() {
     this.cacheService.ledger = { search: { ...this.search } };
   }
-
   loadSearchParamsFromCache() {
     const params = this.cacheService.ledger?.search || {};
     this.search = {
@@ -237,7 +230,6 @@ export class LedgerComponent implements OnInit {
     };
     this.getLedgers();
   }
-
   exportFile() {
     let excelFileRecord: any[] = [];
     this.gridApi.forEachNodeAfterFilterAndSort((row: any, index: number) => {
@@ -249,7 +241,6 @@ export class LedgerComponent implements OnInit {
     });
     this.excelService.exportAsExcelFile(excelFileRecord, 'ledger-groups');
   }
-  
   onGridReady(params: any) {
     this.gridApi = params.api;
     setTimeout(() => {
@@ -259,7 +250,6 @@ export class LedgerComponent implements OnInit {
       }
     }, 100);
   }
-
   onFilterChanged(params: any) {
     this.rowCount = params.api.getDisplayedRowCount();
   }

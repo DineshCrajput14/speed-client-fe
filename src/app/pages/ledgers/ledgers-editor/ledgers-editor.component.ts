@@ -110,7 +110,6 @@ export class LedgersEditorComponent implements OnInit {
         this.ledgerGroups = data.ledgerGroup || [];
 
         if (!this.isEditMode) {
-          // NEW mode ke liye default "All"
           this.ledger.parentGroup = null;
         }
 
@@ -162,7 +161,6 @@ export class LedgersEditorComponent implements OnInit {
       error: (err: any) => this.errorHandlingService.errors(err),
     });
   }
-
   tryPatchEdit() {
     this.dropdownsLoaded++;
     if (this.isEditMode && !this.editLoaded && this.dropdownsLoaded >= 4) {
@@ -170,7 +168,6 @@ export class LedgersEditorComponent implements OnInit {
       this.editLoaded = true;
     }
   }
-
   loadLedgerForEdit(ledgerId: number) {
     this.isLoading = true;
 
@@ -224,19 +221,15 @@ export class LedgersEditorComponent implements OnInit {
   saveAndAddMore() {
     this.saveLedger(false);
   }
-
   markTouched(form: NgForm) {
     Object.values(form.controls).forEach((control) => control?.markAsTouched());
   }
-
   saveLedger(closeModal: boolean = true) {
     if (!this.form.valid) {
       this.scrollToFirstInvalidInputControl();
       return;
     }
-
     this.isLoading = true;
-
     const payload = {
       ledgerId: this.ledger.ledgerId,
       ledgerName: this.ledger.ledgerName,
