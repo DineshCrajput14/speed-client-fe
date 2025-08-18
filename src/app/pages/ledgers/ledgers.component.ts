@@ -196,19 +196,13 @@ export class LedgerComponent implements OnInit {
     });
   }
   deleteLedgerModal(data: any) {
-    const name = this.gridRowDataLedgers.find(
-      (ledger) => ledger.ledgerId === data.ledgerId
-    )?.ledgerName;
-    if (!name) return;
-
     const modalRef = this.modalService.show(DeleteModalComponent, {
       animated: true,
       backdrop: 'static',
       keyboard: false,
       class: 'modal-md',
       initialState: {
-        message: `Do you want to remove ledger <b>"${name}"</b>?`,
-        name,
+        message: `Do you want to remove ledger?`,
       },
     });
 
