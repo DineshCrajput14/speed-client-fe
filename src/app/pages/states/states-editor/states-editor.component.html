@@ -1,6 +1,7 @@
 <div class="modal-content">
   <div class="container-fluid p-0">
     <form #f="ngForm" (ngSubmit)="f.valid && save()">
+      <!-- Modal Header -->
       <div class="modal-header bg-light border-bottom">
         <h5 class="modal-title d-flex align-items-center">
           <i class="fas fa-edit me-2"></i>
@@ -15,54 +16,58 @@
         ></button>
       </div>
 
+      <!-- Modal Body -->
       <div class="modal-body">
         <div class="row" *ngIf="!isLoading">
           <div class="col-12">
             <div class="row g-3 mb-3">
+              <!-- State Name -->
               <div class="col-md-6">
-                <label class="form-label required" for="stateName"
-                  >state Name</label
-                >
-                <!-- <input
+                <label class="form-label required" for="stateName">State Name</label>
+                <input
                   type="text"
                   id="stateName"
                   name="stateName"
                   class="form-control"
                   [(ngModel)]="state.stateName"
-                  #stateName="ngModel"
+                  #stateNameCtrl="ngModel"
                   required
                   maxlength="255"
-                  placeholder="Enter State Name"
-                  autofocus
-                  [ngClass]="{
-                    'is-invalid':
-                      stateName.invalid &&
-                      (stateName.touched || stateName.dirty)
-                  }"
-                /> -->
-                <input
-                  type="text"
-                  class="form-control"
-                  name="state"
-                  [ngClass]="{
-                    'is-invalid':
-                      state.invalid && (f.submitted || state.touched)
-                  }"
-                  [(ngModel)]="stateName"
                   placeholder="Enter state name"
-                  required
-                  #batch="ngModel"
-                  maxlength="255"
-                  ngModel
-                  id="stateName"
+                  [ngClass]="{
+                    'is-invalid':
+                      stateNameCtrl.invalid &&
+                      (stateNameCtrl.touched || f.submitted)
+                  }"
                 />
-
                 <div class="invalid-feedback">
-                  Please enter a valid state Name.
+                  Please enter a valid State Name.
                 </div>
               </div>
 
-              
+              <!-- State Code -->
+              <div class="col-md-6">
+                <label class="form-label required" for="stateCode">State Code</label>
+                <input
+                  type="text"
+                  id="stateCode"
+                  name="stateCode"
+                  class="form-control"
+                  [(ngModel)]="state.stateCode"
+                  #stateCodeCtrl="ngModel"
+                  required
+                  maxlength="10"
+                  placeholder="Enter state code"
+                  [ngClass]="{
+                    'is-invalid':
+                      stateCodeCtrl.invalid &&
+                      (stateCodeCtrl.touched || f.submitted)
+                  }"
+                />
+                <div class="invalid-feedback">
+                  Please enter a valid State Code.
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -74,6 +79,7 @@
         </div>
       </div>
 
+      <!-- Modal Footer -->
       <div class="modal-footer py-2 border-top bg-light">
         <button
           type="button"
@@ -89,30 +95,11 @@
           class="btn btn-primary px-4"
           [disabled]="isLoading || f.invalid"
         >
-          <i
-            *ngIf="isLoading"
-            class="spinner-border spinner-border-sm me-1"
-          ></i>
+          <i *ngIf="isLoading" class="spinner-border spinner-border-sm me-1"></i>
           <i *ngIf="!isLoading && isEditMode" class="fas fa-edit me-1"></i>
           <i *ngIf="!isLoading && !isEditMode" class="far fa-save me-1"></i>
           {{ isEditMode ? "Update" : "Save" }}
         </button>
-
-        <!-- <button
-          type="button"
-          class="btn btn-success px-4"
-          (click)=""
-          *ngIf="!isEditMode"
-          [disabled]="isLoading"
-        >
-          <i
-            *ngIf="isLoading"
-            class="spinner-border spinner-border-sm me-1"
-          ></i>
-          <i *ngIf="!isLoading" class="fas fa-folder-plus me-1"></i>
-          Save & Add More
-        </button>
-         -->
       </div>
     </form>
   </div>

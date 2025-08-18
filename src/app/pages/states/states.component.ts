@@ -36,6 +36,8 @@ export class StatesComponent implements OnInit{
   gridApi: any;
   gridRowDataStates = [];
 
+  companyId: number = 2;   
+  countryId: number = 2; 
   rowCount: number = 0;
 
   gridColumnDefsStates: ColDef[] = [
@@ -65,6 +67,7 @@ export class StatesComponent implements OnInit{
       cellRendererParams: {
         onEdit: this.editStateModal.bind(this),
         onDelete: this.deleteStateModal.bind(this),
+        
       },
     },
   ];
@@ -86,11 +89,14 @@ export class StatesComponent implements OnInit{
   getStates() {
     this.gridRowDataStates = [];
     this.rowCount = 0;
-    const params: any = {};
+    const params: any = {
+      companyId: this.companyId, 
+      countryId: this.countryId,
+    };
 
     this.isLoading = true;
     this.isShowLoadingSpinner = true;
-
+    console.log("params",params) 
     this.statesService.getStatesList(params).subscribe({
       next: (result: any) => {
         const states = result.states || [];
@@ -127,13 +133,16 @@ export class StatesComponent implements OnInit{
   newStateModal() {}
 
   editStateModal(data: any) {
+    console.log("test",data)
   this.modalService.show(StatesEditorComponent, {
       animated: true,
       backdrop: 'static',
       keyboard: false,
       class: 'modal-xl',
+      
       initialState: {
-        editStateId: data.ledgerId,
+        editStateId: data.stateId,
+        
         formState: 'EDIT',
         companyId: 2,
         countryId:2,

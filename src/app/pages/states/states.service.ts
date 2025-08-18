@@ -20,6 +20,7 @@ export class statesService {
     return this.http.put(`${this.baseUrl}/saveStates`, data);
   }
   updateState(data: any) {
+    console.log("save",data);
     return this.http.put(`${this.baseUrl}/saveStates`, data);
   }
 
@@ -35,26 +36,12 @@ export class statesService {
     );
   }
 
-  //   getBatches(): Observable<any> {
-  //     // return this.http.get(environment.apiBasePath + "v1/batches");
-  //     private baseUrl = `${environment.apiBaseUrl}ledger`;
-  //   }
-
-  //   getBatch(id: number): Observable<any> {
-  //     return this.http.get(environment.apiBasePath + "v1/batches/" + id);
-  //   }
-
-  //   create(params: { name: string; }) {
-  //     return this.http.post(environment.apiBasePath + "v1/batches", params);
-  //   }
-
-  //   update(id: number, data: { name: string; }) {
-  //     return this.http.put(environment.apiBasePath + "v1/batches/" + id, data);
-  //   }
-
-  //   delete(id: number): Observable<any> {
-  //     return this.http.delete(environment.apiBasePath + "v1/batches/" + id);
-  //   }
-
-  //   constructor(private http: HttpClient) {}
+getStateById(companyId: number, stateId: number): Observable<any> {
+  return this.http.get<any>(`${this.baseUrl}/getStateById`, {
+    params: { companyId, stateId }
+  });
 }
+
+
+
+  }
