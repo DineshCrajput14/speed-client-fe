@@ -174,7 +174,7 @@ export class LedgerReportComponent implements OnInit {
             this.rowData = [];
             this.rowCount = 0;
           }
-
+          this.toastrMessage.showWarning('No ledger records found');
           this.isLoading = false;
         },
         error: (error) => {
