@@ -50,7 +50,7 @@
         </div>
         <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
           <div class="form-group row">
-           <label class="col-md-4 col-form-label text-md-end px-0"
+            <label class="col-md-4 col-form-label text-md-end px-0"
               >Parent Group:</label
             >
             <div class="col-md-8">
@@ -155,36 +155,48 @@
           </div>
         </div>
         <div class="col-sm-8">
-          <div class="card">
-            <div class="card-header">
-              <h5 class="card-title mb-0">Ledger Details</h5>
+          <div class="card shadow-sm border-0">
+            <div class="card-header bg-light">
+              <h5 class="card-title mb-0 fw-semibold">Ledger Details</h5>
             </div>
             <div class="card-body">
               <div *ngIf="isShowLoadingSpinner" class="text-center py-3">
                 <app-is-loading></app-is-loading>
               </div>
-
               <dl
                 class="row mb-0"
                 *ngIf="!isShowLoadingSpinner && ledgerDetails"
               >
-                <dt class="col-sm-4 fw-bold">Ledger Name:</dt>
-                <dd class="col-sm-8">{{ ledgerDetails?.ledgerName }}</dd>
-
-                <dt class="col-sm-4 fw-bold">Parent Group:</dt>
-                <dd class="col-sm-8">{{ ledgerDetails?.groupName }}</dd>
-
-                <dt class="col-sm-4 fw-bold">Status:</dt>
-                <dd class="col-sm-8">
+                <dt class="col-sm-2 fw-bold">Ledger Name:</dt>
+                <dd class="col-sm-3">{{ ledgerDetails?.ledgerName || "-" }}</dd>
+                <dt class="col-sm-2 fw-bold">Parent Group:</dt>
+                <dd class="col-sm-3">{{ ledgerDetails?.groupName || "-" }}</dd>
+                <dt class="col-sm-3 fw-bold">Status:</dt>
+                <dd class="col-sm-2">
                   {{
                     getLedgerStatusName(ledgerDetails?.ledgerStatusId)
                       | titlecase
                   }}
                 </dd>
-
-                <dt class="col-sm-4 fw-bold">Starting Balance:</dt>
-                <dd class="col-sm-8">
+                <dt class="col-sm-3 fw-bold">Starting Balance:</dt>
+                <dd class="col-sm-2">
                   {{ ledgerDetails?.openingAmt | currency }}
+                </dd>
+                <dt class="col-sm-3 fw-bold">Bank Name:</dt>
+                <dd class="col-sm-3">{{ ledgerDetails?.bankName || "-" }}</dd>
+
+                <dt class="col-sm-3 fw-bold">Account Number:</dt>
+                <dd class="col-sm-3">{{ ledgerDetails?.bankAcctNo || "-" }}</dd>
+
+                <dt class="col-sm-3 fw-bold">IFSC Code:</dt>
+                <dd class="col-sm-3">{{ ledgerDetails?.ifsccode || "-" }}</dd>
+                <dt class="col-sm-3 fw-bold">Mobile:</dt>
+                <dd class="col-sm-3">{{ ledgerDetails?.mobile || "-" }}</dd>
+                <dt class="col-sm-3 fw-bold">Email:</dt>
+                <dd class="col-sm-3">{{ ledgerDetails?.email || "-" }}</dd>
+                <dt class="col-sm-3 fw-bold">Address:</dt>
+                <dd class="col-sm-3">
+                  {{ ledgerDetails?.address1 || "-" }}
                 </dd>
               </dl>
             </div>
