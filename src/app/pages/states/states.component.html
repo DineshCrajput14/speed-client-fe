@@ -10,11 +10,9 @@
 
 <section class="content">
   <div class="container-fluid p-0">
-    <!-- Loading State -->
     <div class="row" *ngIf="!(gridRowDataStates || []).length && isLoading">
       <app-is-loading></app-is-loading>
     </div>
-
     <div class="row" *ngIf="!(gridRowDataStates || []).length && !isLoading">
       <div class="col-12">
         <div class="d-flex justify-content-center align-items-center">
@@ -25,12 +23,10 @@
         </div>
       </div>
     </div>
-
-    <!-- Grid Section -->
     <div class="row" *ngIf="(gridRowDataStates || []).length">
       <div class="col-12">
         <ag-grid-angular
-          style="width: 100%; height: 63vh"
+          style="width: 100%; height: 60vh"
           [ngClass]=""
           [enableCellTextSelection]="true"
           (gridReady)="onGridReady($event)"
@@ -46,8 +42,6 @@
         </div>
       </div>
     </div>
-
-    <!-- Buttons -->
     <div class="row p-1 my-2">
       <div class="col-12">
         <button
@@ -61,7 +55,6 @@
 
         <button
           type="button"
-          data-testid="export-state-btn"
           (click)="exportFile()"
           class="btn btn-info me-2"
           [disabled]="!(gridRowDataStates || []).length"

@@ -3,12 +3,13 @@ import { NgForm, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subject } from 'rxjs';
-import { statesService } from '../states.service';
 import { ToastrMessage } from '../../../utils/services/toastrmessage.service';
 import { ErrorHandlingService } from '../../../utils/services/error-handling.service';
 import { AppIsLoadingComponent } from '../../common/app-is-loading.component';
 import { AgGridModule } from 'ag-grid-angular';
 import { ToastrModule } from 'ngx-toastr';
+import { CancelService } from '../../../utils/services/cancel.service';
+import { State, StatesService } from '../states.service';
 
 @Component({
   selector: 'app-states-editor',
@@ -26,22 +27,24 @@ export class StatesEditorComponent implements OnInit {
   @ViewChild('f') form!: NgForm;
 
   @Input() formState: 'NEW' | 'EDIT' = 'NEW';
-  @Input() companyId: number = 2;
-  @Input() countryId: number = 2;
-  @Input() editStateId!: number;
+  @Input() companyId = 2;
+  @Input() countryId = 2;
+  @Input() editStateId?: number;
 
   isLoading = false;
   onClose = new Subject<boolean>();
+  dataChanged = false;
 
-  state = {
+  state: Partial<State> = {
     stateName: '',
     stateCode: '',
   };
 
   constructor(
     public bsModalRef: BsModalRef,
-    private statesService: statesService,
+    private statesService: StatesService,
     private toastr: ToastrMessage,
+    private cancelService: CancelService,
     private errorHandler: ErrorHandlingService
   ) {}
 
@@ -51,16 +54,16 @@ export class StatesEditorComponent implements OnInit {
     }
   }
 
-  get isEditMode() {
+  get isEditMode(): boolean {
     return this.formState === 'EDIT';
   }
 
-  private loadStateForEdit(stateId: number) {
+  loadStateForEdit(stateId: number): void {
     this.isLoading = true;
     this.statesService.getStateById(this.companyId, stateId).subscribe({
       next: (res: any) => {
-        if (res.state) {
-          this.state = res.state; // bind response directly
+        if (res?.state) {
+          this.state = res.state;
         }
         this.isLoading = false;
       },
@@ -71,41 +74,59 @@ export class StatesEditorComponent implements OnInit {
     });
   }
 
-  private scrollToFirstInvalidInputControl() {
-    const invalidControl =
-      document.querySelector<HTMLElement>('form .ng-invalid');
-    invalidControl?.scrollIntoView({ behavior: 'smooth' });
+  markTouched(form: NgForm) {
+    Object.values(form.controls).forEach((control) => {
+      control?.markAsTouched();
+    });
+  }
+  save(): void {
+    this.saveState(true);
   }
 
-  private saveState(closeModal: boolean = true) {
-    if (!this.form.valid) {
-      this.scrollToFirstInvalidInputControl();
+  saveAndAddMore(): void {
+    this.saveState(false);
+  }
+
+  saveState(closeModal: boolean = true): void {
+    if (!this.state.stateName || !this.state.stateCode) {
+      this.toastr.showWarningMessage('Please fill all required fields');
       return;
     }
 
     this.isLoading = true;
+    this.dataChanged = true;
 
-    const payload = {
-      ...this.state,
+    const payload: any = {
+      stateName: this.state.stateName,
+      stateCode: this.state.stateCode,
       companyId: this.companyId,
       countryId: this.countryId,
-      ...(this.isEditMode ? { stateId: this.editStateId } : {}),
+      ...(this.isEditMode && this.editStateId
+        ? { stateId: this.editStateId }
+        : {}),
     };
 
-    const request = this.isEditMode
-      ? this.statesService.updateState(payload)
-      : this.statesService.saveState(payload);
+    const observable =
+      this.isEditMode && this.editStateId
+        ? this.statesService.updateState(payload)
+        : this.statesService.saveState(payload);
 
-    request.subscribe({
+    observable.subscribe({
       next: () => {
-        this.isLoading = false;
-        this.toastr.showSuccessMessage(
-          this.isEditMode ? 'State Updated' : 'State Saved'
-        );
-        this.onClose.next(true);
+        if (closeModal) {
+          this.onClose.next(this.dataChanged);
+          this.bsModalRef.hide();
 
-        if (closeModal) this.bsModalRef.hide();
-        else this.form.resetForm();
+          this.toastr.showSuccessMessage(
+            this.isEditMode ? 'State Updated' : 'State Added'
+          );
+        } else {
+          this.formState = 'NEW';
+          this.form.resetForm();
+          this.state = { stateName: '', stateCode: '' };
+          this.toastr.showSuccessMessage('State Added');
+          this.isLoading = false;
+        }
       },
       error: (err: any) => {
         this.isLoading = false;
@@ -114,12 +135,14 @@ export class StatesEditorComponent implements OnInit {
     });
   }
 
-  cancel() {
+  cancel(): void {
     if (this.isLoading) return;
-    this.bsModalRef.hide();
-  }
 
-  save() {
-    this.saveState(true);
+    if (!this.form?.dirty || this.dataChanged) {
+      this.onClose.next(this.dataChanged);
+      this.bsModalRef.hide();
+    } else {
+      this.cancelService.cancel(this.bsModalRef);
+    }
   }
 }

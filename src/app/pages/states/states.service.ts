@@ -13,35 +13,34 @@ export interface State {
 @Injectable({
   providedIn: 'root',
 })
-export class statesService {
+export class StatesService {
   private baseUrl = `${environment.apiBaseUrl}misc`;
 
-  saveState(data: any) {
-    return this.http.put(`${this.baseUrl}/saveStates`, data);
-  }
-  updateState(data: any) {
-    console.log("save",data);
-    return this.http.put(`${this.baseUrl}/saveStates`, data);
-  }
-
   constructor(private http: HttpClient) {}
-  getStatesList(companyId: number = 2, countryId: number = 2): Observable<any> {
-    let query = `companyId=${companyId}&countryId=${countryId}`;
-    return this.http.get<any>(`${this.baseUrl}/getStates?${query}`);
+
+  saveState(payload: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}/saveState`, payload);
   }
 
-  getAll(companyId: number = 2, countryId: number = 2): Observable<any[]> {
-    return this.getStatesList(companyId, countryId).pipe(
-      map((res: any) => res.states || [])
+  updateState(payload: any): Observable<any> {
+    return this.http.put(
+      `${this.baseUrl}/updateState/${payload.stateId}`,
+      payload
     );
   }
 
-getStateById(companyId: number, stateId: number): Observable<any> {
-  return this.http.get<any>(`${this.baseUrl}/getStateById`, {
-    params: { companyId, stateId }
-  });
-}
-
-
-
+  deleteState(id: number): Observable<any> {
+    return this.http.delete(`${this.baseUrl}/states/${id}`);
   }
+
+  getStatesList(companyId: number = 2, countryId: number = 2): Observable<any> {
+    const query = `companyId=${companyId}&countryId=${countryId}`;
+    return this.http.get<any>(`${this.baseUrl}/getStates?${query}`);
+  }
+
+  getStateById(companyId: number, stateId: number): Observable<State> {
+    return this.http.get<State>(`${this.baseUrl}/getStateById`, {
+      params: { companyId: companyId.toString(), stateId: stateId.toString() },
+    });
+  }
+}
