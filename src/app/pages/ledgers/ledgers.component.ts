@@ -25,10 +25,8 @@ import { NoRecordFoundImageComponent } from '../common/no-record-found-image.com
   imports: [
     CommonModule,
     FormsModule,
-    AppIsLoadingComponent,
     AgGridModule,
     ToastrModule,
-    NoRecordFoundImageComponent,
   ],
 })
 export class LedgerComponent implements OnInit {
