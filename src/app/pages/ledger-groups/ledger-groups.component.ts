@@ -93,7 +93,7 @@ export class LedgerGroupsComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.title.setTitle('Ledger Groups');
+    this.title.setTitle('Ledger Groups| SFS');
     this.getLedgerGroups();
   }
 
@@ -152,7 +152,7 @@ export class LedgerGroupsComponent implements OnInit {
     this.infoMessage = message;
     this.showInfo = true;
   }
-  
+
   closeInfoModals() {
     this.showInfo = false;
   }

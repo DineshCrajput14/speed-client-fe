@@ -116,7 +116,7 @@ export class LedgerReportComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.title.setTitle('Ledger Report');
+    this.title.setTitle('Ledger Report| SFS');
     const today = new Date();
     this.fromDt = this.toIsoDateString(today);
     this.toDt = this.toIsoDateString(today);
@@ -147,7 +147,7 @@ export class LedgerReportComponent implements OnInit {
 
   getLedgerReport() {
     if (!this.ledgerId || !this.fromDt || !this.toDt) {
-      this.toastrMessage.showWarning('Please fill all required fields');
+      this.toastrMessage.showWarning('Please select ledger name');
       return;
     }
 
@@ -174,7 +174,7 @@ export class LedgerReportComponent implements OnInit {
             this.rowData = [];
             this.rowCount = 0;
           }
-
+          this.toastrMessage.showWarning('No ledger records found');
           this.isLoading = false;
         },
         error: (error) => {

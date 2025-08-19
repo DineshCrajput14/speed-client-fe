@@ -39,8 +39,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private sub = new Subscription();
 
-  ngOnInit(): void {
-    // Load dashboard data (mocked from service for now)
+  ngOnInit() {
     this.sub.add(this.svc.getStats().subscribe((s) => (this.stats = s)));
     this.sub.add(
       this.svc.getTopCustomers().subscribe((c) => (this.topCustomers = c))

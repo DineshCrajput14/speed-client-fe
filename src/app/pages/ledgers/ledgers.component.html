@@ -28,7 +28,6 @@
             </div>
           </div>
         </div>
-
         <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
           <div class="form-group row">
             <label class="col-md-4 col-form-label text-md-end">Status:</label>
@@ -41,18 +40,17 @@
                 <option [ngValue]="undefined">All</option>
                 <option
                   *ngFor="let status of ledgerStatuses"
-                  [ngValue]="status.id"
+                  [ngValue]="status.ledgerStatusId"
                 >
-                  {{ status.name }}
+                  {{ status.ledgerStatus }}
                 </option>
               </select>
             </div>
           </div>
         </div>
-
         <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
           <div class="form-group row">
-            <label class="col-md-4 col-form-label text-md-end"
+            <label class="col-md-4 col-form-label text-md-end px-0"
               >Parent Group:</label
             >
             <div class="col-md-8">
@@ -66,7 +64,7 @@
                   *ngFor="let group of parentGroups"
                   [ngValue]="group.groupId"
                 >
-                  {{ group.groupName }}
+                  {{ group.parentName }}
                 </option>
               </select>
             </div>
@@ -87,7 +85,6 @@
             </div>
           </div>
         </div>
-
         <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
           <div class="form-group row">
             <label class="col-md-4 col-form-label text-md-end"
@@ -105,7 +102,6 @@
             </div>
           </div>
         </div>
-
         <div class="col-auto ms-auto">
           <button class="btn btn-dark" type="submit" [disabled]="isLoading">
             <i
@@ -117,19 +113,6 @@
           </button>
         </div>
       </div>
-      <div class="row" *ngIf="isLoading">
-        <app-is-loading></app-is-loading>
-      </div>
-      <div class="row" *ngIf="!(gridRowDataLedgers || []).length && !isLoading">
-        <div class="col-12">
-          <div class="d-flex justify-content-center align-items-center">
-            <app-no-record-found-image
-              [masterName]="'Account Voucher'"
-              [isImportFunctional]="false"
-            ></app-no-record-found-image>
-          </div>
-        </div>
-      </div>
       <div class="row mt-2">
         <div class="col-sm-4">
           <ag-grid-angular
@@ -137,7 +120,7 @@
             [columnDefs]="gridColumnDefsLedgers"
             [rowData]="gridRowDataLedgers"
             style="width: 100%; height: 45vh"
-            (selectionChanged)="onLedgerSelectionChanged()"
+            (rowClicked)="onRowClicked($event)"
             (gridReady)="onGridReady($event)"
             (filterChanged)="onFilterChanged($event)"
             [rowSelection]="'single'"
@@ -169,34 +152,60 @@
           </div>
         </div>
         <div class="col-sm-8">
-          <div class="card">
-            <div class="card-header">
-              <h5 class="card-title">Ledger Details</h5>
+          <div class="card shadow-sm border-0">
+            <div class="card-header bg-light">
+              <h5 class="card-title mb-0 fw-semibold">Ledger Details</h5>
             </div>
             <div class="card-body">
-              <div *ngIf="isShowLoadingSpinner">
-                <app-is-loading></app-is-loading>
+              <div class="row mb-2">
+                <div class="col-sm-6">
+                  <strong>Ledger Name:</strong>
+                  {{ ledgerDetails?.ledgerName || "-" }}
+                </div>
+                <div class="col-sm-6">
+                  <strong>Parent Group:</strong>
+                  {{ ledgerDetails?.groupName || "-" }}
+                </div>
               </div>
-              <div *ngIf="!isShowLoadingSpinner">
-                <dl class="row">
-                  <dt class="col-sm-3">Ledger Name:</dt>
-                  <dd class="col-sm-9">{{ ledgerDetails?.ledgerName }}</dd>
-
-                  <dt class="col-sm-3">Parent Group:</dt>
-                  <dd class="col-sm-9">
-                    {{ ledgerDetails?.parentGroup?.name }}
-                  </dd>
-
-                  <dt class="col-sm-3">Status:</dt>
-                  <dd class="col-sm-9">
-                    {{ ledgerDetails?.status | titlecase }}
-                  </dd>
-
-                  <dt class="col-sm-3">Starting Balance:</dt>
-                  <dd class="col-sm-9">
-                    {{ ledgerDetails?.startingBalance | currency }}
-                  </dd>
-                </dl>
+              <div class="row mb-2">
+                <div class="col-sm-6">
+                  <strong>Status:</strong>
+                  {{
+                    getLedgerStatusName(ledgerDetails?.ledgerStatusId)
+                      | titlecase
+                  }}
+                </div>
+                <div class="col-sm-6">
+                  <strong>Starting Balance:</strong>
+                  {{ ledgerDetails?.openingAmt | currency }}
+                </div>
+              </div>
+              <div class="row mb-2">
+                <div class="col-sm-6">
+                  <strong>Bank Name:</strong>
+                  {{ ledgerDetails?.bankName || "-" }}
+                </div>
+                <div class="col-sm-6">
+                  <strong>Account Number:</strong>
+                  {{ ledgerDetails?.bankAcctNo || "-" }}
+                </div>
+              </div>
+              <div class="row mb-2">
+                <div class="col-sm-6">
+                  <strong>IFSC Code:</strong>
+                  {{ ledgerDetails?.ifsccode || "-" }}
+                </div>
+                <div class="col-sm-6">
+                  <strong>Mobile:</strong> {{ ledgerDetails?.mobile || "-" }}
+                </div>
+              </div>
+              <div class="row mb-2">
+                <div class="col-sm-6">
+                  <strong>Email:</strong> {{ ledgerDetails?.email || "-" }}
+                </div>
+                <div class="col-sm-6">
+                  <strong>Address:</strong> {{ ledgerDetails?.address1 || "-" }}
+                </div>
               </div>
             </div>
           </div>
