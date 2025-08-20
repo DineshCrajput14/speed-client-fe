@@ -1,49 +1,44 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { AgGridModule } from 'ag-grid-angular';
-import { EditDeleteRendererComponent } from '../common/renderer/edit-delete-rendered.component';
-import { ColDef, GridApi } from 'ag-grid-community';
-import { Subject } from 'rxjs';
-import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
-import { AuthService } from '../../utils/services/auth.service';
-import { ErrorHandlingService } from '../../utils/services/error-handling.service';
+import { Component, OnInit, Optional } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-// import { State, statesService } from './states.service';
-import { ToastrMessage } from '../../utils/services/toastrmessage.service';
+import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
+import { Subject } from 'rxjs';
+import { EditDeleteRendererComponent } from '../common/renderer/edit-delete-rendered.component';
+import { StatesEditorComponent } from './states-editor/states-editor.component';
+import { ExcelService } from '../common/export-file.service';
+import { ColDef, FilterChangedEvent, GridApi } from 'ag-grid-community';
+import { GridReadyEvent } from 'ag-grid-community';
+import { CommonModule } from '@angular/common';
+import { DeleteModalComponent } from '../common/delete-modal/delete-modal.component';
+import { StatesService, State } from './states.service';
 import { NoRecordFoundImageComponent } from '../common/no-record-found-image.component';
 import { AppIsLoadingComponent } from '../common/app-is-loading.component';
-import { StatesEditorComponent } from './states-editor/states-editor.component';
-import { State, StatesService } from './states.service';
-import { DeleteModalComponent } from '../common/delete-modal/delete-modal.component';
-import { ExcelService } from '../common/export-file.service';
+import { AgGridModule } from 'ag-grid-angular';
+import { ToastrMessage } from '../../utils/services/toastrmessage.service';
+import { AuthService } from '../../utils/services/auth.service';
+import { ErrorHandlingService } from '../../utils/services/error-handling.service';
 
 @Component({
   selector: 'app-states',
-  standalone: true,
+  templateUrl: './states.component.html',
   imports: [
     CommonModule,
     NoRecordFoundImageComponent,
     AppIsLoadingComponent,
     AgGridModule,
-    // EditDeleteRendererComponent,
   ],
-  templateUrl: './states.component.html',
 })
 export class StatesComponent implements OnInit {
-  showInfo = false;
   isLoading: boolean | undefined;
+  gridApi: GridApi | undefined;
   onClose = new Subject<boolean>();
-  isShowLoadingSpinner = true;
   defaultColDef = { resizable: true };
-  infoMessage = '';
-  gridApi: any;
   gridRowDataStates = [];
+  rowCount: number = 0;
 
   companyId: number = 2;
   countryId: number = 2;
-  rowCount: number = 0;
 
-  gridColumnDefsStates: ColDef[] = [
+  gridColumnDefsStates: ColDef<State>[] = [
     {
       headerName: 'State Name',
       field: 'stateName',
@@ -51,7 +46,6 @@ export class StatesComponent implements OnInit {
       sortable: true,
       sortingOrder: ['asc', 'desc'],
       filter: true,
-      sort: 'asc',
     },
     {
       headerName: 'State Code',
@@ -60,12 +54,10 @@ export class StatesComponent implements OnInit {
       sortable: true,
       sortingOrder: ['asc', 'desc'],
       filter: true,
-      sort: 'asc',
     },
     {
-      headerName: 'Action',
-      field: 'action',
-      width: 150,
+      headerName: 'Actions',
+      field: 'actions',
       cellRenderer: EditDeleteRendererComponent,
       cellRendererParams: {
         onEdit: this.editStateModal.bind(this),
@@ -77,57 +69,52 @@ export class StatesComponent implements OnInit {
   constructor(
     private title: Title,
     private statesService: StatesService,
-    public bsModalRef: BsModalRef,
-    private excelService: ExcelService,
-    private errorHandlingService: ErrorHandlingService,
     private toastrMessage: ToastrMessage,
-    private modalService: BsModalService
+    @Optional() public bsModalRef: BsModalRef,
+    public authService: AuthService,
+    private modalService: BsModalService,
+    private excelService: ExcelService,
+    private errorHandlingService: ErrorHandlingService
   ) {}
 
   ngOnInit() {
-    this.title.setTitle('State | SFS');
+    this.title.setTitle('States | SFS');
     this.getStates();
   }
 
   getStates() {
     this.isLoading = true;
-    this.isShowLoadingSpinner = true;
     this.gridRowDataStates = [];
     this.rowCount = 0;
 
     this.statesService.getStatesList(this.companyId, this.countryId).subscribe({
-      next: (result: any) => {
-        const states = result.states || [];
-        if (states.length) {
-          this.gridRowDataStates = states.map((state: State) => ({
-            ...state,
-          }));
+      next: (resultGetState) => {
+        if (resultGetState && (resultGetState.states || []).length) {
+          this.gridRowDataStates = resultGetState.states.map(
+            (state: State) => ({
+              ...state,
+            })
+          );
           this.rowCount = this.gridRowDataStates.length;
-        } else {
-          this.gridRowDataStates = [];
-          this.rowCount = 0;
-          this.toastrMessage.showWarning('No state records found');
         }
         this.isLoading = false;
-        this.isShowLoadingSpinner = false;
       },
-      error: (err: any) => {
+      error: (error) => {
         this.isLoading = false;
-        this.isShowLoadingSpinner = false;
-        this.errorHandlingService.errors(err);
+        this.errorHandlingService.errors(error);
       },
     });
   }
 
-  onGridReady(params: any) {
-    this.gridApi = params.api;
+  onGridReady(event: GridReadyEvent<State>) {
+    this.rowCount = event.api.getDisplayedRowCount();
   }
 
-  onFilterChanged(params: { api: { getDisplayedRowCount: () => number } }) {
-    this.rowCount = params.api?.getDisplayedRowCount();
+  onFilterChanged(event: FilterChangedEvent<State>) {
+    this.rowCount = event.api.getDisplayedRowCount();
   }
-  exportFile() {
-  }
+
+  exportFile() {}
 
   newStateModal() {
     const bsModalRef = this.modalService.show(StatesEditorComponent, {
@@ -141,9 +128,8 @@ export class StatesComponent implements OnInit {
         countryId: this.countryId,
       },
     });
-    const onClose$ = bsModalRef.content?.onClose;
-    if (onClose$) {
-      const subscription = onClose$.subscribe({
+    if (bsModalRef.content) {
+      const subscription = bsModalRef.content.onClose.subscribe({
         next: (result: boolean) => {
           if (result) {
             this.getStates();
@@ -162,15 +148,13 @@ export class StatesComponent implements OnInit {
       class: 'modal-md',
       initialState: {
         editStateId: data.stateId,
-         countryId:2,
         companyId: this.companyId,
+        countryId: this.countryId,
         formState: 'EDIT',
       },
     });
-
-    const onClose$ = bsModalRef.content?.onClose;
-    if (onClose$) {
-      const subscription = onClose$.subscribe({
+    if (bsModalRef.content) {
+      const subscription = bsModalRef.content.onClose.subscribe({
         next: (result: boolean) => {
           if (result) {
             this.getStates();
@@ -180,6 +164,7 @@ export class StatesComponent implements OnInit {
       });
     }
   }
+
   deleteStateModal(data: any) {
     const bsModalRef = this.modalService.show(DeleteModalComponent, {
       animated: true,
@@ -190,8 +175,7 @@ export class StatesComponent implements OnInit {
         message: `Do you want to remove the state?`,
       },
     });
-
-    const subscription = bsModalRef.content?.onClose?.subscribe({
+    const subscription = bsModalRef.content!.onClose.subscribe({
       next: (resultConfirm: boolean) => {
         if (resultConfirm) {
           this.statesService.deleteState(data.stateId).subscribe({
@@ -199,13 +183,13 @@ export class StatesComponent implements OnInit {
               this.getStates();
               this.toastrMessage.showSuccessMessage('State Deleted');
             },
-            error: (error: any) => {
+            error: (error) => {
               this.isLoading = false;
               this.errorHandlingService.errors(error);
             },
           });
         }
-        subscription?.unsubscribe();
+        subscription.unsubscribe();
       },
     });
   }

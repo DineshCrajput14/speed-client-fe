@@ -1,10 +1,10 @@
 <div class="modal-content">
   <div class="container-fluid p-0">
     <form #f="ngForm" (ngSubmit)="f.valid && save()">
-      <div class="modal-header bg-light border-bottom">
-        <h5 class="modal-title d-flex align-items-center">
-          <i class="fas fa-edit me-2"></i>
-          {{ isEditMode ? "Edit" : "New" }} State
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fas fa-city pe-1"></i>
+          {{ formState === "EDIT" ? "Edit" : "New" }} State
         </h5>
         <button
           type="button"
@@ -12,15 +12,17 @@
           aria-label="Close"
           [disabled]="isLoading"
           (click)="cancel()"
-        ></button>
+        >
+          &times;
+        </button>
       </div>
       <div class="modal-body">
         <div class="row" [hidden]="isLoading">
           <div class="col-12">
             <div class="form-group mb-3">
-              <label class="form-label required" for="stateName"
-                >State Name:</label
-              >
+              <label class="form-label required" for="stateName">
+                State Name:
+              </label>
               <input
                 type="text"
                 class="form-control"
@@ -34,13 +36,13 @@
                 [ngClass]="{
                   'is-invalid':
                     stateNameCtrl.invalid &&
-                    (stateNameCtrl.touched || f.submitted)
+                    (f.submitted || stateNameCtrl.touched)
                 }"
               />
               <div
                 *ngIf="
                   stateNameCtrl.invalid &&
-                  (stateNameCtrl.touched || f.submitted)
+                  (f.submitted || stateNameCtrl.touched)
                 "
                 class="invalid-feedback text-break"
               >
@@ -50,9 +52,9 @@
               </div>
             </div>
             <div class="form-group mb-3">
-              <label class="form-label required" for="stateCode"
-                >State Code:</label
-              >
+              <label class="form-label required" for="stateCode">
+                State Code:
+              </label>
               <input
                 type="text"
                 class="form-control"
@@ -66,13 +68,13 @@
                 [ngClass]="{
                   'is-invalid':
                     stateCodeCtrl.invalid &&
-                    (stateCodeCtrl.touched || f.submitted)
+                    (f.submitted || stateCodeCtrl.touched)
                 }"
               />
               <div
                 *ngIf="
                   stateCodeCtrl.invalid &&
-                  (stateCodeCtrl.touched || f.submitted)
+                  (f.submitted || stateCodeCtrl.touched)
                 "
                 class="invalid-feedback text-break"
               >
@@ -85,26 +87,23 @@
         </div>
         <div class="row" [hidden]="!isLoading">
           <div class="col-12">
-            <app-is-loading [isFormStateEdit]="isEditMode"></app-is-loading>
+            <app-is-loading
+              [isFormStateEdit]="formState === 'EDIT'"
+            ></app-is-loading>
           </div>
         </div>
       </div>
-      <div class="modal-footer py-2 border-0 bg-light rounded-bottom">
+      <div class="modal-footer">
         <button
-          class="btn btn-outline-secondary"
+          class="btn me-auto"
           type="button"
           [disabled]="isLoading"
           (click)="cancel()"
-          data-bs-dismiss="modal"
         >
-          <i class="far fa-window-close pe-1"></i> Close
+          <i class="far fa-window-close pe-1"></i>
+          Close
         </button>
-        <button
-          class="btn btn-primary px-4"
-          type="submit"
-          [disabled]="isLoading"
-          data-bs-dismiss="modal"
-        >
+        <button class="btn btn-primary" type="submit" [disabled]="isLoading">
           <i
             *ngIf="isLoading"
             class="spinner-border spinner-border-sm me-1"
@@ -120,11 +119,11 @@
           {{ formState === "EDIT" ? "Update" : "Save" }}
         </button>
         <button
-          class="btn btn-success px-4"
+          class="btn btn-success"
           type="button"
-          (click)="markTouched(f); f.form.valid && saveAndAddMore()"
           *ngIf="formState === 'NEW'"
           [disabled]="isLoading"
+          (click)="onSaveAndAddMore(f)"
         >
           <i
             *ngIf="isLoading"
