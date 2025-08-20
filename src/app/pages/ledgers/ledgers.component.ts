@@ -149,8 +149,6 @@ export class LedgerComponent implements OnInit {
         if (ledgers.length) {
           this.gridRowDataLedgers = ledgers.map((ledger: Ledger) => ({
             ...ledger,
-            parentGroupName:
-              ledger.parentGroup?.name || ledger['groupName'] || '',
           }));
           this.rowCount = this.gridRowDataLedgers.length;
         } else {

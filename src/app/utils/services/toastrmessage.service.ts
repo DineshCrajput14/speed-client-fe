@@ -5,6 +5,9 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class ToastrMessage {
+  showWarningMessage(arg0: string) {
+    throw new Error('Method not implemented.');
+  }
   options?: IndividualConfig;
 
   constructor(private toastr: ToastrService) {}

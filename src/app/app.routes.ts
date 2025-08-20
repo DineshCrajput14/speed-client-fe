@@ -7,6 +7,7 @@ import { AccountVoucherComponent } from './pages/account-voucher/account-voucher
 import { LedgerReportComponent } from './pages/report/ledger-report/ledger-report.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { authGuard } from './utils/guards/auth.guard';
+import { StatesComponent } from './pages/states/states.component';
 
 export const routes: Routes = [
   {
@@ -21,6 +22,7 @@ export const routes: Routes = [
   },
   { path: 'city', component: CitiesComponent, canActivate: [authGuard] },
   { path: 'cast', component: CastComponent, canActivate: [authGuard] },
+  { path: 'state', component: StatesComponent, canActivate: [authGuard] },
   {
     path: 'ledger-groups',
     component: LedgerGroupsComponent,
