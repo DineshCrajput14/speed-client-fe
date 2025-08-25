@@ -35,13 +35,48 @@ export class LedgersEditorComponent implements OnInit {
   @Input() companyId: number = 0;
   @Input() editLedgerId!: number;
 
-  isLoading = false;
-  dataChanged = false;
   onClose = new Subject<boolean>();
-
   ledgerStatuses: any[] = [];
+  ledgerGroups: any[] = [];
+  ledgerModes: any[] = [];
+  ledgerStatusList: any[] = [];
+  cities: any[] = [];
+  isLoading: boolean = false;
+  dataChanged: boolean = false;
+  editLoaded: boolean = false;
+  dropdownsLoaded: number = 0;
 
-  ledger: any = {
+  ledger: {
+    ledgerId?: number;
+    ledgerName: string;
+    printName: string;
+    parentGroup: any;
+    ledgerStatus: number;
+    openingBalance: number;
+    openingBalanceMode: number;
+    city: any;
+    contactPersonName: string; // fixed naming
+    address: string;
+    address2: string;
+    address3: string;
+    state: string;
+    district: string;
+    phone: string;
+    cell: string;
+    email: string;
+    gstno: string; // fixed naming
+    tranMode: number;
+    tin: string;
+    pan: string;
+    bankName: string;
+    saccode: string;
+    adharCardNo: string;
+    ifscCode: string;
+    protected: boolean;
+    disabled: boolean;
+    bankAcctNo: string;
+    accountBranch: string;
+  } = {
     ledgerName: '',
     printName: '',
     parentGroup: null,
@@ -49,7 +84,7 @@ export class LedgersEditorComponent implements OnInit {
     openingBalance: 0,
     openingBalanceMode: 2,
     city: null,
-    contactPerson: '',
+    contactPersonName: '',
     address: '',
     address2: '',
     address3: '',
@@ -58,7 +93,7 @@ export class LedgersEditorComponent implements OnInit {
     phone: '',
     cell: '',
     email: '',
-    gstNo: '',
+    gstno: '',
     tranMode: 1,
     tin: '',
     pan: '',
@@ -72,13 +107,6 @@ export class LedgersEditorComponent implements OnInit {
     accountBranch: '',
   };
 
-  ledgerGroups: any[] = [];
-  ledgerModes: any[] = [];
-  ledgerStatusList: any[] = [];
-  cities: any[] = [];
-  dropdownsLoaded = 0;
-  editLoaded = false;
-
   constructor(
     public bsModalRef: BsModalRef,
     private ledgerService: LedgersService,
@@ -86,7 +114,6 @@ export class LedgersEditorComponent implements OnInit {
     private errorHandlingService: ErrorHandlingService
   ) {}
 
-  
   ngOnInit(): void {
     this.loadDropdowns();
     if (this.isEditMode && this.editLedgerId) {
@@ -120,11 +147,13 @@ export class LedgersEditorComponent implements OnInit {
       error: (err: any) => this.errorHandlingService.errors(err),
     });
   }
+
   onTouchDisplayName() {
     if (!this.ledger.printName) {
       this.ledger.printName = this.ledger.ledgerName;
     }
   }
+
   getLedgerModes() {
     this.ledgerService.getLedgerModes().subscribe({
       next: (data: any) => {
@@ -137,6 +166,7 @@ export class LedgersEditorComponent implements OnInit {
       error: (err: any) => this.errorHandlingService.errors(err),
     });
   }
+
   getLedgerStatus() {
     this.ledgerService.getLedgerStatus(2).subscribe({
       next: (result: any) => {
@@ -151,6 +181,7 @@ export class LedgersEditorComponent implements OnInit {
       error: (err: any) => this.errorHandlingService.errors(err),
     });
   }
+
   getCities() {
     this.ledgerService.getCities().subscribe({
       next: (data: any) => {
@@ -163,6 +194,7 @@ export class LedgersEditorComponent implements OnInit {
       error: (err: any) => this.errorHandlingService.errors(err),
     });
   }
+
   tryPatchEdit() {
     this.dropdownsLoaded++;
     if (this.isEditMode && !this.editLoaded && this.dropdownsLoaded >= 4) {
@@ -170,6 +202,7 @@ export class LedgersEditorComponent implements OnInit {
       this.editLoaded = true;
     }
   }
+
   loadLedgerForEdit(ledgerId: number) {
     this.isLoading = true;
 
@@ -217,6 +250,7 @@ export class LedgersEditorComponent implements OnInit {
       },
     });
   }
+
   save() {
     this.saveLedger(true);
   }
@@ -224,9 +258,11 @@ export class LedgersEditorComponent implements OnInit {
   saveAndAddMore() {
     this.saveLedger(false);
   }
+
   markTouched(form: NgForm) {
     Object.values(form.controls).forEach((control) => control?.markAsTouched());
   }
+
   saveLedger(closeModal: boolean = true) {
     if (!this.form.valid) {
       this.scrollToFirstInvalidInputControl();
