@@ -55,7 +55,7 @@ export class LedgersEditorComponent implements OnInit {
     openingBalance: number;
     openingBalanceMode: number;
     city: any;
-    contactPersonName: string; // fixed naming
+    contactPersonName: string;
     address: string;
     address2: string;
     address3: string;
@@ -64,7 +64,7 @@ export class LedgersEditorComponent implements OnInit {
     phone: string;
     cell: string;
     email: string;
-    gstno: string; // fixed naming
+    gstno: string;
     tranMode: number;
     tin: string;
     pan: string;
