@@ -16,6 +16,7 @@ import { AgGridModule } from 'ag-grid-angular';
 import { ToastrMessage } from '../../utils/services/toastrmessage.service';
 import { AuthService } from '../../utils/services/auth.service';
 import { ErrorHandlingService } from '../../utils/services/error-handling.service';
+import { GlobalService } from '../../utils/services/global.service';  
 
 @Component({
   selector: 'app-states',
@@ -35,8 +36,8 @@ export class StatesComponent implements OnInit {
   gridRowDataStates = [];
   rowCount: number = 0;
 
-  companyId: number = 2;
-  countryId: number = 2;
+  companyId: number;
+  countryId: number;
 
   gridColumnDefsStates: ColDef<State>[] = [
     {
@@ -74,8 +75,12 @@ export class StatesComponent implements OnInit {
     public authService: AuthService,
     private modalService: BsModalService,
     private excelService: ExcelService,
-    private errorHandlingService: ErrorHandlingService
-  ) {}
+    private errorHandlingService: ErrorHandlingService,
+    private globalService: GlobalService
+  ) {
+    this.companyId = this.globalService.getCompanyId() ?? 0;
+    this.countryId = this.globalService.getCountryId() ?? 0;
+  }
 
   ngOnInit() {
     this.title.setTitle('States | SFS');

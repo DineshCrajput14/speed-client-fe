@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Router } from '@angular/router';
+import { GlobalService } from './global.service';
 
 @Injectable({
   providedIn: 'root',
@@ -11,27 +12,38 @@ export class AuthService {
   private isAuthenticated = false;
   private apiUrl = 'http://localhost:8800/api/companies';
 
-  constructor(private http: HttpClient,  private router: Router
-    
+  constructor(
+    private http: HttpClient,
+    private router: Router,
+    private globalService: GlobalService
   ) {}
 
-  login() {
-    this.isAuthenticated = true;
+  loginUser(loginData: any): Observable<any> {
+    return this.http.post(`${environment.authBaseUrl}/auth/login`, loginData);
   }
 
-logout(reason: string = 'logout') {
-  this.isAuthenticated = false;   
-  localStorage.setItem('logoutReason', reason);
-  this.clearToken();
-  this.router.navigate(['/login']);
-}
+  // getloadCompanies(): Observable<any> {
+  //   return this.http.get(`${environment.apiBaseUrl}/companies`);
+  // }
 
-clearToken() {
-  localStorage.removeItem('token');
-}
+  handleLoginSuccess(response: any) {
+    this.isAuthenticated = true;
+    this.setToken(response.token);
 
-  isLoggedIn(): boolean {
-    return this.isAuthenticated || this.getToken() !== null;
+    if (response.companyId && response.countryId) {
+      this.globalService.setCompanyDetails(
+        response.companyId,
+        response.countryId
+      );
+    }
+  }
+
+  logout(reason: string = 'logout') {
+    this.isAuthenticated = false;
+    localStorage.setItem('logoutReason', reason);
+    this.clearToken();
+    this.globalService.clearCompanyDetails();
+    this.router.navigate(['/login']);
   }
 
   setToken(token: string) {
@@ -42,11 +54,18 @@ clearToken() {
     return localStorage.getItem('token');
   }
 
+  clearToken() {
+    localStorage.removeItem('token');
+  }
+
+  isLoggedIn(): boolean {
+    return this.isAuthenticated || this.getToken() !== null;
+  }
+
   getloadCompanies(): Observable<any> {
     return this.http.get(this.apiUrl);
   }
-
-  loginUser(loginData: any): Observable<any> {
-    return this.http.post(`${environment.authBaseUrl}/login`, loginData);
-  }
+  getCompanyById(id: number): Observable<any> {
+  return this.http.get(`${environment.apiBaseUrl}/companies/${id}`);
+}
 }
