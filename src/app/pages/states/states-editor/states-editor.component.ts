@@ -8,7 +8,7 @@ import {
 import { FormsModule, NgForm } from '@angular/forms';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subject } from 'rxjs';
-import { StatesService } from '../states.service';
+import { StatesService, State } from '../states.service';
 import { ToastrMessage } from '../../../utils/services/toastrmessage.service';
 import { ErrorHandlingService } from '../../../utils/services/error-handling.service';
 import { CancelService } from '../../../utils/services/cancel.service';
@@ -16,7 +16,6 @@ import { AppIsLoadingComponent } from '../../common/app-is-loading.component';
 import { AgGridModule } from 'ag-grid-angular';
 import { CommonModule } from '@angular/common';
 import { ToastrModule } from 'ngx-toastr';
-import { GlobalService } from '../../../utils/services/global.service'; // 👈 added import
 
 @Component({
   selector: 'app-states-editor',
@@ -32,11 +31,13 @@ import { GlobalService } from '../../../utils/services/global.service'; // 👈 
 })
 export class StatesEditorComponent implements OnInit {
   @ViewChild('f') form!: NgForm;
-  @Input() companyId!: number;
-  @Input() countryId!: number;
-
+  @Input() companyId = 2;
+  @Input() countryId = 2;
   formState: string | undefined;
-  state = {
+  state: {
+    stateName: string;
+    stateCode: string;
+  } = {
     stateName: '',
     stateCode: '',
   };
@@ -50,17 +51,10 @@ export class StatesEditorComponent implements OnInit {
     private statesService: StatesService,
     private toastr: ToastrMessage,
     private cancelService: CancelService,
-    private errorHandlingService: ErrorHandlingService,
-    private globalService: GlobalService
+    private errorHandlingService: ErrorHandlingService
   ) {}
 
-  ngOnInit() {
-    if (!this.companyId) {
-      this.companyId = this.globalService.getCompanyId() ?? 0;
-    }
-    if (!this.countryId) {
-      this.countryId = this.globalService.getCountryId() ?? 0;
-    }
+  ngOnInit(): void {
     if (this.formState === 'EDIT' && this.editStateId) {
       this.getState(this.editStateId);
     }

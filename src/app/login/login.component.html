@@ -26,8 +26,8 @@
       <div class="form-group floating-label">
         <input
           type="text"
-          id="userName"
-          name="userName"
+          id="username"
+          name="username"
           [(ngModel)]="userName"
           placeholder=" "
           required
@@ -46,7 +46,11 @@
         <label for="password">Password</label>
       </div>
       <div class="login-actions">
-        <button type="button" class="btn btn-primary" (click)="loginUser()">
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="loginUser(userName, password)"
+        >
           Sign In
         </button>
       </div>

@@ -1,8 +1,10 @@
 import { Component, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../utils/services/auth.service';
 import { GlobalService } from '../utils/services/global.service';
+import { environment } from '../../environments/environment';
 import { ToastrMessage } from '../utils/services/toastrmessage.service';
 import { Router } from '@angular/router';
 
@@ -14,6 +16,7 @@ import { Router } from '@angular/router';
   standalone: true,
 })
 export class LoginComponent implements OnInit {
+  selectedCompany: number | null = null;
   companies: any[] = [];
   selectedCompanyId: string = '';
   password: string = '';
@@ -24,6 +27,7 @@ export class LoginComponent implements OnInit {
   reasonMessage: string = '';
 
   constructor(
+    private http: HttpClient,
     public authService: AuthService,
     private toastrMessage: ToastrMessage,
     private globalService: GlobalService,
@@ -52,17 +56,20 @@ export class LoginComponent implements OnInit {
     console.log('Selected Company:', this.selectedCompanyId);
   }
 
-  loginUser() {
+  loginUser(username: string, password: string) {
     const loginData = {
       companyId: this.selectedCompanyId,
       userName: this.userName,
       password: this.password,
     };
 
-    this.authService.loginUser(loginData).subscribe(
+    this.http.post(`http://localhost:8800/auth/login`, loginData).subscribe(
       (response: any) => {
-        if (response && response.token) {
-          this.authService.handleLoginSuccess(response);
+        if (response.token) {
+          this.authService.setToken(response.token);
+          this.authService.login();
+          this.globalService.setCompanyId(Number(this.selectedCompanyId));
+
           this.toastrMessage.showSuccessMessage('Login successful!');
           this.router.navigate(['/']);
         } else {
@@ -71,7 +78,8 @@ export class LoginComponent implements OnInit {
           );
         }
       },
-      () => {
+
+      (error) => {
         this.toastrMessage.showErrorMessage('Invalid credentials or company.');
       }
     );
