@@ -2,5 +2,5 @@ export const environment = {
   production: false,
   env: 'local',
   apiBaseUrl: 'http://localhost:8800/api/',
-  authBaseUrl: 'http://localhost:8800/'
+  authBaseUrl: 'http://localhost:8800'
 };

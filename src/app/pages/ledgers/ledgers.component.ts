@@ -17,17 +17,13 @@ import { CacheService } from '../../utils/services/cache.service';
 import { AppIsLoadingComponent } from '../common/app-is-loading.component';
 import { ExcelService } from '../common/export-file.service';
 import { NoRecordFoundImageComponent } from '../common/no-record-found-image.component';
+import { GlobalService } from '../../utils/services/global.service';
 
 @Component({
   selector: 'app-ledger',
   templateUrl: './ledgers.component.html',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    AgGridModule,
-    ToastrModule,
-  ],
+  imports: [CommonModule, FormsModule, AgGridModule, ToastrModule],
 })
 export class LedgerComponent implements OnInit {
   isLoading = false;
@@ -50,6 +46,7 @@ export class LedgerComponent implements OnInit {
     email: '',
     parentGroupId: undefined as number | undefined,
   };
+
   gridColumnDefsLedgers = [
     {
       headerName: 'Ledger Name',
@@ -86,8 +83,13 @@ export class LedgerComponent implements OnInit {
     public authService: AuthService,
     private modalService: BsModalService,
     private errorHandlingService: ErrorHandlingService,
-    private cacheService: CacheService
+    private cacheService: CacheService,
+    private globalService: GlobalService
   ) {}
+
+  private getCompanyId(): number {
+    return this.globalService.getCompanyId() ?? 0;
+  }
 
   ngOnInit() {
     this.title.setTitle('Ledgers | SFS');
@@ -95,8 +97,9 @@ export class LedgerComponent implements OnInit {
     this.getLedgerStatuses();
     this.getParentGroups();
   }
+
   getLedgerStatuses() {
-    this.ledgersService.getLedgerStatus(2).subscribe({
+    this.ledgersService.getLedgerStatus(this.getCompanyId()).subscribe({
       next: (result: any) => {
         this.ledgerStatuses = result.ledgerStatus || [];
         const defaultNA = this.ledgerStatuses.find(
@@ -109,8 +112,9 @@ export class LedgerComponent implements OnInit {
       error: (err: any) => this.errorHandlingService.errors(err),
     });
   }
+
   getParentGroups() {
-    this.ledgersService.getParentGroups().subscribe({
+    this.ledgersService.getParentGroups(this.getCompanyId()).subscribe({
       next: (result: any) => {
         this.parentGroups = result.ledgerGroup || [];
         this.search.parentGroupId = undefined;
@@ -118,16 +122,19 @@ export class LedgerComponent implements OnInit {
       error: (err: any) => this.errorHandlingService.errors(err),
     });
   }
+
   selectLedgerById() {
     if (this.gridApi?.getRowNode(0)) {
       this.gridApi.getRowNode(0).setSelected(true);
       this.ledgerDetails = this.gridApi.getRowNode(0).data;
     }
   }
+
   getLedgerStatusName(id: number) {
     const status = this.ledgerStatuses.find((s) => s.ledgerStatusId === id);
     return status ? status.ledgerStatus : '';
   }
+
   getLedgers() {
     this.gridRowDataLedgers = [];
     this.rowCount = 0;
@@ -143,7 +150,7 @@ export class LedgerComponent implements OnInit {
     this.isShowLoadingSpinner = true;
     this.saveSearchParamsToCache();
 
-    this.ledgersService.getLedgerList(params).subscribe({
+    this.ledgersService.getLedgerList(params, this.getCompanyId()).subscribe({
       next: (result: any) => {
         const ledgers = result.Ledgers || [];
         if (ledgers.length) {
@@ -167,9 +174,11 @@ export class LedgerComponent implements OnInit {
       },
     });
   }
+
   onRowClicked(event: any) {
     this.ledgerDetails = event.data;
   }
+
   newLedgerModal() {
     this.modalService.show(LedgersEditorComponent, {
       animated: true,
@@ -178,6 +187,7 @@ export class LedgerComponent implements OnInit {
       class: 'modal-xl',
     });
   }
+
   editLedgerModal(data: any) {
     this.modalService.show(LedgersEditorComponent, {
       animated: true,
@@ -187,25 +197,27 @@ export class LedgerComponent implements OnInit {
       initialState: {
         editLedgerId: data.ledgerId,
         formState: 'EDIT',
-        companyId: 2,
+        companyId: this.getCompanyId(),
       },
     });
   }
+
   deleteLedgerModal(data: any) {
     const modalRef = this.modalService.show(DeleteModalComponent, {
       animated: true,
       backdrop: 'static',
       keyboard: false,
       class: 'modal-md',
-      initialState: {
-        message: `Do you want to remove ledger?`,
-      },
+      initialState: { message: `Do you want to remove ledger?` },
     });
 
     modalRef.content?.onClose?.subscribe((resultConfirm: boolean) => {
       if (resultConfirm) {
         this.ledgersService
-          .deleteLedger({ companyId: 2, ledgerId: data.ledgerId })
+          .deleteLedger({
+            companyId: this.getCompanyId(),
+            ledgerId: data.ledgerId,
+          })
           .subscribe({
             next: () => {
               this.toastrMessage.showSuccessMessage(
@@ -220,9 +232,11 @@ export class LedgerComponent implements OnInit {
       }
     });
   }
+
   saveSearchParamsToCache() {
     this.cacheService.ledger = { search: { ...this.search } };
   }
+
   loadSearchParamsFromCache() {
     const params = this.cacheService.ledger?.search || {};
     this.search = {
@@ -235,6 +249,7 @@ export class LedgerComponent implements OnInit {
     };
     this.getLedgers();
   }
+
   exportFile() {
     let excelFileRecord: any[] = [];
     this.gridApi.forEachNodeAfterFilterAndSort((row: any, index: number) => {
@@ -246,6 +261,7 @@ export class LedgerComponent implements OnInit {
     });
     this.excelService.exportAsExcelFile(excelFileRecord, 'ledger-groups');
   }
+
   onGridReady(params: any) {
     this.gridApi = params.api;
     setTimeout(() => {
@@ -255,6 +271,7 @@ export class LedgerComponent implements OnInit {
       }
     }, 100);
   }
+
   onFilterChanged(params: any) {
     this.rowCount = params.api.getDisplayedRowCount();
   }

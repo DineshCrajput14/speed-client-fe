@@ -1,9 +1,9 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { Subject } from 'rxjs';
 import { LedgerGroupsService } from './ledger-groups.service';
-import { GridApi, ModuleRegistry } from 'ag-grid-community';
+import { GridApi, ModuleRegistry, ColDef } from 'ag-grid-community';
 import { ClientSideRowModelModule } from 'ag-grid-community';
 import { ToastrMessage } from '../../utils/services/toastrmessage.service';
 import { EditDeleteRendererComponent } from '../common/renderer/edit-delete-rendered.component';
@@ -15,10 +15,10 @@ import { ExcelService } from '../common/export-file.service';
 import { NoRecordFoundImageComponent } from '../common/no-record-found-image.component';
 import { AppIsLoadingComponent } from '../common/app-is-loading.component';
 import { AgGridModule } from 'ag-grid-angular';
-import { ColDef } from 'ag-grid-community';
-import type { GridReadyEvent } from 'ag-grid-community';
 import { ToastrModule } from 'ngx-toastr';
 import { LedgerGroupEditorComponent } from './ledger-groups-editor/ledger-group-editor.component';
+import { GlobalService } from '../../utils/services/global.service';
+import type { GridReadyEvent } from 'ag-grid-community';
 
 ModuleRegistry.registerModules([ClientSideRowModelModule]);
 
@@ -43,8 +43,7 @@ export class LedgerGroupsComponent implements OnInit {
   rowCount = 0;
   onClose = new Subject<boolean>();
   ledgerGroups: any[] = [];
-  globalService: any;
-  companyId: number = 2;
+  companyId: number;
 
   defaultColDef = { resizable: true };
 
@@ -89,8 +88,11 @@ export class LedgerGroupsComponent implements OnInit {
     private toastrMessage: ToastrMessage,
     private modalService: BsModalService,
     private excelService: ExcelService,
-    private errorHandlingService: ErrorHandlingService
-  ) {}
+    private errorHandlingService: ErrorHandlingService,
+    private globalService: GlobalService
+  ) {
+    this.companyId = this.globalService.getCompanyId() ?? 0;
+  }
 
   ngOnInit() {
     this.title.setTitle('Ledger Groups| SFS');
@@ -101,18 +103,16 @@ export class LedgerGroupsComponent implements OnInit {
     this.isLoading = true;
     this.rowCount = 0;
     this.ledgerGroups = [];
-    const companyId = 2;
-    this.ledgerGroupsService.getAll(companyId).subscribe({
+
+    this.ledgerGroupsService.getAll(this.companyId).subscribe({
       next: (result) => {
         if (Array.isArray(result) && result.length) {
-          this.ledgerGroups = result.map((group: any) => {
-            return {
-              ...group,
-              categoryName:
-                group.categoryName || group?.category?.categoryName || '',
-              parentName: group.parentName || group?.parent?.groupName || '',
-            };
-          });
+          this.ledgerGroups = result.map((group: any) => ({
+            ...group,
+            categoryName:
+              group.categoryName || group?.category?.categoryName || '',
+            parentName: group.parentName || group?.parent?.groupName || '',
+          }));
           this.rowCount = this.ledgerGroups.length;
         }
         this.isLoading = false;
@@ -127,6 +127,7 @@ export class LedgerGroupsComponent implements OnInit {
   closeInfoModal() {
     this.showInfo = false;
   }
+
   onGridReady(params: GridReadyEvent) {
     this.gridApi = params.api;
   }
@@ -157,18 +158,6 @@ export class LedgerGroupsComponent implements OnInit {
     this.showInfo = false;
   }
 
-  showInfoModal(message: string) {
-    this.modalService.show(DeleteModalComponent, {
-      animated: true,
-      backdrop: 'static',
-      keyboard: false,
-      class: 'modal-md',
-      initialState: {
-        message,
-      },
-    });
-  }
-
   editLedgerGroupModal(data: any) {
     if (data.protected === 1) {
       this.showInfoModals(
@@ -184,17 +173,14 @@ export class LedgerGroupsComponent implements OnInit {
       initialState: {
         editLedgerGroupId: data.groupId,
         formState: 'EDIT',
-        companyId: 2,
+        companyId: this.companyId,
       },
     });
-    if (bsModalRef.content && bsModalRef.content.onClose) {
-      const subscription = bsModalRef.content.onClose.subscribe({
-        next: (result: boolean) => {
-          if (result) this.getLedgerGroups();
-          subscription.unsubscribe();
-        },
-      });
-    }
+    bsModalRef.content?.onClose?.subscribe({
+      next: (result: boolean) => {
+        if (result) this.getLedgerGroups();
+      },
+    });
   }
 
   newLedgerGroupModal() {
@@ -205,17 +191,14 @@ export class LedgerGroupsComponent implements OnInit {
       class: 'modal-md',
       initialState: {
         formState: 'NEW',
-        companyId: 2,
+        companyId: this.companyId,
       },
     });
-    if (bsModalRef.content && bsModalRef.content.onClose) {
-      const subscription = bsModalRef.content.onClose.subscribe({
-        next: (result: boolean) => {
-          if (result) this.getLedgerGroups();
-          subscription.unsubscribe();
-        },
-      });
-    }
+    bsModalRef.content?.onClose?.subscribe({
+      next: (result: boolean) => {
+        if (result) this.getLedgerGroups();
+      },
+    });
   }
 
   deleteLedgerGroupModal(data: any) {
@@ -225,11 +208,9 @@ export class LedgerGroupsComponent implements OnInit {
       );
       return;
     }
-    const groupId = data?.ledgerGroupId ?? data?.groupId;
 
-    if (!groupId) {
-      return;
-    }
+    const groupId = data?.ledgerGroupId ?? data?.groupId;
+    if (!groupId) return;
 
     const bsModalRef = this.modalService.show(DeleteModalComponent, {
       animated: true,
@@ -249,10 +230,7 @@ export class LedgerGroupsComponent implements OnInit {
               this.getLedgerGroups();
               this.toastrMessage.showSuccessMessage('Ledger Group Deleted');
             },
-            error: (error) => {
-              this.isLoading = false;
-              this.errorHandlingService.errors(error);
-            },
+            error: (error) => this.errorHandlingService.errors(error),
           });
         }
       },

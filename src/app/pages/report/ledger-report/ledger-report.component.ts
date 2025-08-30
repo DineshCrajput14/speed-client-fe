@@ -14,8 +14,8 @@ import { FormsModule } from '@angular/forms';
 import { AgGridModule } from 'ag-grid-angular';
 import { ToastrModule } from 'ngx-toastr';
 import { ToastrMessage } from '../../../utils/services/toastrmessage.service';
-import { AccountVoucherService } from '../../account-voucher/account-voucher.service';
 import { LedgersService } from '../../ledgers/ledgers.service';
+import { GlobalService } from '../../../utils/services/global.service';
 
 ModuleRegistry.registerModules([ClientSideRowModelModule]);
 
@@ -45,7 +45,7 @@ export class LedgerReportComponent implements OnInit {
   fromDt: string = '';
   toDt: string = '';
 
-  companyId: number = 2;
+  companyId: number;
 
   rowData: any[] = [];
   columnDefs: ColDef[] = [
@@ -112,11 +112,14 @@ export class LedgerReportComponent implements OnInit {
     private excelService: ExcelService,
     private ledgersService: LedgersService,
     private toastrMessage: ToastrMessage,
-    private errorHandlingService: ErrorHandlingService
-  ) {}
+    private errorHandlingService: ErrorHandlingService,
+    private globalService: GlobalService
+  ) {
+    this.companyId = this.globalService.getCompanyId() ?? 0;
+  }
 
   ngOnInit() {
-    this.title.setTitle('Ledger Report| SFS');
+    this.title.setTitle('Ledger Report | SFS');
     const today = new Date();
     this.fromDt = this.toIsoDateString(today);
     this.toDt = this.toIsoDateString(today);
@@ -129,13 +132,9 @@ export class LedgerReportComponent implements OnInit {
 
   getVoucherTypes() {
     this.isLoading = true;
-    this.ledgersService.getAll().subscribe({
+    this.ledgersService.getAll(this.companyId).subscribe({
       next: (result: any) => {
-        if (Array.isArray(result)) {
-          this.ledgers = result;
-        } else {
-          this.ledgers = [];
-        }
+        this.ledgers = Array.isArray(result) ? result : [];
         this.isLoading = false;
       },
       error: () => {
@@ -166,15 +165,15 @@ export class LedgerReportComponent implements OnInit {
         next: (result: any) => {
           if (result?.data?.length && Array.isArray(result.data[0])) {
             this.rowData = result.data[0];
-            this.rowCount = this.rowData.length;
           } else if (Array.isArray(result)) {
             this.rowData = result;
-            this.rowCount = result.length;
           } else {
             this.rowData = [];
-            this.rowCount = 0;
           }
-          this.toastrMessage.showWarning('No ledger records found');
+          this.rowCount = this.rowData.length;
+          if (this.rowCount === 0) {
+            this.toastrMessage.showWarning('No ledger records found');
+          }
           this.isLoading = false;
         },
         error: (error) => {
