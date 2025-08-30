@@ -63,6 +63,17 @@ export class LoginComponent implements OnInit {
       (response: any) => {
         if (response && response.token) {
           this.authService.handleLoginSuccess(response);
+          const selectedCompany = this.companies.find(
+            (c) => c.companyId == this.selectedCompanyId
+          );
+
+          if (selectedCompany) {
+            this.globalService.setCompanyDetails(
+              selectedCompany.companyId,
+              selectedCompany.countryId
+            );
+          }
+
           this.toastrMessage.showSuccessMessage('Login successful!');
           this.router.navigate(['/']);
         } else {

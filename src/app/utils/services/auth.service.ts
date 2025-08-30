@@ -66,6 +66,6 @@ export class AuthService {
     return this.http.get(this.apiUrl);
   }
   getCompanyById(id: number): Observable<any> {
-  return this.http.get(`${environment.apiBaseUrl}/companies/${id}`);
-}
+    return this.http.get(`${environment.apiBaseUrl}/companies/${id}`);
+  }
 }
