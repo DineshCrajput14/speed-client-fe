@@ -59,19 +59,13 @@ export class DistrictsComponent implements OnInit {
 
     this.gridColumnDefsDistricts = [
       {
-        headerName: 'State Name',
-        field: 'stateName',
+        headerName: 'District Name',
+        field: 'districtName',
         width: 200,
         sortable: true,
         filter: true,
       },
-      {
-        headerName: 'District Name',
-        field: 'districtName',
-        width: 280,
-        sortable: true,
-        filter: true,
-      },
+     
       {
         headerName: 'Actions',
         field: 'actions',
@@ -117,7 +111,9 @@ export class DistrictsComponent implements OnInit {
 
     this.districtsService.getDistricts(this.companyId, this.stateId).subscribe({
       next: (res) => {
+        console.log('API District Response:', res);
         const districts = res?.district || [];
+        
         if (this.gridApi) {
           this.gridRowDataDistricts = res?.district || [];
         } else {

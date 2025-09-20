@@ -59,6 +59,7 @@ export class DistrictsEditorComponent implements OnInit {
     this.statesService.getStatesList(this.companyId).subscribe({
       next: (res: any) => {
         this.states = res?.states || [];
+        
         if (this.formState === 'NEW' && this.selectedStateId) {
           this.district.stateId = this.selectedStateId;
         }
@@ -143,7 +144,7 @@ export class DistrictsEditorComponent implements OnInit {
       },
     });
   }
-  
+
   @HostListener('document:keydown.escape', ['$event'])
   onKeyEscape(): void {
     if (document.getElementsByClassName('modal').length < 2) {
