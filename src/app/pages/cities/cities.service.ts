@@ -1,8 +1,16 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
+export interface City {
+  cityId?: number;
+  cityName: string;
+  stateId: number;
+  districtId: number;
+  companyId?: number;
+  [key: string]: any;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -13,33 +21,40 @@ export class CitiesService {
 
   constructor(private http: HttpClient) {}
 
-  loadCityData(companyId: number): Observable<any> {
+  setCompanyId(companyId: number) {
     this.companyId = companyId;
+  }
 
-    // if (this.companyID === 0) {
-    //   return;
-    // }
+  getCities(
+    companyId: number,
+    stateId: number,
+    districtId: number
+  ): Observable<{ city: City[] }> {
+    this.companyId = companyId;
+    const url = `${this.apiBaseUrl}/city/getAll?companyId=${this.companyId}&stateId=${stateId}&districtId=${districtId}`;
+    return this.http.get<{ city: City[] }>(url);
+  }
 
-    const url = `${this.apiBaseUrl}/city/getAll?companyId=${this.companyId}`;
+  getCityById(cityId: number): Observable<{ city: City }> {
+    const url = `${this.apiBaseUrl}/city/GetById?cityId=${cityId}&companyId=${this.companyId}`;
+    return this.http.get<{ city: City }>(url);
+  }
 
-    // Optionally, add authorization headers if needed (like for JWT)
-    const token = localStorage.getItem('authToken');
-    const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
+  saveCity(payload: City): Observable<any> {
+    payload.companyId = this.companyId;
+    const url = `${this.apiBaseUrl}/city/save`;
+    return this.http.post(url, payload);
+  }
 
-    return this.http.get<any>(url, { headers });
+  updateCity(payload: City): Observable<any> {
+    payload.companyId = this.companyId;
+    const url = `${this.apiBaseUrl}/city/update`;
+    return this.http.put(url, payload);
   }
 
   deleteCity(cityId: number): Observable<any> {
-    // if (this.companyID === 0) {
-    //   return;
-    // }
-
     const url = `${this.apiBaseUrl}/city/Delete`;
-    const requestBody = { companyId: this.companyId, cityId: cityId };
-
-    const token = localStorage.getItem('authToken');
-    const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-
-    return this.http.delete(url, { body: requestBody, headers });
+    const requestBody = { companyId: this.companyId, cityId };
+    return this.http.delete(url, { body: requestBody });
   }
 }
