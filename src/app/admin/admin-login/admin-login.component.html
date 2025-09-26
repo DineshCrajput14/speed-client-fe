@@ -1,0 +1,142 @@
+<div class="container my-5">
+  <div class="card shadow-sm rounded-4">
+    <div class="card-header bg-primary text-white text-center fs-4 fw-bold">
+      Organisation Details
+    </div>
+    <div class="card-body">
+      <form>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Organisation Name</label>
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="company.companyName"
+              name="companyName"
+              placeholder="Enter Organisation Name"
+            />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Print Name</label>
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="company.printName"
+              name="printName"
+              placeholder="Enter Print Name"
+            />
+          </div>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Business Type</label>
+            <select
+              class="form-select"
+              [(ngModel)]="company.businessTypeId"
+              name="businessTypeId"
+            >
+              <option value="" disabled selected>Select Business Type</option>
+              <option value="1">General (Basic)</option>
+              <option value="2">Retail</option>
+              <option value="3">Wholesale</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Status</label>
+            <input type="text" class="form-control" value="Regular" disabled />
+          </div>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Financial Year From</label>
+            <input
+              type="date"
+              class="form-control"
+              [(ngModel)]="company.startDate"
+              name="startDate"
+            />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Books Beginning From</label>
+            <input
+              type="date"
+              class="form-control"
+              [(ngModel)]="company.serviceDateUpto"
+              name="serviceDateUpto"
+            />
+          </div>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Country</label>
+            <select
+              class="form-select"
+              [(ngModel)]="company.countryId"
+              name="countryId"
+            >
+              <option value="" disabled selected>Select Country</option>
+              <option value="1">India</option>
+              <option value="2">USA</option>
+              <option value="3">UK</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">State</label>
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="company.state"
+              name="state"
+              placeholder="Enter State"
+            />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">City</label>
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="company.city"
+              name="city"
+              placeholder="Enter City"
+            />
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Address</label>
+          <textarea
+            class="form-control"
+            rows="2"
+            [(ngModel)]="company.address1"
+            name="address1"
+            placeholder="Enter Address"
+          ></textarea>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Food License Enabled</label>
+            <select
+              class="form-select"
+              [(ngModel)]="company.isActive"
+              name="isActive"
+            >
+              <option [value]="true">Yes</option>
+              <option [value]="false">No</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">GSTIN</label>
+            <input type="text" class="form-control" placeholder="Enter GSTIN" />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">MSME No</label>
+            <input type="text" class="form-control" placeholder="Enter MSME No" />
+          </div>
+        </div>
+        <div class="d-flex justify-content-end">
+          <button type="submit" class="btn btn-success px-4 me-2">Save</button>
+          <button type="button" class="btn btn-secondary px-4">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
