@@ -9,6 +9,7 @@ import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { authGuard } from './utils/guards/auth.guard';
 import { StatesComponent } from './pages/states/states.component';
 import { DistrictsComponent } from './pages/district/district.component';
+import { AdminLoginComponent } from './admin/admin-login/admin-login.component';
 
 export const routes: Routes = [
   {
@@ -21,10 +22,14 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./login/login.component').then((m) => m.LoginComponent),
   },
+  {
+    path: 'admin-login',
+    component: AdminLoginComponent,
+  },
   { path: 'city', component: CitiesComponent, canActivate: [authGuard] },
   { path: 'cast', component: CastComponent, canActivate: [authGuard] },
   { path: 'state', component: StatesComponent, canActivate: [authGuard] },
-   { path: 'district', component: DistrictsComponent, canActivate: [authGuard] },
+  { path: 'district', component: DistrictsComponent, canActivate: [authGuard] },
   {
     path: 'ledger-groups',
     component: LedgerGroupsComponent,
