@@ -1,0 +1,167 @@
+<div class="modal-content">
+  <div class="container-fluid p-0">
+    <form #f="ngForm" (ngSubmit)="f.valid && save()">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fas fa-city pe-1"></i>
+          {{ formState === "EDIT" ? "Edit" : "New" }} City
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          aria-label="Close"
+          [disabled]="isLoading"
+          (click)="cancel()"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="row" [hidden]="isLoading">
+          <div class="col-12">
+            <div class="form-group mb-3">
+              <label class="form-label required" for="stateId">State:</label>
+              <select
+                class="form-select"
+                id="stateId"
+                name="stateId"
+                [(ngModel)]="city.stateId"
+                required
+                #stateCtrl="ngModel"
+                [ngClass]="{
+                  'is-invalid':
+                    stateCtrl.invalid && (f.submitted || stateCtrl.touched)
+                }"
+              >
+                <option [ngValue]="undefined" disabled>Select State</option>
+                <option *ngFor="let s of states" [ngValue]="s.stateId">
+                  {{ s.stateName }}
+                </option>
+              </select>
+              <input type="hidden" name="stateId" [ngModel]="city.stateId" />
+
+              <div
+                *ngIf="stateCtrl.invalid && (f.submitted || stateCtrl.touched)"
+                class="invalid-feedback text-break"
+              >
+                Please select a state.
+              </div>
+            </div>
+
+            <div class="form-group mb-3">
+              <label class="form-label required" for="districtId"
+                >District:</label
+              >
+              <select
+                class="form-select"
+                id="districtId"
+                name="districtId"
+                [(ngModel)]="city.districtId"
+                required
+                #districtCtrl="ngModel"
+                [ngClass]="{
+                  'is-invalid':
+                    districtCtrl.invalid &&
+                    (f.submitted || districtCtrl.touched)
+                }"
+              >
+                <option [ngValue]="undefined" disabled>Select District</option>
+                <option *ngFor="let d of districts" [ngValue]="d.districtId">
+                  {{ d.districtName }}
+                </option>
+              </select>
+              <input
+                type="hidden"
+                name="districtId"
+                [ngModel]="city.districtId"
+              />
+
+              <div
+                *ngIf="
+                  districtCtrl.invalid && (f.submitted || districtCtrl.touched)
+                "
+                class="invalid-feedback text-break"
+              >
+                Please select a district.
+              </div>
+            </div>
+            <div class="form-group mb-3">
+              <label class="form-label required" for="cityName"
+                >City Name:</label
+              >
+              <input
+                type="text"
+                class="form-control"
+                id="cityName"
+                name="cityName"
+                [(ngModel)]="city.cityName"
+                #cityCtrl="ngModel"
+                required
+                maxlength="255"
+                placeholder="Enter city name"
+                [ngClass]="{
+                  'is-invalid':
+                    cityCtrl.invalid && (f.submitted || cityCtrl.touched)
+                }"
+              />
+              <div
+                *ngIf="cityCtrl.invalid && (f.submitted || cityCtrl.touched)"
+                class="invalid-feedback text-break"
+              >
+                Please enter a valid city name.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row" [hidden]="!isLoading">
+          <div class="col-12">
+            <app-is-loading
+              [isFormStateEdit]="formState === 'EDIT'"
+            ></app-is-loading>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn me-auto"
+          [disabled]="isLoading"
+          (click)="cancel()"
+        >
+          <i class="far fa-window-close pe-1"></i> Close
+        </button>
+
+        <button class="btn btn-primary" type="submit" [disabled]="isLoading">
+          <i
+            *ngIf="isLoading"
+            class="spinner-border spinner-border-sm me-1"
+          ></i>
+          <i
+            *ngIf="!isLoading && formState === 'EDIT'"
+            class="fas fa-edit pe-1"
+          ></i>
+          <i
+            *ngIf="!isLoading && formState !== 'EDIT'"
+            class="far fa-save pe-1"
+          ></i>
+          {{ formState === "EDIT" ? "Update" : "Save" }}
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-success"
+          *ngIf="formState === 'NEW'"
+          [disabled]="isLoading"
+          (click)="onSaveAndAddMore(f)"
+        >
+          <i
+            *ngIf="isLoading"
+            class="spinner-border spinner-border-sm me-1"
+          ></i>
+          <i *ngIf="!isLoading" class="fas fa-folder-plus pe-1"></i>
+          Save & Add More
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
