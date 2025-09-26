@@ -32,65 +32,145 @@
           </a>
         </li>
         <li class="nav-item dropdown">
-  <a
-    class="nav-link dropdown-toggle text-dark fw-semibold"
-    data-bs-toggle="dropdown"
-    data-bs-auto-close="outside"
-    role="button"
-    aria-expanded="false"
-  >
-    <span class="nav-link-icon d-md-none d-lg-inline-block me-1">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-layers" viewBox="0 0 16 16">
-        <path d="M8.5.134a.5.5 0 0 0-.5 0L.134 4.5a.5.5 0 0 0 0 .866l7.866 4.366a.5.5 0 0 0 .5 0l7.866-4.366a.5.5 0 0 0 0-.866L8.5.134zM0 6.867v2.266l8 4.444 8-4.444V6.867l-8 4.444-8-4.444zM0 11.933v2.266l8 4.444 8-4.444v-2.266l-8 4.444-8-4.444z"/>
-      </svg>
-    </span>
-    <span class="nav-link-title ms-2">Masters</span>
-  </a>
-  <div class="dropdown-menu shadow-sm">
-<a class="dropdown-item d-flex align-items-center" [routerLink]="['/state']">
-  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-map me-2" viewBox="0 0 16 16">
-    <path d="M15.817.113a.5.5 0 0 0-.513-.013L10 2.36 5 0 .183.113a.5.5 0 0 0-.183.08v15.215a.5.5 0 0 0 .607.49l5-1.25 5 1.25 5.183-.112a.5.5 0 0 0 .313-.183V.206a.5.5 0 0 0-.273-.093zM10 1.651v12.698L5 13.035V1.651l5 2z"/>
-  </svg>
-  States
-</a>
-<a class="dropdown-item d-flex align-items-center" [routerLink]="['/Cities']">
-  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-building me-2" viewBox="0 0 16 16">
-    <path d="M3 0a1 1 0 0 0-1 1v14h12V1a1 1 0 0 0-1-1H3zm2 14V9h2v5H5zm4 0V5h2v9H9z"/>
-    <path d="M1 14h14v1H1v-1z"/>
-  </svg>
-  Cities
-</a>
-    <a class="dropdown-item d-flex align-items-center" [routerLink]="['/district']">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-map-marker me-2" viewBox="0 0 16 16">
-        <path d="M8 0a5 5 0 0 0-5 5c0 4 5 11 5 11s5-7 5-11a5 5 0 0 0-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/>
-      </svg>
-      Districts
-    </a>
-    <div class="dropdown-submenu">
-      <a class="dropdown-item dropdown-toggle d-flex align-items-center" href="#">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-people me-2" viewBox="0 0 16 16">
-          <path d="M5 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-6 6c-2.667 0-4 1.333-4 4v1h4v-1a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1h4v-1c0-2.667-1.333-4-4-4H5z"/>
-        </svg>
-        Accounts
-      </a>
-      <div class="dropdown-menu">
-        <a class="dropdown-item d-flex align-items-center" [routerLink]="['/ledger-groups']">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-layers me-2" viewBox="0 0 16 16">
-            <path d="M8.5.134a.5.5 0 0 0-.5 0L.134 4.5a.5.5 0 0 0 0 .866l7.866 4.366a.5.5 0 0 0 .5 0l7.866-4.366a.5.5 0 0 0 0-.866L8.5.134zM0 6.867v2.266l8 4.444 8-4.444V6.867l-8 4.444-8-4.444zM0 11.933v2.266l8 4.444 8-4.444v-2.266l-8 4.444-8-4.444z"/>
-          </svg>
-          Ledger Groups
-        </a>
-        <a class="dropdown-item d-flex align-items-center" [routerLink]="['/ledgers']">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-book me-2" viewBox="0 0 16 16">
-            <path d="M1 2.828c.885-.37 2.154-.828 4-.828s3.115.458 4 .828V13c-.885.37-2.154.828-4 .828s-3.115-.458-4-.828V2.828zM4 0C2.346 0 0 0.928 0 2.828v10.344C0 14.072 2.346 15 4 15s4-.928 4-1.828V2.828C8 .928 5.654 0 4 0z"/>
-          </svg>
-          Ledgers
-        </a>
-      </div>
-    </div>
-  </div>
-</li>
-
+          <a
+            class="nav-link dropdown-toggle text-dark fw-semibold"
+            data-bs-toggle="dropdown"
+            data-bs-auto-close="outside"
+            role="button"
+            aria-expanded="false"
+          >
+            <span class="nav-link-icon d-md-none d-lg-inline-block me-1">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="currentColor"
+                class="bi bi-layers"
+                viewBox="0 0 16 16"
+              >
+                <path
+                  d="M8.5.134a.5.5 0 0 0-.5 0L.134 4.5a.5.5 0 0 0 0 .866l7.866 4.366a.5.5 0 0 0 .5 0l7.866-4.366a.5.5 0 0 0 0-.866L8.5.134zM0 6.867v2.266l8 4.444 8-4.444V6.867l-8 4.444-8-4.444zM0 11.933v2.266l8 4.444 8-4.444v-2.266l-8 4.444-8-4.444z"
+                />
+              </svg>
+            </span>
+            <span class="nav-link-title ms-2">Masters</span>
+          </a>
+          <div class="dropdown-menu shadow-sm">
+            <a
+              class="dropdown-item d-flex align-items-center"
+              [routerLink]="['/state']"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="currentColor"
+                class="bi bi-map me-2"
+                viewBox="0 0 16 16"
+              >
+                <path
+                  d="M15.817.113a.5.5 0 0 0-.513-.013L10 2.36 5 0 .183.113a.5.5 0 0 0-.183.08v15.215a.5.5 0 0 0 .607.49l5-1.25 5 1.25 5.183-.112a.5.5 0 0 0 .313-.183V.206a.5.5 0 0 0-.273-.093zM10 1.651v12.698L5 13.035V1.651l5 2z"
+                />
+              </svg>
+              States
+            </a>
+            <a
+              class="dropdown-item d-flex align-items-center"
+              [routerLink]="['/Cities']"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="currentColor"
+                class="bi bi-building me-2"
+                viewBox="0 0 16 16"
+              >
+                <path
+                  d="M3 0a1 1 0 0 0-1 1v14h12V1a1 1 0 0 0-1-1H3zm2 14V9h2v5H5zm4 0V5h2v9H9z"
+                />
+                <path d="M1 14h14v1H1v-1z" />
+              </svg>
+              Cities
+            </a>
+            <a
+              class="dropdown-item d-flex align-items-center"
+              [routerLink]="['/district']"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                fill="currentColor"
+                class="bi bi-map-marker me-2"
+                viewBox="0 0 16 16"
+              >
+                <path
+                  d="M8 0a5 5 0 0 0-5 5c0 4 5 11 5 11s5-7 5-11a5 5 0 0 0-5-5zm0 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"
+                />
+              </svg>
+              Districts
+            </a>
+            <div class="dropdown-submenu">
+              <a
+                class="dropdown-item dropdown-toggle d-flex align-items-center"
+                href="#"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  fill="currentColor"
+                  class="bi bi-people me-2"
+                  viewBox="0 0 16 16"
+                >
+                  <path
+                    d="M5 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-6 6c-2.667 0-4 1.333-4 4v1h4v-1a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1h4v-1c0-2.667-1.333-4-4-4H5z"
+                  />
+                </svg>
+                Accounts
+              </a>
+              <div class="dropdown-menu">
+                <a
+                  class="dropdown-item d-flex align-items-center"
+                  [routerLink]="['/ledger-groups']"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    fill="currentColor"
+                    class="bi bi-layers me-2"
+                    viewBox="0 0 16 16"
+                  >
+                    <path
+                      d="M8.5.134a.5.5 0 0 0-.5 0L.134 4.5a.5.5 0 0 0 0 .866l7.866 4.366a.5.5 0 0 0 .5 0l7.866-4.366a.5.5 0 0 0 0-.866L8.5.134zM0 6.867v2.266l8 4.444 8-4.444V6.867l-8 4.444-8-4.444zM0 11.933v2.266l8 4.444 8-4.444v-2.266l-8 4.444-8-4.444z"
+                    />
+                  </svg>
+                  Ledger Groups
+                </a>
+                <a
+                  class="dropdown-item d-flex align-items-center"
+                  [routerLink]="['/ledgers']"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    fill="currentColor"
+                    class="bi bi-book me-2"
+                    viewBox="0 0 16 16"
+                  >
+                    <path
+                      d="M1 2.828c.885-.37 2.154-.828 4-.828s3.115.458 4 .828V13c-.885.37-2.154.828-4 .828s-3.115-.458-4-.828V2.828zM4 0C2.346 0 0 0.928 0 2.828v10.344C0 14.072 2.346 15 4 15s4-.928 4-1.828V2.828C8 .928 5.654 0 4 0z"
+                    />
+                  </svg>
+                  Ledgers
+                </a>
+              </div>
+            </div>
+          </div>
+        </li>
         <li class="nav-item dropdown">
           <a
             class="nav-link dropdown-toggle text-dark fw-semibold"
