@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { CitiesComponent } from './pages/cities/cities.component';
-import { CastComponent } from './pages/cast/cast.component';
 import { LedgerGroupsComponent } from './pages/ledger-groups/ledger-groups.component';
 import { LedgerComponent } from './pages/ledgers/ledgers.component';
 import { AccountVoucherComponent } from './pages/account-voucher/account-voucher.component';
@@ -26,8 +25,7 @@ export const routes: Routes = [
     path: 'admin-login',
     component: AdminLoginComponent,
   },
-  { path: 'city', component: CitiesComponent, canActivate: [authGuard] },
-  { path: 'cast', component: CastComponent, canActivate: [authGuard] },
+  { path: 'Cities', component: CitiesComponent, canActivate: [authGuard] },
   { path: 'state', component: StatesComponent, canActivate: [authGuard] },
   { path: 'district', component: DistrictsComponent, canActivate: [authGuard] },
   {
