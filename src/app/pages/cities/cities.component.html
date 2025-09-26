@@ -7,72 +7,96 @@
     </div>
   </div>
 </div>
-<div class="table-responsive">
-  <table class="table table-bordered table-sm align-middle mb-0">
-    <thead class="table-light">
-      <tr>
-        <th>City Name</th>
-        <!-- <th>City ID</th> -->
-        <th style="width: 180px">Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let city of cityData">
-        <td>{{ city.cityName }}</td>
-        <!-- <td>{{ city.CityID }}</td> -->
-        <td>
-          <button
-            class="btn btn-warning btn-sm me-1"
-            (click)="openModal(city, true)"
-          >
-            <i class="fas fa-edit"></i> Edit
-          </button>
-          <button
-            class="btn btn-danger btn-sm me-1"
-            (click)="deleteCity(city.CityId)"
-          >
-            <i class="fas fa-trash"></i> Delete
-          </button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-  <div class="mb-2 fw-bold">Total Records: {{ cityData.length || 0 }}</div>
-</div>
-<div class="my-3 d-flex gap-2">
-  <button class="btn btn-primary" (click)="openModal(null, false)">
-    <i class="fas fa-plus pe-1"></i> New City
-  </button>
-  <button class="btn btn-secondary" (click)="exitComponent()">
-    <i class="fas fa-sign-out-alt"></i> Exit
-  </button>
-</div>
-
-<div
-  *ngIf="showModal"
-  class="modal fade show d-block"
-  tabindex="-1"
-  style="background: rgba(0, 0, 0, 0.3)"
->
-  <div
-    class="modal-dialog modal-dialog-centered"
-    (click)="$event.stopPropagation()"
-  >
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">
-          {{ isEditMode ? "Edit City" : "Add New City" }}
-        </h5>
-        <button type="button" class="btn-close" (click)="closeModal()"></button>
+<section class="content">
+  <div class="container-fluid p-0">
+    <form #f="ngForm" class="row mb-3">
+      <div class="col-sm-6 col-md-4 col-lg-3">
+        <div class="form-group row align-items-center g-0">
+          <label class="col-sm-3 col-form-label required m-0 p-1">State:</label>
+          <div class="col">
+            <select
+              class="form-select"
+              [(ngModel)]="stateId"
+              name="stateId"
+              required
+            >
+              <option [ngValue]="undefined" disabled>Select State</option>
+              <option *ngFor="let s of states" [ngValue]="s.stateId">
+                {{ s.stateName }}
+              </option>
+            </select>
+          </div>
+        </div>
       </div>
-      <div class="modal-body">
-        <app-add-city
-          [city]="selectedCity"
-          [isEditMode]="isEditMode"
-          (cityAdded)="onCityAdded()"
-          (cancel)="closeModal()"
-        ></app-add-city>
+      <div class="col-sm-6 col-md-4 col-lg-3">
+        <div class="form-group row align-items-center g-0">
+          <label class="col-sm-3 col-form-label required m-0 p-1"
+            >District:</label
+          >
+          <div class="col">
+            <select
+              class="form-select"
+              [(ngModel)]="districtId"
+              name="districtId"
+              (change)="getCities()"
+              required
+            >
+              <option [ngValue]="null" disabled selected>
+                Select District
+              </option>
+              <option *ngFor="let d of districts" [ngValue]="d.districtId">
+                {{ d.districtName }}
+              </option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </form>
+    <div class="row" *ngIf="!(gridRowDataCities || []).length && isLoading">
+      <app-is-loading></app-is-loading>
+    </div>
+    <div class="row" *ngIf="!(gridRowDataCities || []).length && !isLoading">
+      <div class="col-12 d-flex justify-content-center align-items-center">
+        <app-no-record-found-image
+          [masterName]="'City'"
+          [isImportFunctional]="false"
+        ></app-no-record-found-image>
+      </div>
+    </div>
+    <div class="row" *ngIf="(gridRowDataCities || []).length">
+      <div class="col-12">
+        <ag-grid-angular
+          style="width: 100%; height: 53vh"
+          [columnDefs]="gridColumnDefsCities"
+          [rowData]="gridRowDataCities"
+          [defaultColDef]="defaultColDef"
+          (gridReady)="onGridReady($event)"
+          (filterChanged)="onFilterChanged($event)"
+        >
+        </ag-grid-angular>
+        <div *ngIf="gridRowDataCities?.length" class="ms-1 fw-bold">
+          <label>Total records: {{ gridRowDataCities.length }}</label>
+        </div>
+      </div>
+    </div>
+    <div class="row p-1 my-2">
+      <div class="col-12">
+        <button
+          type="button"
+          (click)="newCityModal()"
+          class="btn btn-primary me-2"
+        >
+          <i class="fas fa-city pe-1"></i> Add City
+        </button>
+        <button
+          type="button"
+          (click)="exportFile()"
+          class="btn btn-info me-2"
+          [disabled]="!(gridRowDataCities || []).length"
+        >
+          <i class="fas fa-file-export pe-1"></i> Export
+        </button>
       </div>
     </div>
   </div>
-</div>
+</section>
