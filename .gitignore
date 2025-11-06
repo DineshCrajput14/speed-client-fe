@@ -49,3 +49,4 @@ version.ts
 test-results/
 playwright-report/
 e2e/session
+.vercel
