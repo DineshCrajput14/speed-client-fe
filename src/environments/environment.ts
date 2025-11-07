@@ -7,5 +7,5 @@
 export const environment = {
   production: true,
   apiBaseUrl: 'https://speed-server-be-3.onrender.com/api/',
-  authBaseUrl: 'https://speed-server-be-3.onrender.com/',
+  authBaseUrl: 'https://speed-server-be-3.onrender.com',
 };
