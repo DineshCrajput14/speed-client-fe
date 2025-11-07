@@ -10,7 +10,7 @@ import { GlobalService } from './global.service';
 })
 export class AuthService {
   private isAuthenticated = false;
-  private apiUrl = 'http://localhost:8800/api/companies';
+  private apiUrl = `${environment.apiBaseUrl}companies`;
 
   constructor(
     private http: HttpClient,
@@ -21,10 +21,6 @@ export class AuthService {
   loginUser(loginData: any): Observable<any> {
     return this.http.post(`${environment.authBaseUrl}/auth/login`, loginData);
   }
-
-  // getloadCompanies(): Observable<any> {
-  //   return this.http.get(`${environment.apiBaseUrl}/companies`);
-  // }
 
   handleLoginSuccess(response: any) {
     this.isAuthenticated = true;
@@ -65,7 +61,8 @@ export class AuthService {
   getloadCompanies(): Observable<any> {
     return this.http.get(this.apiUrl);
   }
+
   getCompanyById(id: number): Observable<any> {
-    return this.http.get(`${environment.apiBaseUrl}/companies/${id}`);
+    return this.http.get(`${environment.apiBaseUrl}companies/${id}`);
   }
 }
