@@ -21,6 +21,7 @@ import { GlobalService } from '../../utils/services/global.service';
 @Component({
   selector: 'app-states',
   templateUrl: './states.component.html',
+  standalone: true,
   imports: [
     CommonModule,
     NoRecordFoundImageComponent,

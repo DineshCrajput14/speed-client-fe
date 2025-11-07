@@ -25,6 +25,7 @@ import { State, StatesService } from '../states/states.service';
 @Component({
   selector: 'app-districts',
   templateUrl: './district.component.html',
+  standalone: true,
   imports: [
     CommonModule,
     NoRecordFoundImageComponent,
@@ -65,7 +66,7 @@ export class DistrictsComponent implements OnInit {
         sortable: true,
         filter: true,
       },
-     
+
       {
         headerName: 'Actions',
         field: 'actions',
@@ -113,7 +114,7 @@ export class DistrictsComponent implements OnInit {
       next: (res) => {
         console.log('API District Response:', res);
         const districts = res?.district || [];
-        
+
         if (this.gridApi) {
           this.gridRowDataDistricts = res?.district || [];
         } else {
