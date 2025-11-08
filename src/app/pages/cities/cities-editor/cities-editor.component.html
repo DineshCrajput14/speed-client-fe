@@ -28,6 +28,7 @@
                 [(ngModel)]="city.stateId"
                 required
                 #stateCtrl="ngModel"
+                (change)="onStateChange()"
                 [ngClass]="{
                   'is-invalid':
                     stateCtrl.invalid && (f.submitted || stateCtrl.touched)
@@ -111,6 +112,35 @@
                 Please enter a valid city name.
               </div>
             </div>
+
+            <div class="form-group mb-3">
+              <label class="form-label required" for="cityPin"
+                >City Pin:</label
+              >
+              <input
+                type="text"
+                class="form-control"
+                id="cityPin"
+                name="cityPin"
+                [(ngModel)]="city.cityPin"
+                #cityCtrl="ngModel"
+                required
+                maxlength="255"
+                placeholder="Enter city pin"
+                [ngClass]="{
+                  'is-invalid':
+                    cityCtrl.invalid && (f.submitted || cityCtrl.touched)
+                }"
+              />
+              <div
+                *ngIf="cityCtrl.invalid && (f.submitted || cityCtrl.touched)"
+                class="invalid-feedback text-break"
+              >
+                Please enter a valid city pin.
+              </div>
+            </div>
+
+
           </div>
         </div>
         <div class="row" [hidden]="!isLoading">

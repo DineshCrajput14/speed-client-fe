@@ -39,7 +39,7 @@ export class CitiesEditorComponent implements OnInit {
 
   states: State[] = [];
   districts: District[] = [];
-  city: any = { cityName: '', stateId: undefined, districtId: undefined };
+  city: any = { cityName: '', stateId: undefined, districtId: undefined,cityPin:'' };
 
   isLoading = false;
   dataChanged = false;
@@ -61,8 +61,10 @@ export class CitiesEditorComponent implements OnInit {
       this.companyId = this.globalService.getCompanyId() ?? 0;
     }
 
-    this.loadStatesAndDistricts();
+    this.getStatesAndDistricts();
 
+   // this.editCityId=4;  // here i have send static value
+    
     if (this.formState === 'EDIT' && this.editCityId) {
       this.getCity(this.editCityId);
     } else {
@@ -71,7 +73,35 @@ export class CitiesEditorComponent implements OnInit {
     }
   }
 
-  loadStatesAndDistricts() {
+
+
+onStateChange(): void {
+    this.city.districtId = null;
+    this.getDistricts();
+  }
+
+  getDistricts(): void {
+    if (!this.city.stateId) {
+      this.city.districts = [];
+      return;
+    }
+
+    this.isLoading = true;
+    this.districtsService.getDistricts(this.companyId, this.city.stateId).subscribe({
+      next: (res) => {
+        this.districts = res?.district || [];
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.errorHandlingService.errors(err);
+      },
+    });
+  }
+
+
+  
+  getStatesAndDistricts() {
     this.statesService.getStatesList(this.companyId).subscribe({
       next: (res: any) => {
         this.states = res?.states || [];
@@ -89,7 +119,7 @@ export class CitiesEditorComponent implements OnInit {
     });
   }
 
-  getCity(cityId: number) {
+  getCity1(cityId: number) {
     this.isLoading = true;
     this.citiesService.getCityById(cityId).subscribe({
       next: (res: any) => {
@@ -97,6 +127,7 @@ export class CitiesEditorComponent implements OnInit {
           this.city.cityName = res.city.cityName;
           this.city.stateId = res.city.stateId;
           this.city.districtId = res.city.districtId;
+          this.city.cityPin=res.city.cityPin;
         }
         this.isLoading = false;
       },
@@ -106,6 +137,77 @@ export class CitiesEditorComponent implements OnInit {
       },
     });
   }
+
+  
+getCity(cityId: number) {
+  this.isLoading = true;
+  this.citiesService.getCityById(cityId).subscribe({
+    next: (res: any) => {
+      if (!res?.city) {
+        this.isLoading = false;
+        return;
+      }
+
+      const c = res.city;
+      console.log('city',res.city)
+      this.city = {
+        cityName: c.cityName || c.ledgerCityName,
+        stateId: c.stateId,
+        districtId: c.districtId,
+        cityPin: c.cityPin || c.ledgerCityPin,
+      };
+
+      console.log('City loaded:', this.city);
+
+     
+      this.statesService.getStatesList(this.companyId).subscribe({
+        next: (sres: any) => {
+          this.states = sres?.states || [];
+
+          
+          setTimeout(() => {
+          
+            if (this.city.stateId) {
+              this.districtsService
+                .getDistricts(this.companyId, this.city.stateId)
+                .subscribe({
+                  next: (dres: any) => {
+                    this.districts = dres?.district || [];
+
+                 
+                    setTimeout(() => {
+                      this.city.stateId = c.stateId;
+                      this.city.districtId = c.districtId;
+                      console.log('Final City bound:', this.city);
+                      this.isLoading = false;
+                    }, 50);
+                  },
+                  error: (err) => {
+                    this.isLoading = false;
+                    this.errorHandlingService.errors(err);
+                  },
+                });
+            } else {
+              this.isLoading = false;
+            }
+          });
+        },
+        error: (err) => {
+          this.isLoading = false;
+          this.errorHandlingService.errors(err);
+        },
+      });
+    },
+    error: (err) => {
+      this.isLoading = false;
+      this.errorHandlingService.errors(err);
+    },
+  });
+}
+
+
+
+
 
   save() {
     this.saveCity(true);
@@ -119,17 +221,19 @@ export class CitiesEditorComponent implements OnInit {
   saveCity(closeModal: boolean) {
     this.isLoading = true;
     this.dataChanged = true;
-
+    
     const payload: any = {
-      cityName: this.city.cityName,
+      ledgerCityName: this.city.cityName,
       stateId: this.city.stateId,
       districtId: this.city.districtId,
       companyId: this.companyId,
+      ledgerCityPin:this.city.cityPin,
+      routeId:1,
       ...(this.formState === 'EDIT' && this.editCityId
-        ? { cityId: this.editCityId }
+        ? { ledgerCityId: this.editCityId }
         : {}),
     };
-
+    
     const observable =
       this.formState === 'EDIT' && this.editCityId
         ? this.citiesService.updateCity(payload)

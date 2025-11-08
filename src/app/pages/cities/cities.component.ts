@@ -69,7 +69,7 @@ export class CitiesComponent implements OnInit {
     this.companyId = this.globalService.getCompanyId() ?? 0;
 
     this.gridColumnDefsCities = [
-      { headerName: 'City Name', field: 'cityName', width: 200 },
+      { headerName: 'City Name', field: 'ledgerCityName', width: 200 },
       {
         headerName: 'Actions',
         field: 'actions',
@@ -179,6 +179,7 @@ export class CitiesComponent implements OnInit {
   }
 
   editCityModal(data: City): void {
+    
     const bsModalRef = this.modalService.show(CitiesEditorComponent, {
       animated: true,
       backdrop: 'static',
@@ -186,8 +187,9 @@ export class CitiesComponent implements OnInit {
       class: 'modal-md',
       initialState: {
         formState: 'EDIT',
-        editCityId: data.cityId,
+        editCityId: data.ledgerCityId,
         companyId: this.companyId,
+        
       },
     });
 
@@ -213,7 +215,7 @@ export class CitiesComponent implements OnInit {
     const subscription = bsModalRef.content!.onClose.subscribe({
       next: (resultConfirm: boolean) => {
         if (resultConfirm) {
-          this.citiesService.deleteCity(data.cityId!).subscribe({
+          this.citiesService.deleteCity(data.ledgerCityId!).subscribe({
             next: () => {
               this.toastrMessage.showSuccessMessage('City Deleted');
               this.getCities();
