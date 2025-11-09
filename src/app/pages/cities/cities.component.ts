@@ -10,9 +10,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AgGridModule } from 'ag-grid-angular';
-
 import { CitiesService, City } from './cities.service';
-
 import { CitiesEditorComponent } from './cities-editor/cities-editor.component';
 import { DeleteModalComponent } from '../common/delete-modal/delete-modal.component';
 import { AppIsLoadingComponent } from '../common/app-is-loading.component';
@@ -24,7 +22,6 @@ import { ErrorHandlingService } from '../../utils/services/error-handling.servic
 import { GlobalService } from '../../utils/services/global.service';
 import { StatesService } from '../states/states.service';
 import { DistrictsService } from '../district/district.service';
-
 @Component({
   selector: 'app-cities',
   templateUrl: './cities.component.html',
@@ -69,7 +66,7 @@ export class CitiesComponent implements OnInit {
     this.companyId = this.globalService.getCompanyId() ?? 0;
 
     this.gridColumnDefsCities = [
-      { headerName: 'City Name', field: 'cityName', width: 200 },
+      { headerName: 'City Name', field: 'ledgerCityName', width: 200 },
       {
         headerName: 'Actions',
         field: 'actions',
@@ -179,6 +176,7 @@ export class CitiesComponent implements OnInit {
   }
 
   editCityModal(data: City): void {
+    
     const bsModalRef = this.modalService.show(CitiesEditorComponent, {
       animated: true,
       backdrop: 'static',
@@ -186,8 +184,9 @@ export class CitiesComponent implements OnInit {
       class: 'modal-md',
       initialState: {
         formState: 'EDIT',
-        editCityId: data.cityId,
+        editCityId: data.ledgerCityId,
         companyId: this.companyId,
+        
       },
     });
 
@@ -213,7 +212,7 @@ export class CitiesComponent implements OnInit {
     const subscription = bsModalRef.content!.onClose.subscribe({
       next: (resultConfirm: boolean) => {
         if (resultConfirm) {
-          this.citiesService.deleteCity(data.cityId!).subscribe({
+          this.citiesService.deleteCity(data.ledgerCityId!).subscribe({
             next: () => {
               this.toastrMessage.showSuccessMessage('City Deleted');
               this.getCities();
