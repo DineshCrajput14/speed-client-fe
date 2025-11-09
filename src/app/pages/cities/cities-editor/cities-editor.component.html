@@ -40,7 +40,6 @@
                 </option>
               </select>
               <input type="hidden" name="stateId" [ngModel]="city.stateId" />
-
               <div
                 *ngIf="stateCtrl.invalid && (f.submitted || stateCtrl.touched)"
                 class="invalid-feedback text-break"
@@ -48,7 +47,6 @@
                 Please select a state.
               </div>
             </div>
-
             <div class="form-group mb-3">
               <label class="form-label required" for="districtId"
                 >District:</label
@@ -76,7 +74,6 @@
                 name="districtId"
                 [ngModel]="city.districtId"
               />
-
               <div
                 *ngIf="
                   districtCtrl.invalid && (f.submitted || districtCtrl.touched)
@@ -112,11 +109,8 @@
                 Please enter a valid city name.
               </div>
             </div>
-
             <div class="form-group mb-3">
-              <label class="form-label required" for="cityPin"
-                >City Pin:</label
-              >
+              <label class="form-label required" for="cityPin">City Pin:</label>
               <input
                 type="text"
                 class="form-control"
@@ -139,8 +133,6 @@
                 Please enter a valid city pin.
               </div>
             </div>
-
-
           </div>
         </div>
         <div class="row" [hidden]="!isLoading">
