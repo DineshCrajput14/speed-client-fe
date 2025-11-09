@@ -13,13 +13,13 @@
       <div class="col-sm-6 col-md-4 col-lg-3">
         <div class="form-group row align-items-center g-0">
           <label class="col-sm-3 col-form-label required m-0 p-1">State:</label>
-          
+
           <div class="col">
             <select
               class="form-select"
               [(ngModel)]="stateId"
               name="stateId"
-               (change)="onStateChange()"
+              (change)="onStateChange()"
               required
             >
               <option [ngValue]="undefined" disabled>Select State</option>
@@ -28,7 +28,6 @@
               </option>
             </select>
           </div>
-
         </div>
       </div>
       <div class="col-sm-6 col-md-4 col-lg-3">

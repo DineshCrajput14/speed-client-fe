@@ -10,9 +10,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AgGridModule } from 'ag-grid-angular';
-
 import { CitiesService, City } from './cities.service';
-
 import { CitiesEditorComponent } from './cities-editor/cities-editor.component';
 import { DeleteModalComponent } from '../common/delete-modal/delete-modal.component';
 import { AppIsLoadingComponent } from '../common/app-is-loading.component';
@@ -24,7 +22,6 @@ import { ErrorHandlingService } from '../../utils/services/error-handling.servic
 import { GlobalService } from '../../utils/services/global.service';
 import { StatesService } from '../states/states.service';
 import { DistrictsService } from '../district/district.service';
-
 @Component({
   selector: 'app-cities',
   templateUrl: './cities.component.html',

@@ -19,9 +19,7 @@ export class CitiesService {
   private apiBaseUrl = environment.apiBaseUrl;
   private companyId: number = 0;
 
-  constructor(private http: HttpClient) {
-    
-  }
+  constructor(private http: HttpClient) {}
 
   setCompanyId(companyId: number) {
     this.companyId = companyId;
@@ -35,7 +33,6 @@ export class CitiesService {
     this.companyId = companyId;
     const url = `${this.apiBaseUrl}city/getLedgerCity?companyId=${this.companyId}&stateId=${stateId}&districtId=${districtId}`;
     return this.http.get<{ city: City[] }>(url);
-    
   }
 
   getCityById(cityId: number): Observable<{ city: City }> {
@@ -45,29 +42,25 @@ export class CitiesService {
 
   saveCity(payload: City): Observable<any> {
     const url = `${this.apiBaseUrl}city/saveLedgerCity`;
-    console.log('payload',payload);
+    console.log('payload', payload);
     return this.http.post(url, payload);
   }
 
   updateCity(payload: City): Observable<any> {
-   
     const url = `${this.apiBaseUrl}city/updateLedgerCity`;
     return this.http.put(url, payload);
   }
 
   deleteCity1(cityId: number): Observable<any> {
     const url = `${this.apiBaseUrl}city/deleteLedgerCity`;
-    const requestBody = { companyId: this.companyId,ledgerCityId:cityId };
-    console.log ('req',requestBody)
+    const requestBody = { companyId: this.companyId, ledgerCityId: cityId };
+    console.log('req', requestBody);
     return this.http.delete(url, { body: requestBody });
   }
 
   deleteCity(cityId: number): Observable<any> {
-  const url = `${this.apiBaseUrl}city/deleteLedgerCity?companyId=${this.companyId}&ledgerCityId=${cityId}`;
- 
-  return this.http.delete(url);
-}
+    const url = `${this.apiBaseUrl}city/deleteLedgerCity?companyId=${this.companyId}&ledgerCityId=${cityId}`;
 
-
-
+    return this.http.delete(url);
+  }
 }
