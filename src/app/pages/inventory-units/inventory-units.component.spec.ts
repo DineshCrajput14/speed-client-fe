@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { UnitsComponent } from './units.component';
+import { UnitsComponent } from './inventory-units.component';
 
 describe('UnitsComponent', () => {
   let component: UnitsComponent;
@@ -8,9 +8,8 @@ describe('UnitsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [UnitsComponent]
-    })
-    .compileComponents();
+      imports: [UnitsComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(UnitsComponent);
     component = fixture.componentInstance;
