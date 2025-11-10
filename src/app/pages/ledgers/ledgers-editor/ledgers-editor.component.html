@@ -29,7 +29,7 @@
                 [(ngModel)]="ledger.ledgerName"
                 #ledgerName="ngModel"
                 required
-                maxlength="255"
+                maxlength="50"
                 placeholder="Enter Ledger Name"
                 autofocus
                 [ngClass]="{
@@ -55,7 +55,7 @@
                 #displayName="ngModel"
                 placeholder="Enter Display Name"
                 required
-                maxlength="255"
+                maxlength="50"
                 [ngClass]="{
                   'is-invalid':
                     displayName.invalid &&

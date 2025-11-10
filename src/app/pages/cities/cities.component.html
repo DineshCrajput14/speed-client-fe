@@ -58,7 +58,7 @@
       <app-is-loading></app-is-loading>
     </div>
     <div class="row" *ngIf="!(gridRowDataCities || []).length && !isLoading">
-      <div class="col-12 d-flex justify-content-center align-items-center">
+      <div class="col-12 justify-content-center align-items-center">
         <app-no-record-found-image
           [masterName]="'City'"
           [isImportFunctional]="false"
@@ -81,8 +81,8 @@
         </div>
       </div>
     </div>
-    <div class="row p-1 my-2">
-      <div class="col-12">
+      <div class="row p-1 my-2">
+        <div class="col-12">
         <button
           type="button"
           (click)="newCityModal()"
