@@ -1,6 +1,6 @@
 <header
   *ngIf="authService.isLoggedIn()"
-  class="navbar navbar-expand-md navbar-light bg-white border-bottom shadow-sm d-print-none"
+  class="navbar navbar-expand-md navbar-light bg-white border-bottom"
 >
   <div class="container-fluid">
     <a
@@ -59,18 +59,52 @@
             <li>
               <a
                 class="dropdown-item d-flex align-items-center"
-                [routerLink]="['/Cities']"
+                [routerLink]="['/district']"
               >
-                <i class="bi bi-building me-2"></i>Cities
+                <i class="bi bi-map-marker me-2"></i>Districts
               </a>
             </li>
             <li>
               <a
                 class="dropdown-item d-flex align-items-center"
-                [routerLink]="['/district']"
+                [routerLink]="['/cities']"
               >
-                <i class="bi bi-map-marker me-2"></i>Districts
+                <i class="bi bi-building me-2"></i>Cities
               </a>
+            </li>
+            <li class="dropdown-submenu">
+              <a
+                class="dropdown-item dropdown-toggle d-flex align-items-center"
+                href="#"
+              >
+                <i class="bi bi-box-seam me-2"></i>Inventory
+              </a>
+              <ul class="dropdown-menu">
+                <li>
+                  <a
+                    class="dropdown-item d-flex align-items-center"
+                    [routerLink]="['/units']"
+                  >
+                    <i class="bi bi-layers me-2"></i>Units
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item d-flex align-items-center"
+                    [routerLink]="['/groups']"
+                  >
+                    <i class="bi bi-diagram-3 me-2"></i>Groups
+                  </a>
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item d-flex align-items-center"
+                    [routerLink]="['/items']"
+                  >
+                    <i class="bi bi-box me-2"></i>Items
+                  </a>
+                </li>
+              </ul>
             </li>
             <li class="dropdown-submenu">
               <a
@@ -85,7 +119,7 @@
                     class="dropdown-item d-flex align-items-center"
                     [routerLink]="['/ledger-groups']"
                   >
-                    <i class="bi bi-layers me-2"></i>Ledger Groups
+                    <i class="bi bi-folder2 me-2"></i>Ledger Groups
                   </a>
                 </li>
                 <li>
@@ -93,7 +127,7 @@
                     class="dropdown-item d-flex align-items-center"
                     [routerLink]="['/ledgers']"
                   >
-                    <i class="bi bi-book me-2"></i>Ledgers
+                    <i class="bi bi-journal me-2"></i>Ledgers
                   </a>
                 </li>
               </ul>
@@ -138,7 +172,6 @@
             </li>
           </ul>
         </li>
-
         <li class="nav-item dropdown">
           <a
             class="nav-link dropdown-toggle fw-semibold"
@@ -149,11 +182,14 @@
           </a>
           <ul class="dropdown-menu shadow-sm">
             <li>
-              <a class="dropdown-item" [routerLink]="['/settings']">Settings</a>
+              <a class="dropdown-item" [routerLink]="['/settings']">
+                <i class="bi bi-gear me-2"></i>Settings
+              </a>
             </li>
           </ul>
         </li>
       </ul>
+
       <div class="ms-md-auto mt-2 mt-md-0">
         <input
           type="text"
