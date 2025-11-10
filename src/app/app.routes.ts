@@ -9,6 +9,9 @@ import { authGuard } from './utils/guards/auth.guard';
 import { StatesComponent } from './pages/states/states.component';
 import { DistrictsComponent } from './pages/district/district.component';
 import { AdminLoginComponent } from './admin/admin-login/admin-login.component';
+import { GroupsComponent } from './pages/groups/groups.component';
+import { ItemsComponent } from './pages/items/items.component';
+import { UnitsComponent } from './pages/units/units.component';
 
 export const routes: Routes = [
   {
@@ -39,6 +42,22 @@ export const routes: Routes = [
     component: AccountVoucherComponent,
     canActivate: [authGuard],
   },
+  {
+    path: 'groups',
+    component: GroupsComponent,
+    canActivate: [authGuard],
+  },
+  {
+    path: 'items',
+    component: ItemsComponent,
+    canActivate: [authGuard],
+  },
+  {
+    path: 'units',
+    component: UnitsComponent,
+    canActivate: [authGuard],
+  },
+
   {
     path: 'ledger-report',
     component: LedgerReportComponent,
