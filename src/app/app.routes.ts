@@ -28,7 +28,7 @@ export const routes: Routes = [
     path: 'admin-login',
     component: AdminLoginComponent,
   },
-  { path: 'Cities', component: CitiesComponent, canActivate: [authGuard] },
+  { path: 'cities', component: CitiesComponent, canActivate: [authGuard] },
   { path: 'state', component: StatesComponent, canActivate: [authGuard] },
   { path: 'district', component: DistrictsComponent, canActivate: [authGuard] },
   {
