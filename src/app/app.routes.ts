@@ -9,9 +9,9 @@ import { authGuard } from './utils/guards/auth.guard';
 import { StatesComponent } from './pages/states/states.component';
 import { DistrictsComponent } from './pages/district/district.component';
 import { AdminLoginComponent } from './admin/admin-login/admin-login.component';
-import { InventoryUnitsComponent } from './pages/inventory-units/inventory-units.component';
-import { InventoryItemsComponent } from './pages/inventory-items/inventory-items.component';
 import { InventoryGroupsComponent } from './pages/inventory-groups/inventory-groups.component';
+import { InventoryItemsComponent } from './pages/inventory-items/inventory-items.component';
+import { InventoryUnitsComponent } from './pages/inventory-units/inventory-units.component';
 
 export const routes: Routes = [
   {
