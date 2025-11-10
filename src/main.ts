@@ -3,17 +3,13 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { importProvidersFrom } from '@angular/core';
-
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
-
 import { ToastrModule } from 'ngx-toastr';
 import { ModalModule } from 'ngx-bootstrap/modal';
-
 import { ModuleRegistry } from 'ag-grid-community';
-import { ExcelExportModule, SparklinesModule } from 'ag-grid-enterprise';
 
-ModuleRegistry.registerModules([ExcelExportModule, SparklinesModule]);
+ModuleRegistry.registerModules([]);
 
 bootstrapApplication(AppComponent, {
   providers: [
