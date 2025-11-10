@@ -1,0 +1,19 @@
+<div *ngIf="showNotificationBlocks" class="notifications-block">
+  <div
+    class="notifications-block__wrapper"
+    *ngFor="let notification of notifications; let i = index"
+  >
+    <div class="notifications-block__icon">
+      <i class="pi pi-bell"></i>
+    </div>
+
+    <div class="notifications-block__content-area">
+      <div class="notifications-block__content">
+        {{ notification.content }}
+      </div>
+      <div class="notifications-block__bottom">
+        <span>{{ notification.time }}</span>
+      </div>
+    </div>
+  </div>
+</div>
