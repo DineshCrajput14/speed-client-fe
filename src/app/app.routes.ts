@@ -9,9 +9,9 @@ import { authGuard } from './utils/guards/auth.guard';
 import { StatesComponent } from './pages/states/states.component';
 import { DistrictsComponent } from './pages/district/district.component';
 import { AdminLoginComponent } from './admin/admin-login/admin-login.component';
-import { GroupsComponent } from './pages/groups/groups.component';
-import { ItemsComponent } from './pages/items/items.component';
-import { UnitsComponent } from './pages/units/units.component';
+import { InventoryUnitsComponent } from './pages/inventory-units/inventory-units.component';
+import { InventoryItemsComponent } from './pages/inventory-items/inventory-items.component';
+import { InventoryGroupsComponent } from './pages/inventory-groups/inventory-groups.component';
 
 export const routes: Routes = [
   {
@@ -43,18 +43,18 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
-    path: 'groups',
-    component: GroupsComponent,
+    path: 'inventory-groups',
+    component: InventoryGroupsComponent,
     canActivate: [authGuard],
   },
   {
-    path: 'items',
-    component: ItemsComponent,
+    path: 'inventory-items',
+    component: InventoryItemsComponent,
     canActivate: [authGuard],
   },
   {
-    path: 'units',
-    component: UnitsComponent,
+    path: 'inventory-units',
+    component: InventoryUnitsComponent,
     canActivate: [authGuard],
   },
 
