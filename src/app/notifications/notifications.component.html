@@ -1,0 +1,24 @@
+<div class="notifications-container shadow-sm">
+  <div class="notifications-header">
+    <span class="view-all" *ngIf="notifications.length > 0">View All Notifications</span>
+  </div>
+
+  <div class="notifications-list">
+    <div
+      class="notification-item"
+      *ngFor="let notification of notifications"
+      [title]="notification.content"
+    >
+      <div class="notification-icon"></div>
+      <div class="notification-details">
+        <p class="notification-text">{{ notification.content }}</p>
+        <span class="notification-time">{{ notification.time }}</span>
+      </div>
+    </div>
+
+    <div *ngIf="notifications.length === 0" class="no-data">
+      <i class="fas fa-inbox"></i>
+      <p>No new notifications</p>
+    </div>
+  </div>
+</div>
