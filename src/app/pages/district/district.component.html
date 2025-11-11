@@ -45,31 +45,42 @@
         </div>
       </div>
     </form>
-    <div class="row" *ngIf="!(gridRowDataDistricts || []).length && isLoading">
-      <app-is-loading></app-is-loading>
+    <div class="row" *ngIf="isLoading">
+      <div
+        class="col-12 d-flex justify-content-center align-items-center"
+        style="height: 60vh"
+      >
+        <app-is-loading></app-is-loading>
+      </div>
     </div>
-    <div class="row" *ngIf="!(gridRowDataDistricts || []).length && !isLoading">
-      <div class="col-12 d-flex justify-content-center align-items-center">
+    <div class="row" *ngIf="!isLoading && !(gridRowDataDistricts || []).length">
+      <div
+        class="col-12 d-flex justify-content-center align-items-center"
+        style="height: 60vh"
+      >
         <app-no-record-found-image
           [masterName]="'District'"
           [isImportFunctional]="false"
         ></app-no-record-found-image>
       </div>
     </div>
-    <div class="row" *ngIf="(gridRowDataDistricts || []).length">
+    <div class="row" *ngIf="!isLoading && (gridRowDataDistricts || []).length">
       <div class="col-12">
-        <ag-grid-angular
-          style="width: 100%; height: 53vh"
-          [enableCellTextSelection]="true"
-          (gridReady)="onGridReady($event)"
-          (filterChanged)="onFilterChanged($event)"
-          [columnDefs]="gridColumnDefsDistricts"
-          [rowData]="gridRowDataDistricts"
-          [defaultColDef]="defaultColDef"
+        <div
+          class="ag-theme-alpine border rounded position-relative"
+          style="height: 55vh; width: 100%"
         >
-        </ag-grid-angular>
-
-        <div *ngIf="gridRowDataDistricts?.length" class="ms-1 fw-bold">
+          <ag-grid-angular
+            class="w-100 h-100"
+            [enableCellTextSelection]="true"
+            (gridReady)="onGridReady($event)"
+            (filterChanged)="onFilterChanged($event)"
+            [columnDefs]="gridColumnDefsDistricts"
+            [rowData]="gridRowDataDistricts"
+            [defaultColDef]="defaultColDef"
+          ></ag-grid-angular>
+        </div>
+        <div *ngIf="gridRowDataDistricts?.length" class="ms-1 fw-bold mt-1">
           <label>Total records: {{ gridRowDataDistricts.length }}</label>
         </div>
       </div>
@@ -80,6 +91,7 @@
           type="button"
           (click)="newDistrictModal()"
           class="btn btn-primary me-2"
+          [disabled]="!stateId"
         >
           <i class="fas fa-city pe-1"></i> Add District
         </button>

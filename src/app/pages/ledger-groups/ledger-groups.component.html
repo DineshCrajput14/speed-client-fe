@@ -7,35 +7,46 @@
     </div>
   </div>
 </div>
+
 <section class="content">
   <div class="container-fluid p-0">
-    <div class="row" *ngIf="!(ledgerGroups || []).length && isLoading">
-      <app-is-loading></app-is-loading>
-    </div>
-    <div class="row" *ngIf="!(ledgerGroups || []).length && !isLoading">
-      <div class="col-12">
-        <div class="d-flex justify-content-center align-items-center">
-          <app-no-record-found-image
-            [masterName]="'Ledger Group'"
-            [isImportFunctional]="false"
-          ></app-no-record-found-image>
-        </div>
+    <div class="row" *ngIf="isLoading">
+      <div
+        class="col-12 d-flex justify-content-center align-items-center"
+        style="height: 60vh"
+      >
+        <app-is-loading></app-is-loading>
       </div>
     </div>
-    <div class="row" *ngIf="(ledgerGroups || []).length">
+    <div class="row" *ngIf="!isLoading && !(ledgerGroups || []).length">
+      <div
+        class="col-12 d-flex justify-content-center align-items-center"
+        style="height: 60vh"
+      >
+        <app-no-record-found-image
+          [masterName]="'Ledger Group'"
+          [isImportFunctional]="false"
+        ></app-no-record-found-image>
+      </div>
+    </div>
+    <div class="row" *ngIf="!isLoading && (ledgerGroups || []).length">
       <div class="col-12">
-        <ag-grid-angular
-          style="width: 100%; height: 58vh"
-          class="ag-theme-alpine"
-          [enableCellTextSelection]="true"
-          (gridReady)="onGridReady($event)"
-          [columnDefs]="gridColumnDefsLedgerGroups"
-          [rowData]="ledgerGroups"
-          [defaultColDef]="defaultColDef"
-          (filterChanged)="onFilterChanged($event)"
+        <div
+          class="ag-theme-alpine border rounded position-relative"
+          style="height: 63vh; width: 100%"
         >
-        </ag-grid-angular>
-        <div *ngIf="ledgerGroups?.length" class="ms-1 fw-bold">
+          <ag-grid-angular
+            class="w-100 h-100"
+            [enableCellTextSelection]="true"
+            (gridReady)="onGridReady($event)"
+            (filterChanged)="onFilterChanged($event)"
+            [columnDefs]="gridColumnDefsLedgerGroups"
+            [rowData]="ledgerGroups"
+            [defaultColDef]="defaultColDef"
+          >
+          </ag-grid-angular>
+        </div>
+        <div *ngIf="ledgerGroups?.length" class="ms-1 fw-bold mt-1">
           <label>Total records: {{ ledgerGroups.length }}</label>
         </div>
       </div>
@@ -55,12 +66,13 @@
           class="btn btn-info me-2"
           [disabled]="!(ledgerGroups || []).length"
         >
-          <i class="fas fa-file-export pe-1"></i>Export
+          <i class="fas fa-file-export pe-1"></i> Export
         </button>
       </div>
     </div>
   </div>
 </section>
+
 <div
   class="modal fade show"
   tabindex="-1"
