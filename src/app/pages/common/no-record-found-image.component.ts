@@ -6,53 +6,63 @@ import { Component, Input, OnInit } from '@angular/core';
   imports: [CommonModule],
   standalone: true,
   template: `
-    <div data-testid="no-record-found-image" [ngStyle]="{ height: height }">
-      <p class="text-center font-size-large mt-2">No Records Found!</p>
+    <div
+      data-testid="no-record-found-image"
+      class="d-flex flex-column justify-content-center align-items-center text-center"
+      [ngStyle]="{ height }"
+    >
+      <p class="fw-semibold fs-5 mb-2 text-secondary">No Records Found!</p>
+
+      <!-- Generic message -->
       <p
-        class="text-center mt-3"
         *ngIf="
           formType !== 'PARENT_MASTER' &&
           permittedToAddNew &&
           masterName !== 'Announcement'
         "
+        class="text-muted small mb-0"
       >
-        Please click on
-        <strong>Add {{ masterName }}</strong> button to add ['a', 'e', 'i', 'o',
-        'u'].includes( masterName?.charAt(0)?.toLowerCase() ) {{ masterName
-        }}<span *ngIf="isImportFunctional">
-          Or click <strong>Import</strong> button to import from an excel
-          file</span
-        >
+        Please click <strong>Add {{ masterName }}</strong> to create a new
+        record.
+        <span *ngIf="isImportFunctional">
+          Or click <strong>Import</strong> to upload from an Excel file.
+        </span>
       </p>
+
+      <!-- Announcement-specific message -->
       <p
-        class="text-center mt-3"
         *ngIf="
           formType !== 'PARENT_MASTER' &&
           permittedToAddNew &&
           masterName === 'Announcement'
         "
+        class="text-muted small mb-0"
       >
-        Please click on
-        <strong>Send New {{ masterName }}</strong> button to add {{ masterName
-        }}<span *ngIf="isImportFunctional">
-          Or click <strong>Import</strong> button to import from an excel
-          file</span
-        >
+        Please click <strong>Send New {{ masterName }}</strong> to create one.
+        <span *ngIf="isImportFunctional">
+          Or click <strong>Import</strong> to upload from an Excel file.
+        </span>
       </p>
+
+      <!-- Parent master message -->
       <p
-        class="text-center mt-3"
         *ngIf="formType === 'PARENT_MASTER' && permittedToAddNew"
+        class="text-muted small mb-0"
       >
-        Please add
-        <strong> {{ parentMasterName }}</strong> before adding
-        <strong>{{ masterName }}</strong>
+        Please add <strong>{{ parentMasterName }}</strong> before adding
+        <strong>{{ masterName }}</strong
+        >.
       </p>
+
       <img
-        class="rounded mx-auto d-block"
         src="/assets/img/no_record_found.png"
+        alt="No records illustration"
+        class="mt-3 rounded"
+        style="height: 35vh;"
       />
     </div>
   `,
+
   styles: [
     `
       .font-size-large {
