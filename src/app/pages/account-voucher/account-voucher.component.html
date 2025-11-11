@@ -7,6 +7,7 @@
     </div>
   </div>
 </div>
+
 <section class="content">
   <div class="container-fluid p-0">
     <form #f="ngForm" (ngSubmit)="f.form.valid && getAllVouchers()">
@@ -14,15 +15,15 @@
         <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
           <div class="form-group row">
             <label
-              class="col-sm-5 text-end col-form-label required"
               for="voucherType"
+              class="col-sm-5 text-end col-form-label required"
               >Type:</label
             >
             <div class="col-sm-7">
               <select
+                id="voucherType"
                 class="form-select"
                 name="voucherType"
-                id="voucherType"
                 [(ngModel)]="search.voucherTypeId"
                 required
                 #voucherType="ngModel"
@@ -41,9 +42,7 @@
                 "
                 class="invalid-feedback text-break"
               >
-                <div *ngIf="voucherType?.errors?.['required']">
-                  Please select a valid type.
-                </div>
+                Please select a valid type.
               </div>
             </div>
           </div>
@@ -51,15 +50,15 @@
         <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
           <div class="form-group row">
             <label
-              class="col-sm-5 text-end col-form-label required"
               for="voucherSeries"
+              class="col-sm-5 text-end col-form-label required"
               >Voucher Series:</label
             >
             <div class="col-sm-7">
               <select
+                id="voucherSeries"
                 class="form-select"
                 name="voucherSeries"
-                id="voucherSeries"
                 [(ngModel)]="search.voucherSeriesId"
                 required
                 #voucherSeries="ngModel"
@@ -78,9 +77,7 @@
                 "
                 class="invalid-feedback text-break"
               >
-                <div *ngIf="voucherSeries?.errors?.['required']">
-                  Please select a valid series.
-                </div>
+                Please select a valid series.
               </div>
             </div>
           </div>
@@ -88,16 +85,16 @@
         <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
           <div class="form-group row">
             <label
-              class="col-sm-5 text-end required col-form-label"
               for="fromDate"
+              class="col-sm-5 text-end col-form-label required"
               >From Date:</label
             >
             <div class="col-sm-7">
               <input
                 type="date"
+                id="fromDate"
                 class="form-control"
                 name="fromDate"
-                id="fromDate"
                 [(ngModel)]="search.fromDate"
                 required
                 #fromDate="ngModel"
@@ -106,9 +103,7 @@
                 *ngIf="fromDate.invalid && (f.submitted || fromDate.touched)"
                 class="invalid-feedback text-break"
               >
-                <div *ngIf="fromDate?.errors?.['required']">
-                  Please enter a valid from date.
-                </div>
+                Please enter a valid from date.
               </div>
             </div>
           </div>
@@ -116,16 +111,16 @@
         <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
           <div class="form-group row">
             <label
-              class="col-sm-5 text-end required col-form-label"
               for="toDate"
+              class="col-sm-5 text-end col-form-label required"
               >To Date:</label
             >
             <div class="col-sm-7">
               <input
                 type="date"
+                id="toDate"
                 class="form-control"
                 name="toDate"
-                id="toDate"
                 [(ngModel)]="search.toDate"
                 required
                 #toDate="ngModel"
@@ -134,24 +129,22 @@
                 *ngIf="toDate.invalid && (f.submitted || toDate.touched)"
                 class="invalid-feedback text-break"
               >
-                <div *ngIf="toDate?.errors?.['required']">
-                  Please enter a valid to date.
-                </div>
+                Please enter a valid to date.
               </div>
             </div>
           </div>
         </div>
         <div class="col-sm-6 col-md-4 col-lg-3 mb-2">
           <div class="form-group row">
-            <label class="col-sm-5 text-end col-form-label" for="voucherNumber"
+            <label for="voucherNumber" class="col-sm-5 text-end col-form-label"
               >Voucher No:</label
             >
             <div class="col-sm-7">
               <input
-                type="text"
-                name="voucherNumber"
                 id="voucherNumber"
+                type="text"
                 class="form-control"
+                name="voucherNumber"
                 [(ngModel)]="search.voucherNumber"
                 placeholder="Enter voucher no"
                 maxlength="12"
@@ -160,17 +153,23 @@
           </div>
         </div>
         <div class="col-auto ms-auto">
-          <button class="btn btn-dark" type="submit" [disabled]="isLoading">
+          <button type="submit" class="btn btn-dark" [disabled]="isLoading">
             <i
               *ngIf="isLoading"
               class="spinner-border spinner-border-sm me-1"
             ></i>
-            <i *ngIf="!isLoading" class="fas fa-search pe-1"></i> Search
+            <i *ngIf="!isLoading" class="fas fa-search pe-1"></i>
+            Search
           </button>
         </div>
       </div>
       <div class="row" *ngIf="isLoading">
-        <app-is-loading></app-is-loading>
+        <div
+          class="col-12 d-flex justify-content-center align-items-center"
+          style="height: 45vh"
+        >
+          <app-is-loading></app-is-loading>
+        </div>
       </div>
       <div
         class="row"
@@ -178,13 +177,14 @@
           !isLoading && !isGetAllVouchersCallComplete && search.voucherTypeId
         "
       >
-        <div class="col-12">
-          <div class="d-flex justify-content-center align-items-center">
-            <app-no-record-found-image
-              [masterName]="'Account Voucher'"
-              [isImportFunctional]="false"
-            ></app-no-record-found-image>
-          </div>
+        <div
+          class="col-12 d-flex justify-content-center align-items-center"
+          style="height: 45vh"
+        >
+          <app-no-record-found-image
+            [masterName]="'Account Voucher'"
+            [isImportFunctional]="false"
+          ></app-no-record-found-image>
         </div>
       </div>
       <div
@@ -193,43 +193,42 @@
       >
         <div class="col-md-6">
           <ag-grid-angular
-            style="width: 100%; height: 45vh"
             class="ag-theme-alpine"
+            style="width: 100%; height: 45vh"
             [enableCellTextSelection]="true"
             [columnDefs]="gridColumnDefsAccountingTransactions"
+            [rowData]="gridRowDataAccountingTransactions"
+            [defaultColDef]="{ resizable: true }"
             (gridReady)="onGridReadyAccountingTransactions($event)"
             (filterChanged)="onFilterChanged($event)"
             (rowClicked)="onVoucherClicked($event)"
-            [rowData]="gridRowDataAccountingTransactions"
-            columnHoverHighlight="true"
-            [defaultColDef]="{ resizable: true }"
-          ></ag-grid-angular>
+          >
+          </ag-grid-angular>
           <div
             *ngIf="gridRowDataAccountingTransactions?.length"
             class="ms-1 fw-bold"
           >
-            <label
-              >Total records:
-              {{ gridRowDataAccountingTransactions.length }}</label
-            >
+            Total records: {{ gridRowDataAccountingTransactions.length }}
           </div>
         </div>
+
         <div class="col-md-6">
           <ag-grid-angular
-            style="width: 100%; height: 45vh"
             class="ag-theme-alpine"
+            style="width: 100%; height: 45vh"
             [columnDefs]="gridColumnDefsLedgerDetails"
-            (filterChanged)="onFilterChanged($event)"
-            (gridReady)="onLedgerGridReady($event)"
             [rowData]="gridRowDataLedgerDetails"
             [defaultColDef]="{ resizable: true }"
-          ></ag-grid-angular>
+            (gridReady)="onLedgerGridReady($event)"
+            (filterChanged)="onFilterChanged($event)"
+          >
+          </ag-grid-angular>
           <div *ngIf="gridRowDataLedgerDetails?.length" class="ms-1 fw-bold">
-            <label>Total records: {{ gridRowDataLedgerDetails.length }}</label>
+            Total records: {{ gridRowDataLedgerDetails.length }}
           </div>
         </div>
       </div>
-      <div class="row p-1 my-2">
+      <div class="row my-2">
         <div class="col-12">
           <button
             type="button"
