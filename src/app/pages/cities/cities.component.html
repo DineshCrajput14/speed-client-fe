@@ -12,31 +12,37 @@
     <form #f="ngForm" class="row mb-3">
       <div class="col-sm-6 col-md-4 col-lg-3">
         <div class="form-group row align-items-center g-0">
-          <label class="col-sm-3 col-form-label required m-0 p-1">State:</label>
-
+          <label class="col-sm-3 col-form-label required m-0 p-1" for="state"
+            >State:</label
+          >
           <div class="col">
             <select
               class="form-select"
+              name="state"
+              id="state"
               [(ngModel)]="stateId"
               name="stateId"
               (change)="onStateChange()"
               required
             >
               <option [ngValue]="undefined" disabled>Select State</option>
-              <option *ngFor="let s of states" [ngValue]="s.stateId">
-                {{ s.stateName }}
+              <option *ngFor="let state of states" [ngValue]="state.stateId">
+                {{ state.stateName }}
               </option>
             </select>
           </div>
         </div>
       </div>
+
       <div class="col-sm-6 col-md-4 col-lg-3">
         <div class="form-group row align-items-center g-0">
-          <label class="col-sm-3 col-form-label required m-0 p-1"
+          <label class="col-sm-3 col-form-label required m-0 p-1" for="district"
             >District:</label
           >
           <div class="col">
             <select
+              id="district"
+              name="district"
               class="form-select"
               [(ngModel)]="districtId"
               name="districtId"
@@ -46,55 +52,72 @@
               <option [ngValue]="null" disabled selected>
                 Select District
               </option>
-              <option *ngFor="let d of districts" [ngValue]="d.districtId">
-                {{ d.districtName }}
+              <option
+                *ngFor="let district of districts"
+                [ngValue]="district.districtId"
+              >
+                {{ district.districtName }}
               </option>
             </select>
           </div>
         </div>
       </div>
     </form>
-    <div class="row" *ngIf="!(gridRowDataCities || []).length && isLoading">
-      <app-is-loading></app-is-loading>
-    </div>
-    <div class="row" *ngIf="!(gridRowDataCities || []).length && !isLoading">
-      <div class="col-12 justify-content-center align-items-center">
-        <app-no-record-found-image
-          [masterName]="'City'"
-          [isImportFunctional]="false"
-        ></app-no-record-found-image>
-      </div>
-    </div>
-    <div class="row" *ngIf="(gridRowDataCities || []).length">
+    <div class="row">
       <div class="col-12">
-        <ag-grid-angular
-          style="width: 100%; height: 53vh"
-          [columnDefs]="gridColumnDefsCities"
-          [rowData]="gridRowDataCities"
-          [defaultColDef]="defaultColDef"
-          (gridReady)="onGridReady($event)"
-          (filterChanged)="onFilterChanged($event)"
+        <div
+          class="ag-theme-alpine position-relative border rounded"
+          style="height: 53vh; width: 100%"
         >
-        </ag-grid-angular>
-        <div *ngIf="gridRowDataCities?.length" class="ms-1 fw-bold">
-          <label>Total records: {{ gridRowDataCities.length }}</label>
+          <div
+            *ngIf="isLoading"
+            class="position-absolute top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center bg-light bg-opacity-75"
+          >
+            <app-is-loading></app-is-loading>
+          </div>
+
+          <div
+            class="d-flex justify-content-center align-items-center"
+            style="height: 53vh"
+            *ngIf="!(gridRowDataCities || []).length && !isLoading"
+          >
+            <app-no-record-found-image
+              [masterName]="'City'"
+              [isImportFunctional]="false"
+            ></app-no-record-found-image>
+          </div>
+          <ag-grid-angular
+            *ngIf="!isLoading && (gridRowDataCities || []).length"
+            class="w-100 h-100"
+            [columnDefs]="gridColumnDefsCities"
+            [rowData]="gridRowDataCities"
+            [defaultColDef]="defaultColDef"
+            (gridReady)="onGridReady($event)"
+            (filterChanged)="onFilterChanged($event)"
+          >
+          </ag-grid-angular>
+        </div>
+        <div *ngIf="gridRowDataCities?.length" class="ms-1 fw-bold mt-1">
+          <label>Total Records: {{ gridRowDataCities.length }}</label>
         </div>
       </div>
     </div>
-      <div class="row p-1 my-2">
-        <div class="col-12">
+    <div class="row p-1 my-2">
+      <div class="col-12">
         <button
           type="button"
           (click)="newCityModal()"
           class="btn btn-primary me-2"
+          [disabled]="isLoading"
         >
           <i class="fas fa-city pe-1"></i> Add City
         </button>
+
         <button
           type="button"
           (click)="exportFile()"
           class="btn btn-info me-2"
-          [disabled]="!(gridRowDataCities || []).length"
+          [disabled]="isLoading || !(gridRowDataCities || []).length"
         >
           <i class="fas fa-file-export pe-1"></i> Export
         </button>
