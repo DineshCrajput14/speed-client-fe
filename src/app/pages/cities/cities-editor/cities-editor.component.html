@@ -18,11 +18,11 @@
         <div class="row" [hidden]="isLoading">
           <div class="col-12">
             <div class="form-group mb-3">
-              <label class="form-label required" for="stateId">State:</label>
+              <label class="form-label required" for="state">State:</label>
               <select
                 class="form-select"
-                id="stateId"
-                name="stateId"
+                id="state"
+                name="state"
                 [(ngModel)]="city.stateId"
                 required
                 #stateCtrl="ngModel"
@@ -33,8 +33,8 @@
                 }"
               >
                 <option [ngValue]="undefined" disabled>Select State</option>
-                <option *ngFor="let s of states" [ngValue]="s.stateId">
-                  {{ s.stateName }}
+                <option *ngFor="let state of states" [ngValue]="state.stateId">
+                  {{ state.stateName }}
                 </option>
               </select>
               <input type="hidden" name="stateId" [ngModel]="city.stateId" />
@@ -46,13 +46,13 @@
               </div>
             </div>
             <div class="form-group mb-3">
-              <label class="form-label required" for="districtId"
+              <label class="form-label required" for="district"
                 >District:</label
               >
               <select
                 class="form-select"
-                id="districtId"
-                name="districtId"
+                id="district"
+                name="district"
                 [(ngModel)]="city.districtId"
                 required
                 #districtCtrl="ngModel"
@@ -63,13 +63,16 @@
                 }"
               >
                 <option [ngValue]="undefined" disabled>Select District</option>
-                <option *ngFor="let d of districts" [ngValue]="d.districtId">
-                  {{ d.districtName }}
+                <option
+                  *ngFor="let district of districts"
+                  [ngValue]="district.districtId"
+                >
+                  {{ district.districtName }}
                 </option>
               </select>
               <input
                 type="hidden"
-                name="districtId"
+                name="district"
                 [ngModel]="city.districtId"
               />
               <div
@@ -82,14 +85,12 @@
               </div>
             </div>
             <div class="form-group mb-3">
-              <label class="form-label required" for="cityName"
-                >City Name:</label
-              >
+              <label class="form-label required" for="city">City Name:</label>
               <input
                 type="text"
                 class="form-control"
-                id="cityName"
-                name="cityName"
+                id="city"
+                name="city"
                 [(ngModel)]="city.cityName"
                 #cityCtrl="ngModel"
                 required
