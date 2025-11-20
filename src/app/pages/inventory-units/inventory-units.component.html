@@ -1,1 +1,110 @@
-<p>units works!</p>
+<div class="page-header d-print-none mt-3">
+  <div class="container-fluid px-0 pb-2">
+    <div class="row g-0 align-items-center">
+      <div class="col-12">
+        <h2 class="page-title text-start mb-0">Districts</h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="content">
+  <div class="container-fluid p-0">
+    <form #f="ngForm" class="row mb-3">
+      <div class="col-sm-6 col-md-4 col-lg-3">
+        <div class="form-group row align-items-center g-0">
+          <label for="state" class="col-sm-3 col-form-label required m-0 p-1">
+            State:
+          </label>
+          <div class="col">
+            <select
+              id="state"
+              name="stateId"
+              class="form-select"
+              [(ngModel)]="stateId"
+              #stateCtrl="ngModel"
+              (change)="getDistricts()"
+              required
+              [ngClass]="{
+                'is-invalid':
+                  stateCtrl.invalid && (f.submitted || stateCtrl.touched)
+              }"
+            >
+              <option [ngValue]="undefined" disabled>Select State</option>
+              <option *ngFor="let s of states" [ngValue]="s.stateId">
+                {{ s.stateName }}
+              </option>
+            </select>
+            <div
+              *ngIf="stateCtrl.invalid && (f.submitted || stateCtrl.touched)"
+              class="invalid-feedback"
+            >
+              Please select a state.
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+    <div class="row" *ngIf="isLoading">
+      <div
+        class="col-12 d-flex justify-content-center align-items-center"
+        style="height: 60vh"
+      >
+        <app-is-loading></app-is-loading>
+      </div>
+    </div>
+    <div class="row" *ngIf="!isLoading && !(gridRowDataDistricts || []).length">
+      <div
+        class="col-12 d-flex justify-content-center align-items-center"
+        style="height: 60vh"
+      >
+        <app-no-record-found-image
+          [masterName]="'District'"
+          [isImportFunctional]="false"
+        ></app-no-record-found-image>
+      </div>
+    </div>
+    <div class="row" *ngIf="!isLoading && (gridRowDataDistricts || []).length">
+      <div class="col-12">
+        <div
+          class="ag-theme-alpine border rounded position-relative"
+          style="height: 55vh; width: 100%"
+        >
+          <ag-grid-angular
+            class="w-100 h-100"
+            [enableCellTextSelection]="true"
+            (gridReady)="onGridReady($event)"
+            (filterChanged)="onFilterChanged($event)"
+            [columnDefs]="gridColumnDefsDistricts"
+            [rowData]="gridRowDataDistricts"
+            [defaultColDef]="defaultColDef"
+          ></ag-grid-angular>
+        </div>
+        <div *ngIf="gridRowDataDistricts?.length" class="ms-1 fw-bold mt-1">
+          <label>Total records: {{ gridRowDataDistricts.length }}</label>
+        </div>
+      </div>
+    </div>
+    <div class="row p-1 my-2">
+      <div class="col-12">
+        <button
+          type="button"
+          (click)="newDistrictModal()"
+          class="btn btn-primary me-2"
+          [disabled]="!stateId"
+        >
+          <i class="fas fa-city pe-1"></i> Add District
+        </button>
+
+        <button
+          type="button"
+          (click)="exportFile()"
+          class="btn btn-info me-2"
+          [disabled]="!(gridRowDataDistricts || []).length"
+        >
+          <i class="fas fa-file-export pe-1"></i> Export
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
