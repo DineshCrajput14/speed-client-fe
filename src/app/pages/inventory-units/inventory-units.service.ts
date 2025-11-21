@@ -15,6 +15,7 @@ export interface InventoryUnits {
   parentUnitId: number;
   category: string;
   categoryId: number;
+  [key: string]: any;
 }
 
 @Injectable({ providedIn: 'root' })

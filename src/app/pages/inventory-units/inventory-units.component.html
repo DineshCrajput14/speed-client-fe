@@ -13,17 +13,17 @@
     <form #f="ngForm" class="row mb-3">
       <div class="col-sm-6 col-md-4 col-lg-3">
         <div class="form-group row align-items-center g-0">
-          <label for="state" class="col-sm-3 col-form-label required m-0 p-1">
+          <label for="unit" class="col-sm-3 col-form-label required m-0 p-1">
             State:
           </label>
           <div class="col">
             <select
               id="state"
-              name="stateId"
+              name="unitId"
               class="form-select"
-              [(ngModel)]="stateId"
+              [(ngModel)]="unitId"
               #stateCtrl="ngModel"
-              (change)="getDistricts()"
+              (change)="getUnits()"
               required
               [ngClass]="{
                 'is-invalid':
@@ -31,8 +31,8 @@
               }"
             >
               <option [ngValue]="undefined" disabled>Select State</option>
-              <option *ngFor="let s of states" [ngValue]="s.stateId">
-                {{ s.stateName }}
+              <option *ngFor="let s of units" [ngValue]="s.unitId">
+                {{ s.unitName }}
               </option>
             </select>
             <div
@@ -53,7 +53,7 @@
         <app-is-loading></app-is-loading>
       </div>
     </div>
-    <div class="row" *ngIf="!isLoading && !(gridRowDataDistricts || []).length">
+    <div class="row" *ngIf="!isLoading && !(gridRowDataUnits || []).length">
       <div
         class="col-12 d-flex justify-content-center align-items-center"
         style="height: 60vh"
@@ -64,7 +64,7 @@
         ></app-no-record-found-image>
       </div>
     </div>
-    <div class="row" *ngIf="!isLoading && (gridRowDataDistricts || []).length">
+    <div class="row" *ngIf="!isLoading && (gridRowDataUnits || []).length">
       <div class="col-12">
         <div
           class="ag-theme-alpine border rounded position-relative"
@@ -75,13 +75,13 @@
             [enableCellTextSelection]="true"
             (gridReady)="onGridReady($event)"
             (filterChanged)="onFilterChanged($event)"
-            [columnDefs]="gridColumnDefsDistricts"
-            [rowData]="gridRowDataDistricts"
+            [columnDefs]="gridColumnDefsUnits"
+            [rowData]="gridRowDataUnits"
             [defaultColDef]="defaultColDef"
           ></ag-grid-angular>
         </div>
-        <div *ngIf="gridRowDataDistricts?.length" class="ms-1 fw-bold mt-1">
-          <label>Total records: {{ gridRowDataDistricts.length }}</label>
+        <div *ngIf="gridRowDataUnits?.length" class="ms-1 fw-bold mt-1">
+          <label>Total records: {{ gridRowDataUnits.length }}</label>
         </div>
       </div>
     </div>
@@ -89,9 +89,9 @@
       <div class="col-12">
         <button
           type="button"
-          (click)="newDistrictModal()"
+          (click)="newUnitModal()"
           class="btn btn-primary me-2"
-          [disabled]="!stateId"
+          [disabled]="!unitId"
         >
           <i class="fas fa-city pe-1"></i> Add District
         </button>
@@ -100,7 +100,7 @@
           type="button"
           (click)="exportFile()"
           class="btn btn-info me-2"
-          [disabled]="!(gridRowDataDistricts || []).length"
+          [disabled]="!(gridRowDataUnits || []).length"
         >
           <i class="fas fa-file-export pe-1"></i> Export
         </button>
