@@ -1,0 +1,283 @@
+<div class="modal-content">
+  <div class="container-fluid p-0">
+    <form #f="ngForm" (ngSubmit)="f.valid && save()">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fas fa-box pe-1"></i>
+          {{ formState === "EDIT" ? "Edit Unit" : "New Unit" }}
+        </h5>
+
+        <button
+          type="button"
+          class="btn-close"
+          aria-label="Close"
+          [disabled]="isLoading"
+          (click)="cancel()"
+        ></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="row" [hidden]="isLoading">
+          <div class="col-12">
+            <!-- Unit Name -->
+            <div class="form-group mb-3">
+              <label class="form-label required">Unit Name:</label>
+              <input
+                type="text"
+                class="form-control"
+                name="unitName"
+                [(ngModel)]="unit.unitName"
+                #UnitNameCtrl="ngModel"
+                placeholder="Enter Unit Name"
+                required
+                maxlength="50"
+                [ngClass]="{
+                  'is-invalid':
+                    UnitNameCtrl.invalid &&
+                    (f.submitted || UnitNameCtrl.touched)
+                }"
+              />
+              <div
+                *ngIf="
+                  UnitNameCtrl.invalid && (f.submitted || UnitNameCtrl.touched)
+                "
+                class="invalid-feedback"
+              >
+                <div *ngIf="UnitNameCtrl.errors?.['required']">
+                  Please enter Unit Name.
+                </div>
+              </div>
+            </div>
+
+            <!-- Print Name -->
+            <div class="form-group mb-3">
+              <label class="form-label required">Print Name:</label>
+              <input
+                type="text"
+                class="form-control"
+                name="printName"
+                [(ngModel)]="unit.printName"
+                #PrintNameCtrl="ngModel"
+                placeholder="Enter Print Name"
+                required
+                maxlength="50"
+                [ngClass]="{
+                  'is-invalid':
+                    PrintNameCtrl.invalid &&
+                    (f.submitted || PrintNameCtrl.touched)
+                }"
+              />
+              <div
+                *ngIf="
+                  PrintNameCtrl.invalid &&
+                  (f.submitted || PrintNameCtrl.touched)
+                "
+                class="invalid-feedback"
+              >
+                <div *ngIf="PrintNameCtrl.errors?.['required']">
+                  Please enter Print Name.
+                </div>
+              </div>
+            </div>
+
+            <!-- Decimals -->
+            <div class="form-group mb-3">
+              <label class="form-label required">Decimals:</label>
+              <input
+                type="number"
+                class="form-control"
+                name="decimals"
+                [(ngModel)]="unit.decimals"
+                #DecimalsCtrl="ngModel"
+                placeholder="Enter Decimal Value"
+                required
+                min="0"
+                max="6"
+                [ngClass]="{
+                  'is-invalid':
+                    DecimalsCtrl.invalid &&
+                    (f.submitted || DecimalsCtrl.touched)
+                }"
+              />
+              <div
+                *ngIf="
+                  DecimalsCtrl.invalid && (f.submitted || DecimalsCtrl.touched)
+                "
+                class="invalid-feedback"
+              >
+                <div *ngIf="DecimalsCtrl.errors?.['required']">
+                  Please enter decimal value.
+                </div>
+              </div>
+            </div>
+
+            <!-- Unit Type (Primary / Derived) -->
+            <div class="form-group mb-3">
+              <label class="form-label required">Unit Type:</label>
+              <select
+                class="form-control"
+                name="unitType"
+                [(ngModel)]="unit.unitType"
+                #UnitTypeCtrl="ngModel"
+                required
+                [ngClass]="{
+                  'is-invalid':
+                    UnitTypeCtrl.invalid &&
+                    (f.submitted || UnitTypeCtrl.touched)
+                }"
+              >
+                <option value="">-- Select Unit Type --</option>
+                <option *ngFor="let t of unitTypeList" [value]="t.unitTypeId">
+                  {{ t.unitType }}
+                </option>
+              </select>
+              <div
+                *ngIf="
+                  UnitTypeCtrl.invalid && (f.submitted || UnitTypeCtrl.touched)
+                "
+                class="invalid-feedback"
+              >
+                <div *ngIf="UnitTypeCtrl.errors?.['required']">
+                  Please select a Unit Type.
+                </div>
+              </div>
+            </div>
+
+            <!-- Parent Quantity -->
+            <div class="form-group mb-3">
+              <label class="form-label">Parent Quantity:</label>
+              <input
+                type="number"
+                class="form-control"
+                name="parentQty"
+                [(ngModel)]="unit.parentQty"
+                placeholder="Enter Parent Qty"
+                min="1"
+              />
+            </div>
+
+            <!-- Parent Unit -->
+            <div class="form-group mb-3">
+              <label class="form-label">Parent Unit:</label>
+              <select
+                class="form-control"
+                name="parentId"
+                [(ngModel)]="unit.parentId"
+              >
+                <option value="0">-- None --</option>
+                <option *ngFor="let p of parentUnitList" [value]="p.unitId">
+                  {{ p.unitName }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Category -->
+            <div class="form-group mb-3">
+              <label class="form-label required">Category:</label>
+              <select
+                class="form-control"
+                name="unitCategoryId"
+                [(ngModel)]="unit.unitCategoryId"
+                #UnitCatCtrl="ngModel"
+                required
+                [ngClass]="{
+                  'is-invalid':
+                    UnitCatCtrl.invalid && (f.submitted || UnitCatCtrl.touched)
+                }"
+              >
+                <option value="">-- Select Category --</option>
+                <option *ngFor="let c of categories" [value]="c.unitCategoryId">
+                  {{ c.unitCategory }}
+                </option>
+              </select>
+              <div
+                *ngIf="
+                  UnitCatCtrl.invalid && (f.submitted || UnitCatCtrl.touched)
+                "
+                class="invalid-feedback"
+              >
+                <div *ngIf="UnitCatCtrl.errors?.['required']">
+                  Please select a category.
+                </div>
+              </div>
+            </div>
+
+            <!-- UQC -->
+            <div class="form-group mb-3">
+              <label class="form-label required">UQC:</label>
+              <select
+                class="form-control"
+                name="uqcId"
+                [(ngModel)]="unit.uqcId"
+                #UQCCtrl="ngModel"
+                required
+                [ngClass]="{
+                  'is-invalid':
+                    UQCCtrl.invalid && (f.submitted || UQCCtrl.touched)
+                }"
+              >
+                <option value="">-- Select UQC --</option>
+
+                <option
+                  *ngFor="let q of uqcList"
+                  [value]="q.inventoryUnitUQCId"
+                >
+                  {{ q.uqcNameEwayBill }}
+                </option>
+              </select>
+
+              <div
+                *ngIf="UQCCtrl.invalid && (f.submitted || UQCCtrl.touched)"
+                class="invalid-feedback"
+              >
+                <div *ngIf="UQCCtrl.errors?.['required']">
+                  Please select a UQC.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="row" [hidden]="!isLoading">
+          <div class="col-12">
+            <app-is-loading
+              [isFormStateEdit]="formState === 'EDIT'"
+            ></app-is-loading>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          class="btn me-auto"
+          type="button"
+          [disabled]="isLoading"
+          (click)="cancel()"
+        >
+          <i class="far fa-window-close pe-1"></i>
+          Close
+        </button>
+
+        <button class="btn btn-primary" type="submit" [disabled]="isLoading">
+          <i
+            *ngIf="isLoading"
+            class="spinner-border spinner-border-sm me-1"
+          ></i>
+          {{ formState === "EDIT" ? "Update" : "Save" }}
+        </button>
+
+        <button
+          class="btn btn-success"
+          type="button"
+          *ngIf="formState === 'NEW'"
+          [disabled]="isLoading"
+          (click)="onSaveAndAddMore(f)"
+        >
+          <i *ngIf="!isLoading" class="fas fa-folder-plus pe-1"></i>
+          Save & Add More
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

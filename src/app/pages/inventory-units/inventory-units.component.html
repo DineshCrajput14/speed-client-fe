@@ -2,7 +2,7 @@
   <div class="container-fluid px-0 pb-2">
     <div class="row g-0 align-items-center">
       <div class="col-12">
-        <h2 class="page-title text-start mb-0">Districts</h2>
+        <h2 class="page-title text-start mb-0">Units</h2>
       </div>
     </div>
   </div>
@@ -10,7 +10,7 @@
 
 <section class="content">
   <div class="container-fluid p-0">
-    <form #f="ngForm" class="row mb-3">
+    <!-- <form #f="ngForm" class="row mb-3">
       <div class="col-sm-6 col-md-4 col-lg-3">
         <div class="form-group row align-items-center g-0">
           <label for="unit" class="col-sm-3 col-form-label required m-0 p-1">
@@ -44,7 +44,7 @@
           </div>
         </div>
       </div>
-    </form>
+    </form> -->
     <div class="row" *ngIf="isLoading">
       <div
         class="col-12 d-flex justify-content-center align-items-center"
@@ -59,7 +59,7 @@
         style="height: 60vh"
       >
         <app-no-record-found-image
-          [masterName]="'District'"
+          [masterName]="'unit'"
           [isImportFunctional]="false"
         ></app-no-record-found-image>
       </div>
@@ -91,9 +91,9 @@
           type="button"
           (click)="newUnitModal()"
           class="btn btn-primary me-2"
-          [disabled]="!unitId"
-        >
-          <i class="fas fa-city pe-1"></i> Add District
+          >
+          <!-- [disabled]="!unitId"  -->
+          <i class="fas fa-city pe-1"></i> Add Units
         </button>
 
         <button
