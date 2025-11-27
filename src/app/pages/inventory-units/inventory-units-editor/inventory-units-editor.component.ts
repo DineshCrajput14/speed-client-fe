@@ -32,11 +32,7 @@ import { GlobalService } from '../../../utils/services/global.service';
 export class InventoryUnitsEditorComponent implements OnInit {
   @ViewChild('f') form!: NgForm;
 
-  // @Input() editUnitId: number | null = null;
-  // @Input() formState: 'NEW' | 'EDIT' = 'NEW';
-  // @Input() companyId!: number;
-
-  editUnitId: number | null = null; // @Input() remove karo
+   editUnitId: number | null = null; 
   formState: 'NEW' | 'EDIT' = 'NEW';
   companyId!: number;
   
@@ -78,8 +74,7 @@ export class InventoryUnitsEditorComponent implements OnInit {
     this.loadUnitCategories();
     this.loadunitTypes();
     this.loadInventoryParentList();
-    // console.log('unit----', this.editUnitId);
-    
+      
     if (
       this.formState === 'EDIT' &&
       this.editUnitId != null &&
@@ -173,69 +168,10 @@ export class InventoryUnitsEditorComponent implements OnInit {
   onSaveAndAddMore(form: NgForm): void {
     Object.values(form.controls).forEach((control) => control.markAsTouched());
   }
-
-  // saveUnit(closeModal: boolean): void {
-  //   this.isLoading = true;
-  //   this.dataChanged = true;
-
-  //   const payload: any = {
-  //     unitName: this.unit.unitName,
-  //     printName: this.unit.printName,
-  //     decimals: this.unit.decimals,
-  //     unitType: Number(this.unit.unitType),
-  //     parentQty: Number(this.unit.parentQty),
-  //     parentId: Number(this.unit.parentId),
-  //     unitCategoryId: Number(this.unit.unitCategoryId),
-  //     uqcId: Number(this.unit.uqcId),
-  //     companyId: this.companyId,
-
-  //     ...(this.formState === 'EDIT' && this.editUnitId
-  //       ? { unitId: this.editUnitId }
-  //       : {}),
-  //   };
-  //   console.log('payload ', payload);
-  //   const request =
-  //     this.formState === 'EDIT' && this.editUnitId
-  //       ? this.InventoryUnitService.updateInventoryUnit(payload)
-  //       : this.InventoryUnitService.saveInventoryUnit(payload);
-
-  //   request.subscribe({
-  //     next: () => {
-  //       if (closeModal) {
-  //         this.onClose.next(this.dataChanged);
-  //         this.bsModalRef.hide();
-  //         this.toastr.showSuccessMessage(
-  //           this.formState === 'EDIT' ? 'Unit Updated' : 'Unit Added'
-  //         );
-  //       } else {
-  //         this.formState = 'NEW';
-  //         this.form.resetForm();
-  //         this.unit = {
-  //           unitName: '',
-  //           printName: '',
-  //           decimals: 0,
-  //           unitType: '',
-  //           parentQty: null,
-  //           parentId: 0,
-  //           unitCategoryId: '',
-  //           uqcId: '',
-  //         };
-  //         this.toastr.showSuccessMessage('Unit Added');
-  //         this.isLoading = false;
-  //       }
-  //     },
-  //     error: (error) => {
-  //       this.isLoading = false;
-  //       this.errorHandlingService.errors(error);
-  //     },
-  //   });
-  // }
-
-
+ 
 saveUnit(closeModal: boolean): void {
   this.isLoading = true;
   this.dataChanged = true;
-
   const payload: any = {
     unitName: this.unit.unitName,
     printName: this.unit.printName,
@@ -297,8 +233,6 @@ console.log('Editor Init - formState:', this.formState, 'editUnitId:', this.edit
     },
   });
 }
-
-
 
   @HostListener('document:keydown.escape', ['$event'])
   onKeyEscape(): void {

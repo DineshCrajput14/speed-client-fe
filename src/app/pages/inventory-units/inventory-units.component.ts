@@ -50,8 +50,6 @@ export class InventoryUnitsComponent implements OnInit {
 
   units: InventoryUnits[] = [];
 
- 
-
   constructor(
     private title: Title,
 
@@ -90,12 +88,6 @@ export class InventoryUnitsComponent implements OnInit {
   }
 
   getUnits() {
-    // if (!this.unitId) {
-    //   this.gridRowDataUnits = [];
-    //   return;
-    // }
-   
-    console.log("hello.... ",this.companyId)  
     this.isLoading = true;
     this.gridRowDataUnits = [];
     
@@ -120,8 +112,6 @@ export class InventoryUnitsComponent implements OnInit {
       });
   }
 
-
-
 editUnitModal(data: any) {
   const bsModalRef = this.modalService.show(InventoryUnitsEditorComponent, {
     animated: true,
@@ -141,7 +131,6 @@ editUnitModal(data: any) {
     }
   });
 }
-
 
 deleteUnitModal(data: any) {
   const unitId = data?.unitId ?? data?.UnitId;
@@ -174,8 +163,6 @@ deleteUnitModal(data: any) {
   });
 }
 
-
-
 newUnitModal() {
  const bsModalRef = this.modalService.show(InventoryUnitsEditorComponent, {
       animated: true,
@@ -185,7 +172,6 @@ newUnitModal() {
       initialState: {
         formState: 'NEW',
         companyId: this.companyId,
-        // selectedUnitId: this.unitId,
       },
     });
     if (bsModalRef.content) {

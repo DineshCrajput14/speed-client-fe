@@ -10,41 +10,7 @@
 
 <section class="content">
   <div class="container-fluid p-0">
-    <!-- <form #f="ngForm" class="row mb-3">
-      <div class="col-sm-6 col-md-4 col-lg-3">
-        <div class="form-group row align-items-center g-0">
-          <label for="unit" class="col-sm-3 col-form-label required m-0 p-1">
-            State:
-          </label>
-          <div class="col">
-            <select
-              id="state"
-              name="unitId"
-              class="form-select"
-              [(ngModel)]="unitId"
-              #stateCtrl="ngModel"
-              (change)="getUnits()"
-              required
-              [ngClass]="{
-                'is-invalid':
-                  stateCtrl.invalid && (f.submitted || stateCtrl.touched)
-              }"
-            >
-              <option [ngValue]="undefined" disabled>Select State</option>
-              <option *ngFor="let s of units" [ngValue]="s.unitId">
-                {{ s.unitName }}
-              </option>
-            </select>
-            <div
-              *ngIf="stateCtrl.invalid && (f.submitted || stateCtrl.touched)"
-              class="invalid-feedback"
-            >
-              Please select a state.
-            </div>
-          </div>
-        </div>
-      </div>
-    </form> -->
+    
     <div class="row" *ngIf="isLoading">
       <div
         class="col-12 d-flex justify-content-center align-items-center"

@@ -18,15 +18,8 @@ export interface InventoryUnits {
   [key: string]: any;
 }
 
-
-// export interface InventoryUQC {
-//   inventoryUnitUQCId: number;
-//   uqcName: string;
-//   uqcNameEwayBill: string;
-// }
-
 export interface InventoryUQC {
-  inventoryUnitUQCId: number; // EXACT match
+  inventoryUnitUQCId: number; 
   uqcName: string;
   uqcNameEwayBill: string;
 }
@@ -36,13 +29,10 @@ export interface InventoryUnitCategory {
   unitCategory: string;
 }
 
-
 export interface InventoryUnitType {
   unitTypeId: number;
   unitType: string;
 }
-
-
 
 @Injectable({ providedIn: 'root' })
 export class InventoryUnitService {
@@ -57,21 +47,14 @@ export class InventoryUnitService {
 
   updateInventoryUnit(payload: any): Observable<any> {
     return this.http.put(`${this.baseUrl}/updateInventoryUnits`, payload);
-
   }
 
-  // deleteInventoryUnit(payload: any): Observable<any> {
-  //   // return this.http.delete(`${this.baseUrl}/deleteInventoryUnits`, payload);
-  // }
-
+  
   deleteInventoryUnit(companyId: number, unitId: number) {
   return this.http.delete(
     `${this.baseUrl}/deleteInventoryUnits?companyId=${companyId}&unitId=${unitId}`
   );
-  // console.log(`${this.baseUrl}/deleteInventoryUnits?companyId=${companyId}&unitId=${unitId}`);
 }
-
-
   getinventoryUnits(
       companyId: number
      
@@ -89,7 +72,6 @@ getInventoryUnitById(
     params: { companyId: companyId.toString(), unitId: unitId.toString() },
   });
 }
-
 
 getAllInventoryUnitUQC(companyId: number) {
   return this.http.get<{ uqcs: InventoryUQC[] }>(`${this.baseUrl}/getAllInventoryUnitUQC`, {
@@ -113,9 +95,6 @@ getAllUnitType(companyId: number){
       params: { companyId: companyId.toString() },
     }
   );
-
 }
-
-
 
 }
