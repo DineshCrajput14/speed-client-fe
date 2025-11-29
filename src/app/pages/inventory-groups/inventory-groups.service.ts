@@ -32,7 +32,7 @@ export class InventoryGroupsService {
       .set('companyId', id)
       .set('groupId', groupId);
 
-    return this.http.get<any>(`${this.baseUrl}inventorygroup/showGroup`, {
+    return this.http.get<any>(`${this.baseUrl}inventorygroup/showInventoryGroup`, {
       params,
     });
   }

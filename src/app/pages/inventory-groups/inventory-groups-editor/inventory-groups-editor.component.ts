@@ -27,8 +27,9 @@ export class InventoryGroupEditorComponent implements OnInit {
 
   @Input() formState: 'NEW' | 'EDIT' = 'NEW';
   @Input() companyId: number = 0;
-  @Input() editGroupId!: number;
-
+  // @Input() editGroupId!: number;
+  
+  editGroupId!: number;
   isLoading = false;
   dataChanged = false;
   groups: any[] = [];
@@ -55,18 +56,26 @@ export class InventoryGroupEditorComponent implements OnInit {
     return this.formState === 'EDIT';
   }
 
-  ngOnInit() {
+  ngOnInit()
+  
+  {
     this.getGroups().then(() => {
+      // console.log('abcEdit',this.isEditMode)
+      // console.log('abcgroupid',this.editGroupId)
       if (this.isEditMode && this.editGroupId) {
+
         this.getGroupById(this.editGroupId);
       }
     });
   }
-
+  
+  
   getGroups(): Promise<void> {
+    ' chek what is the use promise in this code'
     return new Promise((resolve) => {
       this.inventoryService.getAll(this.companyId).subscribe((res) => {
         this.groups = res || [];
+        // console.log ('abc',res)
         resolve();
       });
     });
@@ -76,12 +85,13 @@ export class InventoryGroupEditorComponent implements OnInit {
     this.isLoading = true;
     this.inventoryService.getGroupById(groupId, this.companyId).subscribe({
       next: (res) => {
-        const g = res?.group?.[0];
+      const g = res?.inventoryGroup?.[0];
+      // console.log ('readdata',res)
         if (g) {
           this.group = {
             groupId: g.groupId,
             groupName: g.groupName,
-            parentId: g.parentId || '',
+            parentId: g.parentId ?? null,
             disabled: g.disabled || 0,
             fields: g.fields || [],
           };

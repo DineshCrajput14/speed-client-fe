@@ -52,7 +52,7 @@ export class InventoryGroupsComponent implements OnInit {
   gridColumnDefsInventoryGroups: ColDef[] = [
     {
       headerName: 'Name',
-      field: 'name',
+      field: 'groupName',
       width: 350,
       sortable: true,
       sort: 'asc',
