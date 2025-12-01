@@ -19,7 +19,7 @@ export interface InventoryUnits {
 }
 
 export interface InventoryUQC {
-  inventoryUnitUQCId: number; 
+  inventoryUnitUQCId: number;
   uqcName: string;
   uqcNameEwayBill: string;
 }
@@ -42,59 +42,61 @@ export class InventoryUnitService {
 
   saveInventoryUnit(payload: any): Observable<any> {
     return this.http.post(`${this.baseUrl}/saveInventoryUnits`, payload);
-   
   }
 
   updateInventoryUnit(payload: any): Observable<any> {
     return this.http.put(`${this.baseUrl}/updateInventoryUnits`, payload);
   }
 
-  
   deleteInventoryUnit(companyId: number, unitId: number) {
-  return this.http.delete(
-    `${this.baseUrl}/deleteInventoryUnits?companyId=${companyId}&unitId=${unitId}`
-  );
-}
+    return this.http.delete(
+      `${this.baseUrl}/deleteInventoryUnits?companyId=${companyId}&unitId=${unitId}`
+    );
+  }
   getinventoryUnits(
-      companyId: number
-     
-    ): Observable<{ units: InventoryUnits[] }> {
-      return this.http.get<{ units: InventoryUnits[] }>(
-        `${this.baseUrl}/getAllInventoryUnits?companyId=${companyId}`
-      );
-    }
+    companyId: number
+  ): Observable<{ units: InventoryUnits[] }> {
+    return this.http.get<{ units: InventoryUnits[] }>(
+      `${this.baseUrl}/getAllInventoryUnits?companyId=${companyId}`
+    );
+  }
 
-getInventoryUnitById(
-  companyId: number = this.globalService.getCompanyId() ?? 0,
-  unitId: number
-): Observable<InventoryUnits> {
-  return this.http.get<InventoryUnits>(`${this.baseUrl}/getInventoryUnitById`, {
-    params: { companyId: companyId.toString(), unitId: unitId.toString() },
-  });
-}
+  getInventoryUnitById(
+    companyId: number = this.globalService.getCompanyId() ?? 0,
+    unitId: number
+  ): Observable<InventoryUnits> {
+    return this.http.get<InventoryUnits>(
+      `${this.baseUrl}/getInventoryUnitById`,
+      {
+        params: { companyId: companyId.toString(), unitId: unitId.toString() },
+      }
+    );
+  }
 
-getAllInventoryUnitUQC(companyId: number) {
-  return this.http.get<{ uqcs: InventoryUQC[] }>(`${this.baseUrl}/getAllInventoryUnitUQC`, {
-    params: { companyId: companyId.toString() },
-  });
-}
+  getAllInventoryUnitUQC(companyId: number) {
+    return this.http.get<{ uqcs: InventoryUQC[] }>(
+      `${this.baseUrl}/getAllInventoryUnitUQC`,
+      {
+        params: { companyId: companyId.toString() },
+      }
+    );
+  }
 
-getAllUnitCategory(companyId: number) {
-  return this.http.get<{ UnitCategory: InventoryUnitCategory[] }>(
-    `${this.baseUrl}/getAllUnitCategory`,
-    {
-      params: { companyId: companyId.toString() },
-    }
-  );
-}
+  getAllUnitCategory(companyId: number) {
+    return this.http.get<{ UnitCategory: InventoryUnitCategory[] }>(
+      `${this.baseUrl}/getAllUnitCategory`,
+      {
+        params: { companyId: companyId.toString() },
+      }
+    );
+  }
 
-getAllUnitType(companyId: number){
-  return this.http.get<{ unitTypes: InventoryUnitType[] }>(
-    `${this.baseUrl}/getAllUnitType`,
-    {
-      params: { companyId: companyId.toString() },
-    }
-  );
-}
-
+  getAllUnitType(companyId: number) {
+    return this.http.get<{ unitTypes: InventoryUnitType[] }>(
+      `${this.baseUrl}/getAllUnitType`,
+      {
+        params: { companyId: companyId.toString() },
+      }
+    );
+  }
 }
