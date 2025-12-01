@@ -34,7 +34,7 @@ import { ToastrMessage } from '../../utils/services/toastrmessage.service';
     AgGridModule,
     FormsModule,
     AppIsLoadingComponent,
-    InventoryUnitsEditorComponent 
+    InventoryUnitsEditorComponent,
   ],
   templateUrl: './inventory-units.component.html',
   styleUrl: './inventory-units.component.css',
@@ -84,87 +84,85 @@ export class InventoryUnitsComponent implements OnInit {
 
   ngOnInit() {
     this.title.setTitle('Units | SFS');
-     this.getUnits();
+    this.getUnits();
   }
 
   getUnits() {
     this.isLoading = true;
     this.gridRowDataUnits = [];
-    
-    this.unitServices
-      .getinventoryUnits(this.companyId )
-      .subscribe({
-        next: (res) => {
-          console.log('API units Response:', res);
-          const units = res?.units || [];
 
-          if (this.gridApi) {
-            this.gridRowDataUnits = res?.units || [];
-          } else {
-            this.gridRowDataUnits = units;
-          }
-          this.isLoading = false;
-        },
-        error: (err) => {
-          this.isLoading = false;
-          this.errorHandlingService.errors(err);
-        },
-      });
+    this.unitServices.getinventoryUnits(this.companyId).subscribe({
+      next: (res) => {
+        console.log('API units Response:', res);
+        const units = res?.units || [];
+
+        if (this.gridApi) {
+          this.gridRowDataUnits = res?.units || [];
+        } else {
+          this.gridRowDataUnits = units;
+        }
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.errorHandlingService.errors(err);
+      },
+    });
   }
 
-editUnitModal(data: any) {
-  const bsModalRef = this.modalService.show(InventoryUnitsEditorComponent, {
-    animated: true,
-    backdrop: 'static',
-    keyboard: false,
-    initialState: {
-      editUnitId: data.unitId,
-      formState: 'EDIT',
-      companyId: this.companyId
-    }
-  });
-  bsModalRef.content?.onClose.subscribe({
-    next: (result: boolean) => {
-      if (result) {
-        this.getUnits(); 
-      }
-    }
-  });
-}
+  editUnitModal(data: any) {
+    const bsModalRef = this.modalService.show(InventoryUnitsEditorComponent, {
+      animated: true,
+      backdrop: 'static',
+      keyboard: false,
+      initialState: {
+        editUnitId: data.unitId,
+        formState: 'EDIT',
+        companyId: this.companyId,
+      },
+    });
+    bsModalRef.content?.onClose.subscribe({
+      next: (result: boolean) => {
+        if (result) {
+          this.getUnits();
+        }
+      },
+    });
+  }
 
-deleteUnitModal(data: any) {
-  const unitId = data?.unitId ?? data?.UnitId;
-  if (!unitId) return;
+  deleteUnitModal(data: any) {
+    const unitId = data?.unitId ?? data?.UnitId;
+    if (!unitId) return;
 
-  const bsModalRef = this.modalService.show(DeleteModalComponent, {
-    animated: true,
-    backdrop: 'static',
-    keyboard: false,
-    class: 'modal-md',
-    initialState: {
-      message: `Do you want to remove the unit?`,
-    },
-  });
+    const bsModalRef = this.modalService.show(DeleteModalComponent, {
+      animated: true,
+      backdrop: 'static',
+      keyboard: false,
+      class: 'modal-md',
+      initialState: {
+        message: `Do you want to remove the unit?`,
+      },
+    });
 
-  bsModalRef.content?.onClose?.subscribe({
-    next: (resultConfirm: boolean) => {
-      if (resultConfirm) {
-        this.unitServices
-          .deleteInventoryUnit(this.companyId, unitId)
-          .subscribe({
-            next: () => {
-              this.getUnits();
-              this.toastrMessage.showSuccessMessage('Unit Deleted');
-            },
-            error: (error) => this.errorHandlingService.errors(error),
-          });
-      }
-    },
-  });
-}
+    bsModalRef.content?.onClose?.subscribe({
+      next: (resultConfirm: boolean) => {
+        if (resultConfirm) {
+          this.unitServices
+            .deleteInventoryUnit(this.companyId, unitId)
+            .subscribe({
+              next: () => {
+                this.getUnits();
+                this.toastrMessage.showSuccessMessage('Unit Deleted');
+              },
+              error: (error) => this.errorHandlingService.errors(error),
+            });
+        }
+      },
+    });
+  }
 
-newUnitModal() {
- const bsModalRef = this.modalService.show(InventoryUnitsEditorComponent, {
+  newUnitModal() {
+    const bsModalRef = this.modalService.show(InventoryUnitsEditorComponent, {
       animated: true,
       backdrop: 'static',
       keyboard: false,
@@ -182,7 +180,6 @@ newUnitModal() {
         },
       });
     }
-
   }
 
   onGridReady(event: GridReadyEvent<InventoryUnits>) {
