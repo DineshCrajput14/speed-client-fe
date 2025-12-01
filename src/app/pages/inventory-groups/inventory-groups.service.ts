@@ -32,9 +32,12 @@ export class InventoryGroupsService {
       .set('companyId', id)
       .set('groupId', groupId);
 
-    return this.http.get<any>(`${this.baseUrl}inventorygroup/showInventoryGroup`, {
-      params,
-    });
+    return this.http.get<any>(
+      `${this.baseUrl}inventorygroup/showInventoryGroup`,
+      {
+        params,
+      }
+    );
   }
 
   saveGroup(data: any, companyId?: number): Observable<any> {
