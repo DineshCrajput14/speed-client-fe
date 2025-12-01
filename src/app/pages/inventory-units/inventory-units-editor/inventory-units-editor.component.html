@@ -6,7 +6,6 @@
           <i class="fas fa-box pe-1"></i>
           {{ formState === "EDIT" ? "Edit Unit" : "New Unit" }}
         </h5>
-
         <button
           type="button"
           class="btn-close"
@@ -15,11 +14,9 @@
           (click)="cancel()"
         ></button>
       </div>
-
       <div class="modal-body">
         <div class="row" [hidden]="isLoading">
           <div class="col-12">
-            <!-- Unit Name -->
             <div class="form-group mb-3">
               <label class="form-label required">Unit Name:</label>
               <input
@@ -48,8 +45,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- Print Name -->
             <div class="form-group mb-3">
               <label class="form-label required">Print Name:</label>
               <input
@@ -79,8 +74,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- Decimals -->
             <div class="form-group mb-3">
               <label class="form-label required">Decimals:</label>
               <input
@@ -110,8 +103,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- Unit Type (Primary / Derived) -->
             <div class="form-group mb-3">
               <label class="form-label required">Unit Type:</label>
               <select
@@ -126,7 +117,7 @@
                     (f.submitted || UnitTypeCtrl.touched)
                 }"
               >
-                <option value="">-- Select Unit Type --</option>
+                <option value="">Select Unit Type</option>
                 <option *ngFor="let t of unitTypeList" [value]="t.unitTypeId">
                   {{ t.unitType }}
                 </option>
@@ -143,7 +134,6 @@
               </div>
             </div>
 
-            <!-- Parent Quantity -->
             <div class="form-group mb-3">
               <label class="form-label">Parent Quantity:</label>
               <input
@@ -155,8 +145,6 @@
                 min="1"
               />
             </div>
-
-            <!-- Parent Unit -->
             <div class="form-group mb-3">
               <label class="form-label">Parent Unit:</label>
               <select
@@ -170,8 +158,6 @@
                 </option>
               </select>
             </div>
-
-            <!-- Category -->
             <div class="form-group mb-3">
               <label class="form-label required">Category:</label>
               <select
@@ -201,8 +187,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- UQC -->
             <div class="form-group mb-3">
               <label class="form-label required">UQC:</label>
               <select
@@ -237,8 +221,6 @@
             </div>
           </div>
         </div>
-
-        <!-- Loading -->
         <div class="row" [hidden]="!isLoading">
           <div class="col-12">
             <app-is-loading
@@ -247,7 +229,6 @@
           </div>
         </div>
       </div>
-
       <div class="modal-footer">
         <button
           class="btn me-auto"
@@ -258,7 +239,6 @@
           <i class="far fa-window-close pe-1"></i>
           Close
         </button>
-
         <button class="btn btn-primary" type="submit" [disabled]="isLoading">
           <i
             *ngIf="isLoading"
