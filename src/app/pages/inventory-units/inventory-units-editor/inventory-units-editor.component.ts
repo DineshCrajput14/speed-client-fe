@@ -70,10 +70,10 @@ export class InventoryUnitsEditorComponent implements OnInit {
       this.companyId = this.globalService.getCompanyId() ?? 0;
     }
 
-    this.loadUQCList();
-    this.loadUnitCategories();
-    this.loadunitTypes();
-    this.loadInventoryParentList();
+    this.getUQCList();
+    this.getUnitCategories();
+    this.getunitTypes();
+    this.getInventoryParentList();
       
     if (
       this.formState === 'EDIT' &&
@@ -84,7 +84,7 @@ export class InventoryUnitsEditorComponent implements OnInit {
     }
   }
 
-  loadUnitCategories() {
+  getUnitCategories() {
     this.InventoryUnitService.getAllUnitCategory(this.companyId).subscribe({
       next: (res: any) => {
         this.categories = res.unitTypes || [];
@@ -93,7 +93,7 @@ export class InventoryUnitsEditorComponent implements OnInit {
     });
   }
 
-  loadUQCList() {
+  getUQCList() {
     this.InventoryUnitService.getAllInventoryUnitUQC(this.companyId).subscribe({
       next: (res: any) => {
         this.uqcList = res.uqcs || [];
@@ -105,7 +105,7 @@ export class InventoryUnitsEditorComponent implements OnInit {
     });
   }
 
-  loadInventoryParentList() {
+  getInventoryParentList() {
     this.InventoryUnitService.getinventoryUnits(this.companyId).subscribe({
       next: (res: any) => {
         this.parentUnitList = res.units || [];
@@ -116,7 +116,7 @@ export class InventoryUnitsEditorComponent implements OnInit {
     });
   }
 
-  loadunitTypes() {
+  getunitTypes() {
     this.InventoryUnitService.getAllUnitType(this.companyId).subscribe({
       next: (res: any) => {
         this.unitTypeList = res.unitTypes || [];
