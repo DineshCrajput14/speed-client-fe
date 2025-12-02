@@ -76,7 +76,7 @@ export class LedgerGroupsComponent implements OnInit {
       width: 280,
       cellRenderer: EditDeleteRendererComponent,
       cellRendererParams: {
-        onEdit: this.editLedgerGroupModal.bind(this),
+        onEdit: this.editLedgerGroupModal.bind(  this),
         onDelete: this.deleteLedgerGroupModal.bind(this),
       },
     },
