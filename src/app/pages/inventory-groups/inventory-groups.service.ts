@@ -11,31 +11,7 @@ import { environment } from '../../../environments/environment';
 export class InventoryGroupsService {
   private baseUrl = environment.apiBaseUrl;
 
-  constructor(private http: HttpClient, private globalService: GlobalService) {}
-
-  private getCompanyId(companyId?: number): number {
-    return companyId ?? this.globalService.getCompanyId() ?? 0;
-  }
-
-  getAll(companyId?: number): Observable<any[]> {
-    const id = this.getCompanyId(companyId);
-
-    return this.http
-      .get<any>(`${this.baseUrl}inventorygroup/getAll?companyId=${id}`)
-      .pipe(map((res) => res.groups || []));
-  }
-
-  getGroupById(groupId: number, companyId?: number): Observable<any> {
-    const id = this.getCompanyId(companyId);
-
-    const params = new HttpParams()
-      .set('companyId', id)
-      .set('groupId', groupId);
-
-    return this.http.get<any>(`${this.baseUrl}inventorygroup/showInventoryGroup`, {
-      params,
-    });
-  }
+ 
 
   saveGroup(data: any, companyId?: number): Observable<any> {
     const id = this.getCompanyId(companyId);
