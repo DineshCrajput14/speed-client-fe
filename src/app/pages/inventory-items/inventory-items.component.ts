@@ -71,7 +71,7 @@ export class InventoryItemsComponent implements OnInit {
 
   ngOnInit() {
     this.getParentGroups();
-    this.getItems();
+    this.getItems(false);
   }
 
   getParentGroups() {
@@ -83,22 +83,24 @@ export class InventoryItemsComponent implements OnInit {
     });
   }
 
-  getItems() {
-    this.isLoading = true;
+  getItems(showLoader = false) {
+    if (showLoader) this.isLoading = true;
 
-    this.itemsService.getAll(this.search).subscribe({
+    this.itemsService.getAll({ ...this.search, t: Date.now() }).subscribe({
       next: (result: any) => {
-        const raw = result.data || [];
+        const raw = result?.data || result?.items || result || [];
 
         this.items = raw.map((item: any) => ({
           ...item,
-          itemId: Array.isArray(item.itemId) ? item.itemId[0] : item.itemId,
-          cessRate: Array.isArray(item.cessRate)
+          itemId: Array.isArray(item?.itemId)
+            ? item.itemId[0]
+            : item?.itemId ?? null,
+          cessRate: Array.isArray(item?.cessRate)
             ? item.cessRate[0]
-            : item.cessRate,
-          adlCessRate: Array.isArray(item.adlCessRate)
+            : item?.cessRate,
+          adlCessRate: Array.isArray(item?.adlCessRate)
             ? item.adlCessRate[0]
-            : item.adlCessRate,
+            : item?.adlCessRate,
         }));
 
         this.rowCount = this.items.length;
@@ -110,7 +112,9 @@ export class InventoryItemsComponent implements OnInit {
 
         this.isLoading = false;
       },
+
       error: (err) => {
+        console.error('API ERROR', err);
         this.isLoading = false;
         this.errorHandler.errors(err);
       },
