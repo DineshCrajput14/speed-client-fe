@@ -39,6 +39,7 @@ import { ToastrMessage } from '../../utils/services/toastrmessage.service';
   templateUrl: './inventory-units.component.html',
   styleUrl: './inventory-units.component.css',
 })
+
 export class InventoryUnitsComponent implements OnInit {
   gridRowDataUnits: InventoryUnits[] = [];
   gridColumnDefsUnits: ColDef<InventoryUnits>[] = [];
