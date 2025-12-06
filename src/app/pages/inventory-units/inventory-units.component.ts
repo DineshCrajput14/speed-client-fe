@@ -39,7 +39,6 @@ import { ToastrMessage } from '../../utils/services/toastrmessage.service';
   templateUrl: './inventory-units.component.html',
   styleUrl: './inventory-units.component.css',
 })
-
 export class InventoryUnitsComponent implements OnInit {
   gridRowDataUnits: InventoryUnits[] = [];
   gridColumnDefsUnits: ColDef<InventoryUnits>[] = [];
@@ -112,22 +111,21 @@ export class InventoryUnitsComponent implements OnInit {
   }
 
   editUnitModal(data: any) {
-    const bsModalRef = this.modalService.show(InventoryUnitsEditorComponent, {
+    const modalRef = this.modalService.show(InventoryUnitsEditorComponent, {
       animated: true,
       backdrop: 'static',
       keyboard: false,
+      class: 'modal-md',
       initialState: {
         editUnitId: data.unitId,
         formState: 'EDIT',
         companyId: this.companyId,
       },
     });
-    bsModalRef.content?.onClose.subscribe({
-      next: (result: boolean) => {
-        if (result) {
-          this.getUnits();
-        }
-      },
+    modalRef.content?.onClose?.subscribe((result: boolean) => {
+      if (result) {
+        this.getUnits();
+      }
     });
   }
 
