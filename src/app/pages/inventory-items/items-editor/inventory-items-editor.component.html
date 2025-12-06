@@ -3,14 +3,20 @@
     <div class="modal-header">
       <h5 class="modal-title">
         <i class="fas fa-box pe-1"></i>
-        {{ formState === 'EDIT' ? 'Edit Item' : 'New Item' }}
+        {{ formState === "EDIT" ? "Edit Item" : "New Item" }}
       </h5>
       <button type="button" class="btn-close" (click)="cancel()"></button>
     </div>
+
     <div class="modal-body">
-      <div class="row" [hidden]="isLoading">
-        <div class="col-md-12">
-          <div class="form-group mb-3">
+      <div class="row" *ngIf="isLoading">
+        <div class="col-12">
+          <app-is-loading></app-is-loading>
+        </div>
+      </div>
+      <div class="container-fluid" *ngIf="!isLoading">
+        <div class="row g-3">
+          <div class="col-md-4">
             <label class="form-label required">Item Name</label>
             <input
               type="text"
@@ -21,13 +27,14 @@
               required
               maxlength="100"
               placeholder="Enter Item Name"
-              [ngClass]="{ 'is-invalid': ItemName.invalid && (f.submitted || ItemName.touched) }"
+              [ngClass]="{
+                'is-invalid':
+                  ItemName.invalid && (f.submitted || ItemName.touched)
+              }"
             />
-            <div class="invalid-feedback" *ngIf="ItemName.invalid">
-              Please enter Item Name.
-            </div>
+            <div class="invalid-feedback">Please enter Item Name.</div>
           </div>
-          <div class="form-group mb-3">
+          <div class="col-md-4">
             <label class="form-label required">Print Name</label>
             <input
               type="text"
@@ -38,13 +45,54 @@
               required
               maxlength="100"
               placeholder="Enter Print Name"
-              [ngClass]="{ 'is-invalid': PrintCtrl.invalid && (f.submitted || PrintCtrl.touched) }"
+              [ngClass]="{
+                'is-invalid':
+                  PrintCtrl.invalid && (f.submitted || PrintCtrl.touched)
+              }"
             />
-            <div class="invalid-feedback" *ngIf="PrintCtrl.invalid">
-              Please enter Print Name.
-            </div>
+            <div class="invalid-feedback">Please enter Print Name.</div>
           </div>
-          <div class="form-group mb-3">
+          <div class="col-md-4">
+            <label class="form-label required">Main Unit</label>
+            <select
+              class="form-select"
+              name="unitId"
+              [(ngModel)]="item.unitId"
+              #unitCtrl="ngModel"
+              required
+              [ngClass]="{
+                'is-invalid':
+                  unitCtrl.invalid && (f.submitted || unitCtrl.touched)
+              }"
+            >
+              <option [ngValue]="''">Select Unit</option>
+              <option *ngFor="let u of units" [ngValue]="u.unitId">
+                {{ u.unitName }}
+              </option>
+            </select>
+            <div class="invalid-feedback">Please select main unit.</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label required">Report Unit</label>
+            <select
+              class="form-select"
+              name="reportUnitId"
+              [(ngModel)]="item.reportUnitId"
+              #reportCtrl="ngModel"
+              required
+              [ngClass]="{
+                'is-invalid':
+                  reportCtrl.invalid && (f.submitted || reportCtrl.touched)
+              }"
+            >
+              <option [ngValue]="''">Select Report Unit</option>
+              <option *ngFor="let u of units" [ngValue]="u.unitId">
+                {{ u.unitName }}
+              </option>
+            </select>
+            <div class="invalid-feedback">Please select report unit.</div>
+          </div>
+          <div class="col-md-4">
             <label class="form-label required">HSN Code</label>
             <input
               type="text"
@@ -55,11 +103,14 @@
               required
               maxlength="10"
               placeholder="HSN Code"
-              [ngClass]="{ 'is-invalid': HSNCtrl.invalid && (f.submitted || HSNCtrl.touched) }"
+              [ngClass]="{
+                'is-invalid':
+                  HSNCtrl.invalid && (f.submitted || HSNCtrl.touched)
+              }"
             />
             <div class="invalid-feedback">Please enter HSN Code.</div>
           </div>
-          <div class="form-group mb-3">
+          <div class="col-md-4">
             <label class="form-label required">Sale Price</label>
             <input
               type="number"
@@ -70,12 +121,14 @@
               required
               min="0"
               placeholder="Enter Sale Price"
-              [ngClass]="{ 'is-invalid': SaleCtrl.invalid && (f.submitted || SaleCtrl.touched) }"
+              [ngClass]="{
+                'is-invalid':
+                  SaleCtrl.invalid && (f.submitted || SaleCtrl.touched)
+              }"
             />
             <div class="invalid-feedback">Please enter Sale Price.</div>
           </div>
-
-          <div class="form-group mb-3">
+          <div class="col-md-4">
             <label class="form-label required">Purchase Price</label>
             <input
               type="number"
@@ -86,29 +139,53 @@
               required
               min="0"
               placeholder="Enter Purchase Price"
-              [ngClass]="{ 'is-invalid': PurchaseCtrl.invalid && (f.submitted || PurchaseCtrl.touched) }"
+              [ngClass]="{
+                'is-invalid':
+                  PurchaseCtrl.invalid && (f.submitted || PurchaseCtrl.touched)
+              }"
             />
             <div class="invalid-feedback">Please enter Purchase Price.</div>
           </div>
-
-        </div>
-      </div>
-
-      <div class="row" [hidden]="!isLoading">
-        <div class="col-12">
-          <app-is-loading></app-is-loading>
+          <div class="col-md-4">
+            <label class="form-label required">MRP</label>
+            <input
+              type="number"
+              class="form-control"
+              name="maxRp"
+              [(ngModel)]="item.maxRp"
+              #MRPCtrl="ngModel"
+              required
+              min="0"
+              placeholder="Enter MRP"
+              [ngClass]="{
+                'is-invalid':
+                  MRPCtrl.invalid && (f.submitted || MRPCtrl.touched)
+              }"
+            />
+            <div class="invalid-feedback">Please enter MRP.</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label required">Disabled Item</label>
+            <select
+              class="form-select"
+              name="itemEnabled"
+              [(ngModel)]="item.itemEnabled"
+            >
+              <option [ngValue]="true">Enabled</option>
+              <option [ngValue]="false">Disabled</option>
+            </select>
+          </div>
         </div>
       </div>
     </div>
 
     <div class="modal-footer">
-
       <button type="button" class="btn btn-secondary" (click)="cancel()">
         Close
       </button>
 
       <button class="btn btn-primary" type="submit" [disabled]="isLoading">
-        {{ formState === 'EDIT' ? 'Update' : 'Save' }}
+        {{ formState === "EDIT" ? "Update" : "Save" }}
       </button>
 
       <button
@@ -120,7 +197,6 @@
       >
         Save & Add More
       </button>
-
     </div>
   </form>
 </div>
