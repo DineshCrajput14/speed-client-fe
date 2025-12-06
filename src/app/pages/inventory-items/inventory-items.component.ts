@@ -71,7 +71,7 @@ export class InventoryItemsComponent implements OnInit {
 
   ngOnInit() {
     this.getParentGroups();
-    this.getItems(false);
+    this.getItems();
   }
 
   getParentGroups() {
@@ -114,7 +114,6 @@ export class InventoryItemsComponent implements OnInit {
       },
 
       error: (err) => {
-        console.error('API ERROR', err);
         this.isLoading = false;
         this.errorHandler.errors(err);
       },
