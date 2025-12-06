@@ -1,12 +1,7 @@
-import {
-  Component,
-  OnInit,
-  ViewChild,
-  HostListener,
-} from '@angular/core';
-import { NgForm, FormsModule } from '@angular/forms';
-import { BsModalRef } from 'ngx-bootstrap/modal';
+import { Component, OnInit, ViewChild, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule, NgForm } from '@angular/forms';
+import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subject } from 'rxjs';
 
 import { InventoryItemsService } from '../inventory-items.service';
@@ -15,6 +10,7 @@ import { ErrorHandlingService } from '../../../utils/services/error-handling.ser
 import { CancelService } from '../../../utils/services/cancel.service';
 import { GlobalService } from '../../../utils/services/global.service';
 import { AppIsLoadingComponent } from '../../common/app-is-loading.component';
+import { InventoryUnitService } from '../../inventory-units/inventory-units.service';
 
 @Component({
   selector: 'app-inventory-items-editor',
@@ -27,13 +23,15 @@ export class InventoryItemsEditorComponent implements OnInit {
 
   formState: 'NEW' | 'EDIT' = 'NEW';
   editItemId: number | null = null;
-  companyId!: number;
 
   isLoading = false;
   dataChanged = false;
   onClose = new Subject<boolean>();
 
-  // Main Item Model
+  companyId!: number;
+
+  units: any[] = [];
+
   item: any = {
     itemName: '',
     printName: '',
@@ -44,30 +42,44 @@ export class InventoryItemsEditorComponent implements OnInit {
     purchasePrice: null,
     hsnCode: '',
     isService: 0,
-    itemEnabled: 1,
+    itemEnabled: true,
   };
+
+  taxHistory: any[] = [];
 
   constructor(
     public bsModalRef: BsModalRef,
     private itemsService: InventoryItemsService,
     private toastr: ToastrMessage,
+    private inventoryUnitService: InventoryUnitService,
     private cancelService: CancelService,
-    private error: ErrorHandlingService,
+    private errorHandler: ErrorHandlingService,
     private global: GlobalService
   ) {}
 
   ngOnInit(): void {
     this.companyId = this.global.getCompanyId() ?? 0;
 
+    this.getUnits();
+
     if (this.formState === 'EDIT' && this.editItemId) {
       this.getItem(this.editItemId);
     }
   }
 
-  getItem(id: number) {
+  getUnits() {
+    this.inventoryUnitService.getinventoryUnits(this.companyId).subscribe({
+      next: (res) => {
+        this.units = res?.units || [];
+      },
+      error: (err) => this.errorHandler.errors(err),
+    });
+  }
+
+  getItem(itemId: number) {
     this.isLoading = true;
 
-    this.itemsService.getById(id).subscribe({
+    this.itemsService.getById(itemId).subscribe({
       next: (res: any) => {
         const d = res.data || {};
 
@@ -78,18 +90,21 @@ export class InventoryItemsEditorComponent implements OnInit {
           unitId: d.unitId,
           reportUnitId: d.reportUnitId,
           salePrice: d.salePrice,
+          maxRp: d.maxRp,
           purchasePrice: d.purchasePrice,
           hsnCode: d.hsnCode,
           isService: d.isService,
           itemEnabled: d.itemEnabled,
         };
 
+        this.taxHistory = d.taxHistory || [];
+
         this.isLoading = false;
       },
       error: (err) => {
         this.isLoading = false;
-        this.error.errors(err);
-      }
+        this.errorHandler.errors(err);
+      },
     });
   }
 
@@ -97,13 +112,14 @@ export class InventoryItemsEditorComponent implements OnInit {
     this.isLoading = true;
     this.dataChanged = true;
 
-    const payload = {
+    const payload: any = {
       ...this.item,
+      taxHistory: this.taxHistory,
       companyId: this.companyId,
     };
 
     if (this.formState === 'EDIT' && this.editItemId) {
-      payload['itemId'] = this.editItemId;
+      payload.itemId = this.editItemId;
     }
 
     const request =
@@ -113,23 +129,25 @@ export class InventoryItemsEditorComponent implements OnInit {
 
     request.subscribe({
       next: () => {
+        this.toastr.showSuccessMessage(
+          this.formState === 'EDIT'
+            ? 'Item Updated Successfully'
+            : 'Item Added Successfully'
+        );
+
         if (closeModal) {
-          this.toastr.showSuccessMessage(
-            this.formState === 'EDIT'
-              ? 'Item Updated Successfully'
-              : 'Item Added Successfully'
-          );
           this.onClose.next(true);
           this.bsModalRef.hide();
         } else {
           this.resetForm();
         }
+
         this.isLoading = false;
       },
       error: (err) => {
         this.isLoading = false;
-        this.error.errors(err);
-      }
+        this.errorHandler.errors(err);
+      },
     });
   }
 
@@ -139,6 +157,7 @@ export class InventoryItemsEditorComponent implements OnInit {
 
   resetForm() {
     this.form.resetForm();
+
     this.item = {
       itemName: '',
       printName: '',
@@ -151,6 +170,8 @@ export class InventoryItemsEditorComponent implements OnInit {
       isService: 0,
       itemEnabled: 1,
     };
+
+    this.taxHistory = [];
   }
 
   cancel() {
@@ -158,6 +179,7 @@ export class InventoryItemsEditorComponent implements OnInit {
       this.cancelService.cancel(this.bsModalRef);
       return;
     }
+
     this.onClose.next(false);
     this.bsModalRef.hide();
   }
