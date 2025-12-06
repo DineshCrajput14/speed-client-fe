@@ -120,7 +120,7 @@ export class InventoryItemsComponent implements OnInit {
   onGridReady(params: any) {
     this.gridApi = params.api;
 
-    if (this.items.length) {
+    if (this.items?.length) {
       this.gridApi.setRowData(this.items);
       this.selectFirstRow();
     }
@@ -129,12 +129,13 @@ export class InventoryItemsComponent implements OnInit {
   selectFirstRow() {
     setTimeout(() => {
       const firstRow = this.gridApi?.getDisplayedRowAtIndex(0);
-
       if (firstRow) {
         firstRow.setSelected(true);
         this.itemDetails = firstRow.data;
+      } else {
+        this.itemDetails = {};
       }
-    }, 100);
+    }, 50);
   }
 
   onRowClicked(event: any) {
