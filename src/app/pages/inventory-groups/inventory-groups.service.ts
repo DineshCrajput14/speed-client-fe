@@ -17,13 +17,21 @@ export class InventoryGroupsService {
     return companyId ?? this.globalService.getCompanyId() ?? 0;
   }
 
-  getAll(companyId?: number): Observable<any[]> {
-    const id = this.getCompanyId(companyId);
+//   getAll(companyId?: number): Observable<any[]> {
+//   const id = this.getCompanyId(companyId);
 
-    return this.http
-      .get<any>(`${this.baseUrl}inventorygroup/getAll?companyId=${id}`)
-      .pipe(map((res) => res.groups || []));
-  }
+//   return this.http
+//     .get<any>(`${environment.apiBaseUrl}inventoryGroup/getAll?companyId=${id}`)
+//     .pipe(map((res) => res.groups || []));
+// }
+
+getAll(companyId?: number): Observable<any[]> {
+  const id = this.getCompanyId(companyId);
+
+  return this.http
+    .get<any>(`${environment.apiBaseUrl}inventoryGroup/getAll?companyId=${id}`)
+    .pipe(map((res) => res.groups || []));
+}
 
   getGroupById(groupId: number, companyId?: number): Observable<any> {
     const id = this.getCompanyId(companyId);
