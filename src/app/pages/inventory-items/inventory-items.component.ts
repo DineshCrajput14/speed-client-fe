@@ -88,7 +88,19 @@ export class InventoryItemsComponent implements OnInit {
 
     this.itemsService.getAll(this.search).subscribe({
       next: (result: any) => {
-        this.items = result.items || [];
+        const raw = result.data || [];
+
+        this.items = raw.map((item: any) => ({
+          ...item,
+          itemId: Array.isArray(item.itemId) ? item.itemId[0] : item.itemId,
+          cessRate: Array.isArray(item.cessRate)
+            ? item.cessRate[0]
+            : item.cessRate,
+          adlCessRate: Array.isArray(item.adlCessRate)
+            ? item.adlCessRate[0]
+            : item.adlCessRate,
+        }));
+
         this.rowCount = this.items.length;
 
         if (this.gridApi) {
@@ -173,7 +185,6 @@ export class InventoryItemsComponent implements OnInit {
 
   openMoreFilters() {
     console.log('More filters clicked');
-    // Future: open modal / additional filters section
   }
 
   onFilterChanged(e: any) {
