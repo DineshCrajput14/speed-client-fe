@@ -6,115 +6,137 @@
 
 <section class="content">
   <div class="container-fluid p-0">
-    <form (ngSubmit)="getItems()">
-      <div class="row">
-        <div class="row align-items-end">
-          <div class="col-sm-4 col-md-3 mb-2">
-            <label class="form-label mb-1 fw-semibold">Name</label>
-            <input
-              type="text"
-              class="form-control"
-              [(ngModel)]="search.itemName"
-              name="itemName"
-              placeholder="Enter item name"
-            />
-          </div>
-          <div class="col-sm-4 col-md-3 mb-2">
-            <label class="form-label mb-1 fw-semibold">Parent Group</label>
-            <select
-              class="form-select"
-              [(ngModel)]="search.groupId"
-              name="groupId"
+    <div class="card shadow-sm border-0 mb-3">
+      <div class="card-body pb-2">
+        <form>
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Item Name</label>
+              <input
+                type="text"
+                class="form-control"
+                [(ngModel)]="search.itemName"
+                name="itemName"
+                placeholder="Enter item name"
+              />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Parent Group</label>
+              <select
+                class="form-select"
+                [(ngModel)]="search.groupId"
+                name="groupId"
+              >
+                <option [ngValue]="undefined">All</option>
+                <option *ngFor="let g of parentGroups" [ngValue]="g.groupId">
+                  {{ g.groupName }}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Sorting</label>
+              <select
+                class="form-select"
+                [(ngModel)]="search.sorting"
+                name="sorting"
+              >
+                <option value="nameAsc">Namewise (A–Z)</option>
+                <option value="nameDesc">Namewise (Z–A)</option>
+                <option value="priceAsc">Price Low to High</option>
+                <option value="priceDesc">Price High to Low</option>
+              </select>
+            </div>
+            <div
+              class="col-md-3 d-flex align-items-end justify-content-end gap-2"
             >
-              <option [ngValue]="undefined">All</option>
-              <option *ngFor="let g of parentGroups" [ngValue]="g.groupId">
-                {{ g.groupName }}
-              </option>
-            </select>
-          </div>
-          <div class="col-sm-4 col-md-3 mb-2">
-            <label class="form-label mb-1 fw-semibold">Sorting</label>
-            <select
-              class="form-select"
-              [(ngModel)]="search.sorting"
-              name="sorting"
-            >
-              <option value="nameAsc">Namewise (A)</option>
-              <option value="nameDesc">Namewise (Z)</option>
-              <option value="priceAsc">Price Low to High</option>
-              <option value="priceDesc">Price High to Low</option>
-            </select>
-          </div>
-          <div class="col-auto mb-2 ms-auto d-flex gap-2">
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              (click)="openMoreFilters()"
-            >
-              More
-            </button>
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="openMoreFilters()"
+              >
+                <i class="fas fa-sliders-h me-1"></i> More
+              </button>
 
-            <button class="btn btn-dark" type="submit" [disabled]="isLoading">
-              <i
-                *ngIf="isLoading"
-                class="spinner-border spinner-border-sm me-1"
-              ></i>
-              Search
+              <button
+                type="button"
+                class="btn btn-dark"
+                (click)="getItems()"
+                [disabled]="isLoading"
+              >
+                <i
+                  *ngIf="isLoading"
+                  class="spinner-border spinner-border-sm me-1"
+                ></i>
+                Search
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-3">
+        <div class="card shadow-sm border-0">
+          <div class="card-header bg-light py-2">
+            <span class="fw-semibold">Items List</span>
+          </div>
+
+          <div class="card-body p-0">
+            <ag-grid-angular
+              [enableCellTextSelection]="true"
+              [columnDefs]="gridColumnDefs"
+              [rowData]="items"
+              style="width: 100%; height: 50vh"
+              (rowClicked)="onRowClicked($event)"
+              (gridReady)="onGridReady($event)"
+              (filterChanged)="onFilterChanged($event)"
+              [rowSelection]="'single'"
+              [defaultColDef]="defaultColDef"
+            ></ag-grid-angular>
+          </div>
+          <div class="card-footer bg-white d-flex justify-content-between py-2">
+            <span class="fw-semibold">Total: {{ rowCount }}</span>
+            <button class="btn btn-primary btn-sm" (click)="newItemModal()">
+              <i class="fas fa-plus-circle me-1"></i> Add Item
             </button>
           </div>
         </div>
       </div>
-
-      <div class="row mt-2">
-        <div class="col-sm-3">
-          <ag-grid-angular
-            [enableCellTextSelection]="true"
-            [columnDefs]="gridColumnDefs"
-            [rowData]="items"
-            style="width: 100%; height: 52vh"
-            (rowClicked)="onRowClicked($event)"
-            (gridReady)="onGridReady($event)"
-            (filterChanged)="onFilterChanged($event)"
-            [rowSelection]="'single'"
-            [defaultColDef]="defaultColDef"
-          ></ag-grid-angular>
-
-          <div *ngIf="items?.length" class="fw-bold mt-1">
-            Total records: {{ rowCount }}
+      <div class="col-md-9">
+        <div class="card shadow-sm border-0">
+          <div class="card-header bg-light py-2">
+            <h5 class="card-title mb-0 fw-semibold">Item Details</h5>
           </div>
-
-          <div class="mt-2">
-            <button class="btn btn-primary me-2" (click)="newItemModal()">
-              Add Item
-            </button>
-          </div>
-        </div>
-
-        <div class="col-sm-8">
-          <div class="card shadow-sm border-0">
-            <div class="card-header bg-light">
-              <h5 class="card-title mb-0">Item Details</h5>
-            </div>
-
-            <div class="card-body">
-              <p><strong>Name:</strong> {{ itemDetails?.itemName || "-" }}</p>
-              <p>
+          <div class="card-body">
+            <div class="row mb-2">
+              <div class="col-sm-6">
+                <strong>Name:</strong> {{ itemDetails?.itemName || "-" }}
+              </div>
+              <div class="col-sm-6">
                 <strong>Print Name:</strong> {{ itemDetails?.printName || "-" }}
-              </p>
-              <p>
+              </div>
+            </div>
+            <div class="row mb-2">
+              <div class="col-sm-6">
                 <strong>Sale Price:</strong> {{ itemDetails?.salePrice || "-" }}
-              </p>
-              <p>
+              </div>
+              <div class="col-sm-6">
                 <strong>Purchase Price:</strong>
                 {{ itemDetails?.purchasePrice || "-" }}
-              </p>
-              <p>
+              </div>
+            </div>
+            <div class="row mb-2">
+              <div class="col-sm-6">
                 <strong>HSN Code:</strong> {{ itemDetails?.hsnCode || "-" }}
-              </p>
+              </div>
+              <div class="col-sm-6">
+                <strong>Status:</strong>
+                {{ itemDetails?.itemEnabled ? "Enabled" : "Disabled" }}
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </form>
+    </div>
   </div>
 </section>
