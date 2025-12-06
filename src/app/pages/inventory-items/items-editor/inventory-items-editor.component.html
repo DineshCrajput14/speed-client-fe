@@ -7,7 +7,6 @@
       </h5>
       <button type="button" class="btn-close" (click)="cancel()"></button>
     </div>
-
     <div class="modal-body">
       <div class="row" *ngIf="isLoading">
         <div class="col-12">
@@ -110,6 +109,7 @@
             />
             <div class="invalid-feedback">Please enter HSN Code.</div>
           </div>
+
           <div class="col-md-4">
             <label class="form-label required">Sale Price</label>
             <input
@@ -165,7 +165,7 @@
             <div class="invalid-feedback">Please enter MRP.</div>
           </div>
           <div class="col-md-4">
-            <label class="form-label required">Disabled Item</label>
+            <label class="form-label required">Item Status</label>
             <select
               class="form-select"
               name="itemEnabled"
@@ -174,6 +174,399 @@
               <option [ngValue]="true">Enabled</option>
               <option [ngValue]="false">Disabled</option>
             </select>
+          </div>
+          <div class="col-12 mt-3">
+            <h6 class="fw-bold border-bottom pb-1">Additional Packing Units</h6>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Additional Unit Name</label>
+            <input
+              type="text"
+              class="form-control"
+              name="addUnitName"
+              [(ngModel)]="item.addUnitName"
+              placeholder="Eg. 25KG"
+            />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Rate Calculation</label>
+            <select
+              class="form-select"
+              name="rateCalcTypeId"
+              [(ngModel)]="item.rateCalcTypeId"
+            >
+              <option [ngValue]="1">On Main Unit (One)</option>
+              <option [ngValue]="2">On Addt Unit (One)</option>
+              <option [ngValue]="3">On Addt Unit (Extd.)</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Addt. Units in 1 Main Unit</label>
+            <input
+              type="number"
+              class="form-control"
+              name="conFactor"
+              min="1"
+              [(ngModel)]="item.conFactor"
+            />
+          </div>
+          <div class="col-12 mt-3">
+            <h6 class="fw-bold border-bottom pb-1">Tariff Class & Cess</h6>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Tariff Class</label>
+            <select
+              class="form-select"
+              name="tariffClassId"
+              [(ngModel)]="item.tariffClassId"
+            >
+              <option value="">Select Tariff Class</option>
+              <option value="1">General (General)</option>
+              <option value="2">Pesticides (Pesticides)</option>
+              <option value="3">Chemicals (Chemicals)</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Cess Type</label>
+            <select
+              class="form-select"
+              name="cessCalId"
+              [(ngModel)]="item.cessCalId"
+            >
+              <option [ngValue]="1">Value + Qty Based</option>
+              <option [ngValue]="2">Value Based</option>
+              <option [ngValue]="3">Qty Based</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Cess %</label>
+            <input
+              type="number"
+              class="form-control"
+              min="0"
+              step="0.01"
+              name="cessRate"
+              [(ngModel)]="item.cessRate"
+            />
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">Addl. Cess %</label>
+            <input
+              type="number"
+              class="form-control"
+              min="0"
+              step="0.01"
+              name="adlCessRate"
+              [(ngModel)]="item.adlCessRate"
+            />
+          </div>
+          <div class="col-12 mt-4">
+            <h6 class="fw-bold border-bottom pb-1">Posting Accounts</h6>
+          </div>
+          <div class="col-md-6">
+            <div class="border rounded p-2">
+              <h6 class="fw-semibold mb-2">Local Purchase</h6>
+
+              <label class="form-label">Posting A/C</label>
+              <select
+                class="form-select mb-2"
+                [(ngModel)]="item.localPurPostingAccId"
+                name="localPurPostingAccId"
+              >
+                <option value="">Select Posting A/C</option>
+                <option value="1">Pesticides Purchase</option>
+                <option value="2">Petrol & Diesel Expenses</option>
+                <option value="3">Printing & Stationary</option>
+                <option value="4">Pur 12%</option>
+                <option value="5">Pur 18%</option>
+              </select>
+
+              <label class="form-label">Tax Class</label>
+              <select
+                class="form-select"
+                [(ngModel)]="item.localPurTaxClassId"
+                name="localPurTaxClassId"
+              >
+                <option value="">Select Tax Class</option>
+                <option value="101">GST 5%</option>
+                <option value="102">GST 12%</option>
+                <option value="103">GST 18%</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="border rounded p-2">
+              <h6 class="fw-semibold mb-2">Local Sale</h6>
+
+              <label class="form-label">Posting A/C</label>
+              <select
+                class="form-select mb-2"
+                [(ngModel)]="item.localSalePostingAccId"
+                name="localSalePostingAccId"
+              >
+                <option value="">Select Posting A/C</option>
+                <option value="6">Pesticides Sale</option>
+                <option value="7">GST 18% Sale</option>
+              </select>
+
+              <label class="form-label">Tax Class</label>
+              <select
+                class="form-select"
+                [(ngModel)]="item.localSaleTaxClassId"
+                name="localSaleTaxClassId"
+              >
+                <option value="">Select Tax Class</option>
+                <option value="101">GST 5%</option>
+                <option value="102">GST 12%</option>
+                <option value="103">GST 18%</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="col-md-6 mt-3">
+            <div class="border rounded p-2">
+              <h6 class="fw-semibold mb-2">Central Purchase</h6>
+
+              <label class="form-label">Posting A/C</label>
+              <select
+                class="form-select mb-2"
+                [(ngModel)]="item.centralPurPostingAccId"
+                name="centralPurPostingAccId"
+              >
+                <option value="">Select Posting A/C</option>
+                <option value="1">Pesticides Purchase</option>
+                <option value="2">Petrol & Diesel Expenses</option>
+                <option value="3">Printing & Stationary</option>
+              </select>
+
+              <label class="form-label">Tax Class</label>
+              <select
+                class="form-select"
+                [(ngModel)]="item.centralPurTaxClassId"
+                name="centralPurTaxClassId"
+              >
+                <option value="">Select Tax Class</option>
+                <option value="101">GST 5%</option>
+                <option value="102">GST 12%</option>
+                <option value="103">GST 18%</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="col-md-6 mt-3">
+            <div class="border rounded p-2">
+              <h6 class="fw-semibold mb-2">Central Sale</h6>
+
+              <label class="form-label">Posting A/C</label>
+              <select
+                class="form-select mb-2"
+                [(ngModel)]="item.centralSalePostingAccId"
+                name="centralSalePostingAccId"
+              >
+                <option value="">Select Posting A/C</option>
+                <option value="6">Pesticides Sale</option>
+                <option value="7">GST 18 Sale</option>
+              </select>
+
+              <label class="form-label">Tax Class</label>
+              <select
+                class="form-select"
+                [(ngModel)]="item.centralSaleTaxClassId"
+                name="centralSaleTaxClassId"
+              >
+                <option value="">Select Tax Class</option>
+                <option value="101">GST</option>
+                <option value="102">GST</option>
+                <option value="103">GST</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="col-md-6 mt-3">
+            <div class="border rounded p-2">
+              <h6 class="fw-semibold mb-2">Import</h6>
+
+              <label class="form-label">Posting A/C</label>
+              <select
+                class="form-select mb-2"
+                [(ngModel)]="item.importPostingAccId"
+                name="importPostingAccId"
+              >
+                <option value="">Select Posting A/C</option>
+                <option value="1">Pesticides Purchase</option>
+                <option value="2">Petrol & Diesel Expenses</option>
+                <option value="3">Printing & Stationary</option>
+                <option value="4">Pur 12%</option>
+                <option value="5">Pur 18%</option>
+              </select>
+
+              <label class="form-label">Tax Class</label>
+              <select
+                class="form-select"
+                [(ngModel)]="item.importTaxClassId"
+                name="importTaxClassId"
+              >
+                <option value="">Select Tax Class</option>
+                <option value="101">GST 5%</option>
+                <option value="102">GST 12%</option>
+                <option value="103">GST 18%</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="col-md-6 mt-3">
+            <div class="border rounded p-2">
+              <h6 class="fw-semibold mb-2">Export</h6>
+
+              <label class="form-label">Posting A/C</label>
+              <select
+                class="form-select mb-2"
+                [(ngModel)]="item.exportPostingAccId"
+                name="exportPostingAccId"
+              >
+                <option value="">Select Posting A/C</option>
+                <option value="6">Export Sale A/c</option>
+                <option value="7">GST Zero Rated</option>
+              </select>
+
+              <label class="form-label">Tax Class</label>
+              <select
+                class="form-select"
+                [(ngModel)]="item.exportTaxClassId"
+                name="exportTaxClassId"
+              >
+                <option value="">Select Tax Class</option>
+                <option value="101">GST 0%</option>
+                <option value="102">GST 5%</option>
+                <option value="103">GST 12%</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-4">
+            <h6 class="fw-bold mb-2">Tax Rate History</h6>
+            <div class="table-responsive border rounded">
+              <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width: 130px">Upto Date</th>
+                    <th>Local Sale</th>
+                    <th>Local Purchase</th>
+                    <th>Interstate Sale</th>
+                    <th>Interstate Purchase</th>
+                    <th>Export Sale</th>
+                    <th>Export Purchase</th>
+                    <th style="width: 40px">
+                      <button
+                        class="btn btn-primary btn-sm"
+                        type="button"
+                        (click)="addTaxRow()"
+                      >
+                        +
+                      </button>
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr *ngFor="let row of taxHistory; let i = index">
+                    <td>
+                      <input
+                        type="date"
+                        class="form-control form-control-sm"
+                        [(ngModel)]="row.uptoDate"
+                        name="uptoDate{{ i }}"
+                      />
+                    </td>
+                    <td>
+                      <select
+                        class="form-select form-select-sm"
+                        [(ngModel)]="row.localSale"
+                        name="localSale{{ i }}"
+                      >
+                        <option [ngValue]="null">Select</option>
+                        <option *ngFor="let t of taxList" [ngValue]="t.id">
+                          {{ t.label }}
+                        </option>
+                      </select>
+                    </td>
+
+                    <td>
+                      <select
+                        class="form-select form-select-sm"
+                        [(ngModel)]="row.localPurchase"
+                        name="localPurchase{{ i }}"
+                      >
+                        <option [ngValue]="null">Select</option>
+                        <option *ngFor="let t of taxList" [ngValue]="t.id">
+                          {{ t.label }}
+                        </option>
+                      </select>
+                    </td>
+
+                    <td>
+                      <select
+                        class="form-select form-select-sm"
+                        [(ngModel)]="row.interSale"
+                        name="interSale{{ i }}"
+                      >
+                        <option [ngValue]="null">Select</option>
+                        <option *ngFor="let t of taxList" [ngValue]="t.id">
+                          {{ t.label }}
+                        </option>
+                      </select>
+                    </td>
+
+                    <td>
+                      <select
+                        class="form-select form-select-sm"
+                        [(ngModel)]="row.interPurchase"
+                        name="interPurchase{{ i }}"
+                      >
+                        <option [ngValue]="null">Select</option>
+                        <option *ngFor="let t of taxList" [ngValue]="t.id">
+                          {{ t.label }}
+                        </option>
+                      </select>
+                    </td>
+                    <td>
+                      <select
+                        class="form-select form-select-sm"
+                        [(ngModel)]="row.exportSale"
+                        name="exportSale{{ i }}"
+                      >
+                        <option [ngValue]="null">Select</option>
+                        <option *ngFor="let t of taxList" [ngValue]="t.id">
+                          {{ t.label }}
+                        </option>
+                      </select>
+                    </td>
+                    <td>
+                      <select
+                        class="form-select form-select-sm"
+                        [(ngModel)]="row.exportPurchase"
+                        name="exportPurchase{{ i }}"
+                      >
+                        <option [ngValue]="null">Select</option>
+                        <option *ngFor="let t of taxList" [ngValue]="t.id">
+                          {{ t.label }}
+                        </option>
+                      </select>
+                    </td>
+
+                    <!-- Remove Row -->
+                    <td>
+                      <button
+                        class="btn btn-danger btn-sm"
+                        type="button"
+                        (click)="removeTaxRow(i)"
+                      >
+                        ×
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>

@@ -43,7 +43,39 @@ export class InventoryItemsEditorComponent implements OnInit {
     hsnCode: '',
     isService: 0,
     itemEnabled: true,
+    localPurPostingAccId: '',
+    localPurTaxClassId: '',
+    localSalePostingAccId: '',
+    localSaleTaxClassId: '',
+    centralPurPostingAccId: '',
+    centralPurTaxClassId: '',
+    centralSalePostingAccId: '',
+    centralSaleTaxClassId: '',
+    importPostingAccId: '',
+    importTaxClassId: '',
+    exportPostingAccId: '',
+    exportTaxClassId: '',
   };
+  postingAccounts = [
+    { id: 1, name: 'Pesticides Purchase' },
+    { id: 2, name: 'Pesticides Sale' },
+    { id: 3, name: 'Printing & Stationary' },
+    { id: 4, name: 'Petrol & Diesel Expenses' },
+  ];
+
+  taxClasses = [
+    { id: 1, label: 'GST @ 5%' },
+    { id: 2, label: 'GST @ 12%' },
+    { id: 3, label: 'GST @ 18%' },
+    { id: 4, label: 'GST @ 28%' },
+  ];
+
+  taxList = [
+    { id: 1, label: 'GST @ 5%' },
+    { id: 2, label: 'GST @ 12%' },
+    { id: 3, label: 'GST @ 18%' },
+    { id: 4, label: 'GST @ 28%' },
+  ];
 
   taxHistory: any[] = [];
 
@@ -76,6 +108,18 @@ export class InventoryItemsEditorComponent implements OnInit {
     });
   }
 
+  addTaxRow() {
+    this.taxHistory.push({
+      uptoDate: '',
+      localSale: null,
+      localPurchase: null,
+      interSale: null,
+      interPurchase: null,
+      exportSale: null,
+      exportPurchase: null,
+    });
+  }
+
   getItem(itemId: number) {
     this.isLoading = true;
 
@@ -95,6 +139,21 @@ export class InventoryItemsEditorComponent implements OnInit {
           hsnCode: d.hsnCode,
           isService: d.isService,
           itemEnabled: d.itemEnabled,
+
+          localPurPostingAccId: d.localPurPostingAccId,
+          localPurTaxClassId: d.localPurTaxClassId,
+          localSalePostingAccId: d.localSalePostingAccId,
+          localSaleTaxClassId: d.localSaleTaxClassId,
+
+          centralPurPostingAccId: d.centralPurPostingAccId,
+          centralPurTaxClassId: d.centralPurTaxClassId,
+          centralSalePostingAccId: d.centralSalePostingAccId,
+          centralSaleTaxClassId: d.centralSaleTaxClassId,
+
+          importPostingAccId: d.importPostingAccId,
+          importTaxClassId: d.importTaxClassId,
+          exportPostingAccId: d.exportPostingAccId,
+          exportTaxClassId: d.exportTaxClassId,
         };
 
         this.taxHistory = d.taxHistory || [];
@@ -106,6 +165,10 @@ export class InventoryItemsEditorComponent implements OnInit {
         this.errorHandler.errors(err);
       },
     });
+  }
+
+  removeTaxRow(index: number) {
+    this.taxHistory.splice(index, 1);
   }
 
   save(closeModal: boolean = true) {
