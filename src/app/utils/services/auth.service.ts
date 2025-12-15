@@ -11,6 +11,7 @@ import { GlobalService } from './global.service';
 export class AuthService {
   private isAuthenticated = false;
   private apiUrl = `${environment.apiBaseUrl}companies`;
+  private baseUrl = environment.apiBaseUrl;
 
   constructor(
     private http: HttpClient,
@@ -19,7 +20,7 @@ export class AuthService {
   ) {}
 
   loginUser(loginData: any): Observable<any> {
-    return this.http.post(`${environment.authBaseUrl}/auth/login`, loginData);
+    return this.http.post(`${this.baseUrl}auth/login`, loginData);
   }
 
   handleLoginSuccess(response: any) {
